@@ -1,0 +1,20 @@
+{
+    "key":  {
+                "A":  {
+                          "item":  "minecraft:amethyst_shard"
+                      },
+                "P":  {
+                          "item":  "shanhe:spirit_paper"
+                      }
+            },
+    "pattern":  [
+                    "PPP",
+                    " A ",
+                    " A "
+                ],
+    "result":  {
+                   "count":  2,
+                   "item":  "shanhe:blank_jade_slip"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

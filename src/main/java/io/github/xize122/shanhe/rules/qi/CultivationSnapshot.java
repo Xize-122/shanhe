@@ -8,5 +8,31 @@ public record CultivationSnapshot(
         int inductionResidualQi,
         boolean hasCompletedInduction,
         boolean meditating,
-        int settleTickAccumulator
-) {}
+        int settleTickAccumulator,
+        boolean foundationPillConsumed,
+        int breakthroughCooldownRounds
+) {
+    public CultivationSnapshot(
+            int realmIndex,
+            int trueYuan,
+            int progressRemainder,
+            int personalQi,
+            int inductionResidualQi,
+            boolean hasCompletedInduction,
+            boolean meditating,
+            int settleTickAccumulator
+    ) {
+        this(
+                realmIndex,
+                trueYuan,
+                progressRemainder,
+                personalQi,
+                inductionResidualQi,
+                hasCompletedInduction,
+                meditating,
+                settleTickAccumulator,
+                false,
+                0
+        );
+    }
+}

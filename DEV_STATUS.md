@@ -1,6 +1,6 @@
 # 《山河问道》开发状态与交接台账（DEV_STATUS.md）
 
-- Active Milestone: **M0 + 首版步骤 1–6 全部完成并终验通过** → 下一棒接手 **首版步骤 7（撤援筑基突破 / 温养剑架 / 玉简录路）**
+- Active Milestone: **步骤 7 完成** → 推进 **步骤 8（自动灶加固、强行起炉与默认关闭底抽权）**
 - Active Branch: `dev/solo`
 - Base Main Commit: `4178511`（`main` 未改动、未推送）
 - Last Code Commit (Step 6): `c4460d5`

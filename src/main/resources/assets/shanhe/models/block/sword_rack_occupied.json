@@ -1,0 +1,74 @@
+{
+    "parent":  "minecraft:block/block",
+    "elements":  [
+                     {
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tex"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#tex"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#tex"
+                                                 },
+                                       "up":  {
+                                                  "texture":  "#tex"
+                                              },
+                                       "east":  {
+                                                    "texture":  "#tex"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#tex"
+                                                }
+                                   },
+                         "from":  [
+                                      2,
+                                      0,
+                                      2
+                                  ],
+                         "to":  [
+                                    14,
+                                    12,
+                                    14
+                                ]
+                     },
+                     {
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#blade"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#blade"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#blade"
+                                                 },
+                                       "up":  {
+                                                  "texture":  "#blade"
+                                              },
+                                       "east":  {
+                                                    "texture":  "#blade"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#blade"
+                                                }
+                                   },
+                         "from":  [
+                                      7,
+                                      4,
+                                      3
+                                  ],
+                         "to":  [
+                                    9,
+                                    14,
+                                    13
+                                ]
+                     }
+                 ],
+    "textures":  {
+                     "blade":  "shanhe:item/plain_iron_sword",
+                     "tex":  "shanhe:block/sword_rack",
+                     "particle":  "shanhe:block/sword_rack"
+                 }
+}

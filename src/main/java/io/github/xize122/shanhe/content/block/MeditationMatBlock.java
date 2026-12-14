@@ -4,6 +4,7 @@ import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
 import io.github.xize122.shanhe.platform.registry.ShanheSounds;
+import io.github.xize122.shanhe.rules.qi.FoundationBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,6 +71,23 @@ public final class MeditationMatBlock extends HorizontalDirectionalBlock {
         serverPlayer.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
             if (cap.ledger().realm() == Realm.MORTAL) {
                 serverPlayer.displayClientMessage(Component.translatable("message.shanhe.meditation_mat.need_induction"), true);
+                return;
+            }
+            if (serverPlayer.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()
+                    && cap.ledger().realm() == Realm.QI_CONDENSATION && cap.ledger().isAtSegmentBottleneck()) {
+                FoundationBreakthroughRule.Outcome outcome = FoundationBreakthroughRule.attempt(cap.ledger(), true, true);
+                if (outcome.status() == FoundationBreakthroughRule.Status.SUCCEEDED) {
+                    cap.ledger().setMeditating(false);
+                    cap.setMeditationAnchor(null);
+                    level.setBlock(pos, state.setValue(OCCUPIED, false), 3);
+                    serverPlayer.displayClientMessage(Component.translatable("message.shanhe.breakthrough.foundation_success"), true);
+                } else {
+                    serverPlayer.displayClientMessage(
+                            Component.translatable("message.shanhe.breakthrough.foundation_fail." + outcome.status().name().toLowerCase(java.util.Locale.ROOT)),
+                            true
+                    );
+                }
+                ShanheNetwork.sendToPlayer(serverPlayer, new SyncCultivationPacket(cap.ledger().toSnapshot()));
                 return;
             }
             boolean currentlyOnThisMat = cap.ledger().meditating() && pos.equals(cap.meditationAnchor());

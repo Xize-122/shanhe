@@ -42,6 +42,8 @@ public final class CultivationData implements ICultivationData {
         tag.putInt("cycle_earned_yuan", ledger.cycleEarnedYuan());
         tag.putInt("cycle_refined_qi", ledger.cycleExternalRefinedQi());
         tag.putInt("segment_cap", ledger.currentSegmentCap());
+        tag.putBoolean("foundation_pill_consumed", ledger.foundationPillConsumed());
+        tag.putInt("breakthrough_cooldown", ledger.breakthroughCooldownRounds());
         if (meditationAnchor != null) {
             tag.putLong("meditation_anchor", meditationAnchor.asLong());
         }
@@ -62,7 +64,9 @@ public final class CultivationData implements ICultivationData {
                 tag.getInt("settle_ticks"),
                 tag.getInt("cycle_earned_yuan"),
                 tag.getInt("cycle_refined_qi"),
-                tag.getInt("segment_cap")
+                tag.getInt("segment_cap"),
+                tag.getBoolean("foundation_pill_consumed"),
+                tag.getInt("breakthrough_cooldown")
         );
         this.meditationAnchor = tag.contains("meditation_anchor") ? BlockPos.of(tag.getLong("meditation_anchor")) : null;
     }

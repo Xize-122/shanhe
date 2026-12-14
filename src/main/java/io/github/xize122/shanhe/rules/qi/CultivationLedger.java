@@ -26,6 +26,8 @@ public final class CultivationLedger {
     private int cycleEarnedYuan = 0;
     private int cycleExternalRefinedQi = 0;
     private int currentSegmentCap = 0;
+    private boolean foundationPillConsumed = false;
+    private int breakthroughCooldownRounds = 0;
 
     public boolean completeFirstInduction(int grantedResidualQi) {
         if (hasCompletedInduction || realm != Realm.MORTAL) {
@@ -159,6 +161,8 @@ public final class CultivationLedger {
         copy.cycleEarnedYuan = this.cycleEarnedYuan;
         copy.cycleExternalRefinedQi = this.cycleExternalRefinedQi;
         copy.currentSegmentCap = this.currentSegmentCap;
+        copy.foundationPillConsumed = this.foundationPillConsumed;
+        copy.breakthroughCooldownRounds = this.breakthroughCooldownRounds;
         copy.personalQi = isWasDeath ? 0 : this.personalQi;
         return copy;
     }
@@ -172,7 +176,9 @@ public final class CultivationLedger {
                 inductionResidualQi,
                 hasCompletedInduction,
                 meditating,
-                settleTickAccumulator
+                settleTickAccumulator,
+                foundationPillConsumed,
+                breakthroughCooldownRounds
         );
     }
 
@@ -189,6 +195,26 @@ public final class CultivationLedger {
             int cycleExternalRefinedQi,
             int currentSegmentCap
     ) {
+        restore(realm, trueYuan, progressRemainder, personalQi, inductionResidualQi, hasCompletedInduction,
+                meditating, settleTickAccumulator, cycleEarnedYuan, cycleExternalRefinedQi, currentSegmentCap,
+                false, 0);
+    }
+
+    public void restore(
+            Realm realm,
+            int trueYuan,
+            int progressRemainder,
+            int personalQi,
+            int inductionResidualQi,
+            boolean hasCompletedInduction,
+            boolean meditating,
+            int settleTickAccumulator,
+            int cycleEarnedYuan,
+            int cycleExternalRefinedQi,
+            int currentSegmentCap,
+            boolean foundationPillConsumed,
+            int breakthroughCooldownRounds
+    ) {
         this.realm = realm;
         this.trueYuan = Math.max(0, trueYuan);
         this.progressRemainder = Math.max(0, progressRemainder);
@@ -200,6 +226,65 @@ public final class CultivationLedger {
         this.cycleEarnedYuan = Math.max(0, cycleEarnedYuan);
         this.cycleExternalRefinedQi = Math.max(0, cycleExternalRefinedQi);
         this.currentSegmentCap = currentSegmentCap > 0 ? currentSegmentCap : realm.yuanTarget();
+        this.foundationPillConsumed = foundationPillConsumed;
+        this.breakthroughCooldownRounds = Math.max(0, breakthroughCooldownRounds);
+    }
+
+    public void markFoundationPillConsumed() {
+        this.foundationPillConsumed = true;
+    }
+
+    public boolean foundationPillConsumed() {
+        return foundationPillConsumed;
+    }
+
+    public void clearFoundationPillConsumed() {
+        this.foundationPillConsumed = false;
+    }
+
+    public int breakthroughCooldownRounds() {
+        return breakthroughCooldownRounds;
+    }
+
+    public void setBreakthroughCooldownRounds(int rounds) {
+        this.breakthroughCooldownRounds = Math.max(0, rounds);
+    }
+
+    public void tickBreakthroughCooldown() {
+        if (breakthroughCooldownRounds > 0) {
+            breakthroughCooldownRounds--;
+        }
+    }
+
+    public boolean promoteToFoundation() {
+        if (realm != Realm.QI_CONDENSATION) {
+            return false;
+        }
+        this.realm = Realm.FOUNDATION;
+        this.trueYuan = 0;
+        this.progressRemainder = 0;
+        this.cycleEarnedYuan = 0;
+        this.cycleExternalRefinedQi = 0;
+        this.currentSegmentCap = Realm.FOUNDATION.yuanTarget();
+        this.foundationPillConsumed = false;
+        this.breakthroughCooldownRounds = 0;
+        this.personalQi = Math.min(this.personalQi, Realm.FOUNDATION.maxPersonalQi());
+        return true;
+    }
+
+    public boolean promoteToGoldenCore() {
+        if (realm != Realm.FOUNDATION) {
+            return false;
+        }
+        this.realm = Realm.GOLDEN_CORE;
+        this.trueYuan = 0;
+        this.progressRemainder = 0;
+        this.cycleEarnedYuan = 0;
+        this.cycleExternalRefinedQi = 0;
+        this.currentSegmentCap = Realm.GOLDEN_CORE.yuanTarget();
+        this.breakthroughCooldownRounds = 0;
+        this.personalQi = Math.min(this.personalQi, Realm.GOLDEN_CORE.maxPersonalQi());
+        return true;
     }
 
     public Realm realm() { return realm; }

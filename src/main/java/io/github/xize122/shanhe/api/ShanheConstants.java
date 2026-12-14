@@ -49,5 +49,12 @@ public final class ShanheConstants {
     public static final int HUILING_POWDER_QI_GAIN = 24;
     public static final int FOUNDATION_AUX_PILL_QI_GAIN = 40;
 
+    // Step 7: Foundation Breakthrough, Sword Rack & Jade Slip
+    public static final int FOUNDATION_BREAKTHROUGH_QI = 60;
+    public static final int FOUNDATION_BREAKTHROUGH_COOLDOWN_ROUNDS = 30;
+    public static final int RECORD_PATH_COST_FOUNDATION = 21;
+    public static final int RECORD_PATH_COST_GOLDEN_CORE = 42;
+    public static final int SWORD_RACK_QI_BUFFER_CAP = 64;
+
     private ShanheConstants() {}
 }

@@ -64,6 +64,8 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.SPIRIT_SPRING_WATER_BOTTLE.get());
                 output.accept(ShanheItems.HUILING_POWDER.get());
                 output.accept(ShanheItems.FOUNDATION_AUX_PILL.get());
+                output.accept(ShanheItems.SWORD_RACK.get());
+                output.accept(ShanheItems.BLANK_JADE_SLIP.get());
             })
             .build());
 

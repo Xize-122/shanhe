@@ -10,6 +10,7 @@ import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SwordRackBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -66,6 +67,12 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.RELEASE_PEDESTAL_SINGLE,
                     () -> BlockEntityType.Builder.of(ReleasePedestalBlockEntity::new, ShanheBlocks.RELEASE_PEDESTAL_SINGLE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<SwordRackBlockEntity>> SWORD_RACK =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.SWORD_RACK,
+                    () -> BlockEntityType.Builder.of(SwordRackBlockEntity::new, ShanheBlocks.SWORD_RACK.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

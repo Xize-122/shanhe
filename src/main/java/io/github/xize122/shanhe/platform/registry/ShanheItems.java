@@ -2,6 +2,7 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.item.BlankJadeSlipItem;
 import io.github.xize122.shanhe.content.item.FormationDiskItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.item.HotIronSwordBlankItem;
@@ -246,6 +247,16 @@ public final class ShanheItems {
     public static final RegistryObject<Item> FOUNDATION_AUX_PILL = ITEMS.register(
             ShanheIds.FOUNDATION_AUX_PILL,
             () -> new SpiritPillItem(new Item.Properties().stacksTo(16), ShanheConstants.FOUNDATION_AUX_PILL_QI_GAIN, ShanheIds.FOUNDATION_AUX_PILL)
+    );
+
+    public static final RegistryObject<Item> SWORD_RACK = ITEMS.register(
+            ShanheIds.SWORD_RACK,
+            () -> new BlockItem(ShanheBlocks.SWORD_RACK.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> BLANK_JADE_SLIP = ITEMS.register(
+            ShanheIds.BLANK_JADE_SLIP,
+            () -> new BlankJadeSlipItem(new Item.Properties().stacksTo(16))
     );
 
     private ShanheItems() {}

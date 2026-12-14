@@ -62,5 +62,9 @@ public final class ShanheIds {
     public static final String HUILING_POWDER = "huiling_powder";
     public static final String FOUNDATION_AUX_PILL = "foundation_aux_pill";
 
+    // Step 7
+    public static final String SWORD_RACK = "sword_rack";
+    public static final String BLANK_JADE_SLIP = "blank_jade_slip";
+
     private ShanheIds() {}
 }

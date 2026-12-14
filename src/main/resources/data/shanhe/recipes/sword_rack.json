@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "M":  {
+                          "tag":  "minecraft:logs"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "M M",
+                    "PLP",
+                    "MKM"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:sword_rack"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

@@ -125,5 +125,20 @@
   "message.shanhe.sancai_stove.failed.missing_center_campfire": "验灶失败：手工灶炉底正中须放置营火或灵魂营火",
   "message.shanhe.sancai_stove.failed.missing_spirit_flues": "验灶失败：炉芯两侧须对称放置两节导气回热烟道",
   "message.shanhe.sancai_stove.failed.mixed_layout_forbidden": "验灶失败：禁止手工灶与自动热靴烟道混搭，请整套对齐",
-  "message.shanhe.sancai_stove.failed.shared_block_conflict": "验灶失败：存在与另一座三才药灶共用的砖/边/烟道方块"
+  "message.shanhe.sancai_stove.failed.shared_block_conflict": "验灶失败：存在与另一座三才药灶共用的砖/边/烟道方块",
+  "block.shanhe.sword_rack": "温养剑架",
+  "item.shanhe.blank_jade_slip": "空白玉简",
+  "tooltip.shanhe.jade_slip.empty": "空白玉简 — 筑基后右键示范录下飞剑巡路",
+  "tooltip.shanhe.jade_slip.recorded": "已录剑路（%s 处折点）",
+  "message.shanhe.breakthrough.foundation_success": "三股灵力收束撤援，自成周天：踏入筑基境！",
+  "message.shanhe.breakthrough.foundation_fail.failed_cooldown_active": "经脉尚未平复，请调息后再试筑基",
+  "message.shanhe.breakthrough.foundation_fail.failed_insufficient_personal_qi": "个人灵力不足 60，暂不可撤援筑基",
+  "message.shanhe.breakthrough.foundation_fail.failed_broken_return_flow": "回流受阻未能收束，仍留炼气九层，丹力不退",
+  "message.shanhe.sword_rack.stale_artifact": "此剑器印代次过期，拒绝上架",
+  "message.shanhe.sword_rack.placed": "青锋上剑架温养（第 %s 代）",
+  "message.shanhe.sword_rack.taken": "已取回青锋（第 %s 代）",
+  "message.shanhe.sword_rack.status": "温养剑架：比较器读数 %s，储灵 %s",
+  "message.shanhe.jade_slip.need_foundation": "须踏入筑基或备足灵力方可录路",
+  "message.shanhe.jade_slip.recorded": "《留山》录路完成：耗个人灵力 %s",
+  "message.shanhe.jade_slip.blocked": "示演剑路受阻，已保留旧简路线（耗灵 %s）"
 }

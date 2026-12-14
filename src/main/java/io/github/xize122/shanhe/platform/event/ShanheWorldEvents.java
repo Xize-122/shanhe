@@ -180,6 +180,9 @@ public final class ShanheWorldEvents {
         Map<Long, List<ServerPlayer>> playersByChunk = new HashMap<>();
         for (ServerPlayer player : serverLevel.players()) {
             player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                if (cap.ledger().breakthroughCooldownRounds() > 0) {
+                    cap.ledger().tickBreakthroughCooldown();
+                }
                 if (!cap.ledger().meditating()) {
                     return;
                 }

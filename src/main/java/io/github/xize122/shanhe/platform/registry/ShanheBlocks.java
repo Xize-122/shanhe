@@ -16,6 +16,7 @@ import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
 import io.github.xize122.shanhe.content.block.SpiritFlueBlock;
 import io.github.xize122.shanhe.content.block.SpiritSpringStoneBlock;
+import io.github.xize122.shanhe.content.block.SwordRackBlock;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -113,6 +114,9 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<SpiritSpringStoneBlock> SPIRIT_SPRING_STONE =
             BLOCKS.register(ShanheIds.SPIRIT_SPRING_STONE, SpiritSpringStoneBlock::new);
+
+    public static final RegistryObject<SwordRackBlock> SWORD_RACK =
+            BLOCKS.register(ShanheIds.SWORD_RACK, SwordRackBlock::new);
 
     private ShanheBlocks() {}
 

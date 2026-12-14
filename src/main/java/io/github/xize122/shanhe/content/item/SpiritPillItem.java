@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.item;
 
+import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
@@ -38,6 +39,9 @@ public final class SpiritPillItem extends Item {
                 int before = cap.ledger().personalQi();
                 int gained = Math.min(qiGain, cap.ledger().realm().maxPersonalQi() - before);
                 cap.ledger().setPersonalQi(before + gained);
+                if (ShanheIds.FOUNDATION_AUX_PILL.equals(langKey)) {
+                    cap.ledger().markFoundationPillConsumed();
+                }
                 if (!sp.getAbilities().instabuild) {
                     stack.shrink(1);
                 }

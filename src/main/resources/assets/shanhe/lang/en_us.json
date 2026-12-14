@@ -125,5 +125,20 @@
   "message.shanhe.sancai_stove.failed.missing_center_campfire": "Formation failed: Campfire required below furnace center for manual layout",
   "message.shanhe.sancai_stove.failed.missing_spirit_flues": "Formation failed: Paired Spirit Flues required beside furnace",
   "message.shanhe.sancai_stove.failed.mixed_layout_forbidden": "Formation failed: Do not mix manual cardinal flues with auto boot diagonal flues",
-  "message.shanhe.sancai_stove.failed.shared_block_conflict": "Formation failed: Key block is already bound to another Sancai Stove"
+  "message.shanhe.sancai_stove.failed.shared_block_conflict": "Formation failed: Key block is already bound to another Sancai Stove",
+  "block.shanhe.sword_rack": "Nurturing Sword Rack",
+  "item.shanhe.blank_jade_slip": "Blank Jade Slip",
+  "tooltip.shanhe.jade_slip.empty": "Blank Jade Slip — Right-click at Foundation+ to record sword route",
+  "tooltip.shanhe.jade_slip.recorded": "Recorded Sword Route (%s waypoints)",
+  "message.shanhe.breakthrough.foundation_success": "Three qi streams converged cleanly: Promoted to Foundation Realm!",
+  "message.shanhe.breakthrough.foundation_fail.failed_cooldown_active": "Meridian cooldown active; recover before retrying breakthrough",
+  "message.shanhe.breakthrough.foundation_fail.failed_insufficient_personal_qi": "Requires 60 Personal Qi to attempt Foundation breakthrough",
+  "message.shanhe.breakthrough.foundation_fail.failed_broken_return_flow": "Return flow broken; remained at Qi Condensation peak (pill not refunded)",
+  "message.shanhe.sword_rack.stale_artifact": "Stale artifact generation rejected by sword rack",
+  "message.shanhe.sword_rack.placed": "Placed sword on Nurturing Rack (Gen %s)",
+  "message.shanhe.sword_rack.taken": "Retrieved sword from rack (Gen %s)",
+  "message.shanhe.sword_rack.status": "Sword Rack: Comparator %s, Qi Buffer %s",
+  "message.shanhe.jade_slip.need_foundation": "Foundation Realm or higher and sufficient Personal Qi required",
+  "message.shanhe.jade_slip.recorded": "Recorded Liushan route (-%s Personal Qi)",
+  "message.shanhe.jade_slip.blocked": "Route obstructed; preserved previous slip route (-%s Personal Qi)"
 }

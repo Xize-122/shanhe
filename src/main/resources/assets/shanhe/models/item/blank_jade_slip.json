@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/blank_jade_slip"
+                 },
+    "parent":  "minecraft:item/generated"
+}
