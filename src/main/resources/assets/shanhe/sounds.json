@@ -16,5 +16,11 @@
     "sounds": [
       { "name": "minecraft:block/wool/place", "pitch": 0.85, "volume": 0.5 }
     ]
+  },
+  "sword_jianqiu": {
+    "subtitle": "subtitles.shanhe.sword_jianqiu",
+    "sounds": [
+      { "name": "minecraft:entity/player/attack/sweep", "pitch": 1.3, "volume": 0.7 }
+    ]
   }
 }

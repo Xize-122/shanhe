@@ -38,5 +38,9 @@ public final class ShanheConstants {
     public static final int GATHERING_EYE_MAX_INTAKE = 16;
     public static final int FORGING_TIER1_MAX_TEMP = 11;
 
+    // Step 5: Sword & Jianqiu
+    public static final int JIANQIU_QI_COST = 6;
+    public static final int JIANQIU_RANGE_QI_CONDENSATION = 3;
+
     private ShanheConstants() {}
 }

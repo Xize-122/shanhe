@@ -15,6 +15,7 @@ public final class ShanheSounds {
     public static final RegistryObject<SoundEvent> QI_LAMP_HUM = register("qi_lamp_hum");
     public static final RegistryObject<SoundEvent> QI_LAMP_INDUCT = register("qi_lamp_induct");
     public static final RegistryObject<SoundEvent> MEDITATION_MAT_SIT = register("meditation_mat_sit");
+    public static final RegistryObject<SoundEvent> SWORD_JIANQIU = register("sword_jianqiu");
 
     private ShanheSounds() {}
 

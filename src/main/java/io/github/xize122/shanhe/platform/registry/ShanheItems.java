@@ -4,7 +4,9 @@ import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.item.FormationDiskItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
+import io.github.xize122.shanhe.content.item.HotIronSwordBlankItem;
 import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
+import io.github.xize122.shanhe.content.item.PlainIronSwordItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.item.BlockItem;
@@ -182,6 +184,16 @@ public final class ShanheItems {
     public static final RegistryObject<Item> DEEPSLATE_SPIRIT_ORE = ITEMS.register(
             ShanheIds.DEEPSLATE_SPIRIT_ORE,
             () -> new BlockItem(ShanheBlocks.DEEPSLATE_SPIRIT_ORE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> HOT_IRON_SWORD_BLANK = ITEMS.register(
+            ShanheIds.HOT_IRON_SWORD_BLANK,
+            () -> new HotIronSwordBlankItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> PLAIN_IRON_SWORD = ITEMS.register(
+            ShanheIds.PLAIN_IRON_SWORD,
+            () -> new PlainIronSwordItem(new Item.Properties().stacksTo(1))
     );
 
     private ShanheItems() {}

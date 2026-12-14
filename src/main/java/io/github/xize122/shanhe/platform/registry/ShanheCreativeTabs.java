@@ -50,6 +50,8 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.FORGING_FURNACE.get());
                 output.accept(ShanheItems.SPIRIT_ORE.get());
                 output.accept(ShanheItems.DEEPSLATE_SPIRIT_ORE.get());
+                output.accept(ShanheItems.HOT_IRON_SWORD_BLANK.get());
+                output.accept(ShanheItems.PLAIN_IRON_SWORD.get());
             })
             .build());
 

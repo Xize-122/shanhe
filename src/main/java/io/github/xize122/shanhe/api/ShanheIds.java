@@ -46,5 +46,9 @@ public final class ShanheIds {
     public static final String SPIRIT_ORE = "spirit_ore";
     public static final String DEEPSLATE_SPIRIT_ORE = "deepslate_spirit_ore";
 
+    // Step 5
+    public static final String HOT_IRON_SWORD_BLANK = "hot_iron_sword_blank";
+    public static final String PLAIN_IRON_SWORD = "plain_iron_sword";
+
     private ShanheIds() {}
 }

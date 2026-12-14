@@ -81,5 +81,15 @@
   "message.shanhe.formation_disk.cleared": "Cleared Formation Disk selection",
   "message.shanhe.forging_furnace.started_copper": "Forging Spirit Copper Ingot (Temp 9, 4 rounds)",
   "message.shanhe.forging_furnace.started_sword": "Forging Hot Iron Sword Blank (Temp 9, 12 rounds)",
-  "message.shanhe.forging_furnace.temp": "Forging Furnace Temp %s (Max %s, Heat %s)"
+  "message.shanhe.forging_furnace.temp": "Forging Furnace Temp %s (Max %s, Heat %s)",
+  "item.shanhe.hot_iron_sword_blank": "Hot Iron Sword Blank",
+  "item.shanhe.plain_iron_sword": "Plain Iron Qingfeng Sword",
+  "subtitles.shanhe.sword_jianqiu": "Qingfeng Sword sweeps (Jianqiu)",
+  "tooltip.shanhe.artifact_uid": "Unique Artifact ID: %s (Gen %s)",
+  "message.shanhe.sword.quenched": "Quenched in Water Cauldron: Plain Iron Sword registered in Unique Ledger",
+  "message.shanhe.jianqiu.need_realm": "Must reach Qi Condensation before casting Jianqiu",
+  "message.shanhe.jianqiu.low_qi": "Insufficient Personal Qi (%s/%s)",
+  "message.shanhe.jianqiu.harvested": "Jianqiu harvested first mature crop (-%s Personal Qi)",
+  "message.shanhe.jianqiu.blocked": "Sword path blocked by obstacle; halted (-%s Personal Qi)",
+  "message.shanhe.jianqiu.empty": "No mature crop in 3-block path; clean return (-%s Personal Qi)"
 }

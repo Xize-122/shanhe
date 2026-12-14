@@ -81,5 +81,15 @@
   "message.shanhe.formation_disk.cleared": "已清除阵盘临时选点",
   "message.shanhe.forging_furnace.started_copper": "炼器炉开火冶炼灵铜（9 档 4 轮）",
   "message.shanhe.forging_furnace.started_sword": "炼器炉开火锻打素铁青锋剑胚（9 档 12 轮）",
-  "message.shanhe.forging_furnace.temp": "炼器炉火候 %s 档（单块上限 %s 档，余热 %s）"
+  "message.shanhe.forging_furnace.temp": "炼器炉火候 %s 档（单块上限 %s 档，余热 %s）",
+  "item.shanhe.hot_iron_sword_blank": "炽热素铁剑胚",
+  "item.shanhe.plain_iron_sword": "素铁青锋剑",
+  "subtitles.shanhe.sword_jianqiu": "青锋剑：剪秋掠过",
+  "tooltip.shanhe.artifact_uid": "本命器印：%s（第 %s 代）",
+  "message.shanhe.sword.quenched": "水锅冷淬成剑：素铁青锋剑已入唯一器印账",
+  "message.shanhe.jianqiu.need_realm": "须先引气入体踏入炼气，方可御剑《剪秋》",
+  "message.shanhe.jianqiu.low_qi": "个人灵力不足（当前 %s/%s）",
+  "message.shanhe.jianqiu.harvested": "剑气剪秋折返：已采收首株成熟作物（耗灵 %s）",
+  "message.shanhe.jianqiu.blocked": "剑路遇栅栏或实块阻断，原地停剑（耗灵 %s）",
+  "message.shanhe.jianqiu.empty": "三格内未见成熟作物，剑气掠空收剑（耗灵 %s）"
 }
