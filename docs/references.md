@@ -18,10 +18,12 @@
 | [磁石](https://www.minecraft.net/en-us/article/block-week--lodestone) · [霜冰](https://www.minecraft.net/en-us/article/frosted-ice) · [阳光探测器](https://www.minecraft.net/en-us/article/daylight-detector) | 同维度定位、临时冰的消融预警、日光检测。跨维传送、额外寒力和月相记录需模组自行定义。 |
 | [Forge 1.20.1 方块实体](https://docs.minecraftforge.net/en/1.20.1/blockentities/) · [维度数据](https://docs.minecraftforge.net/en/1.20.1/datastorage/saveddata/) · [分面物品接口](https://docs.minecraftforge.net/en/1.20.1/datastorage/capabilities/) | 供给来源和库存各有唯一归属。拆机、存档、移除与重载要验证。跨区块交易的一致性需另行设计。 |
 | [逻辑端职责](https://docs.minecraftforge.net/en/1.20.1/concepts/sides/) · [网络消息与区块访问](https://docs.minecraftforge.net/en/1.20.1/networking/simpleimpl/) · [粒子](https://docs.minecraftforge.net/en/1.20.1/gameeffects/particles/) | 服务端重验坐标、距离、身份、权限与区块状态。客户端绘制轨迹与余韵。只检查已加载，仍不足以证明该区块能运行相应逻辑。 |
-| [营火](https://minecraft.wiki/w/Campfire) · [活塞推动限制](https://minecraft.wiki/w/Piston) · [炼药锅](https://minecraft.wiki/w/Cauldron) | 炉底原版热源梯度（营火/灵魂营火/熔岩源）对齐 `0–15` 火候尺；带库存和唯一性功能方块禁活塞推动防错位刷物；盛水/细雪炼药锅接入器坊冷淬。 |
-| [铁砧机制](https://minecraft.wiki/w/Anvil_mechanics) · [锻造台](https://minecraft.wiki/w/Smithing_Table) · [经验修补](https://minecraft.wiki/w/Mending) | 原版铁砧累积工作惩罚导致旧剑报废；锻灵台效仿锻造台原地升阶保留附魔与剑历；Mending 仅修物理刃口耐久，绝不代替灵气充能。 |
-| [潜影盒嵌套限制](https://minecraft.wiki/w/Shulker_Box) · [游戏规则](https://minecraft.wiki/w/Game_rule) | 储物袋/戒沿用潜影盒禁嵌套铁律防 NBT 数据包超限（Chunk Ban）；死亡与掉落严格服从 `keepInventory` 等服务器游戏规则。 |
-| [原版考古与刷子](https://minecraft.wiki/w/Archaeology) · [自定义维度](https://minecraft.wiki/w/Custom_dimension) | 古药庐与古战场接入刷子与可疑砂砾，强挖碎毁、轻刷得残篇；私人洞天、秘境与太虚灵界依原版多维度与区块卸载规则隔离运行，人离即休眠。 |
+| [营火](https://minecraft.wiki/w/Campfire) · [活塞](https://minecraft.wiki/w/Piston) · [炼药锅](https://minecraft.wiki/w/Cauldron) | 原版提供热源方块与容器。温度 0–15、铜热靴、在制设备禁推与冷淬判定都是新增规则。 |
+| [铁砧机制](https://minecraft.wiki/w/Anvil_mechanics) · [锻造台](https://minecraft.wiki/w/Smithing_Table) · [经验修补](https://minecraft.wiki/w/Mending) | 常规铁砧作业可能费用超限，原物仍在。模组重铸保留器历和原版既往工作信息，经验不转为灵气。 |
+| [潜影盒](https://minecraft.wiki/w/Shulker_Box) · [游戏规则](https://minecraft.wiki/w/Game_rule) · [掉落实体](https://minecraft.wiki/w/Item_%28entity%29) | 以原版容器限制与物品掉落为基线。储物袋双向禁套与器冢是模组提案。普通掉落物消失按实体运转的游戏刻计算。 |
+| [考古](https://minecraft.wiki/w/Archaeology) · [自定义维度](https://minecraft.wiki/w/Custom_dimension) | 可疑砂砾与刷子支持遗迹考古。洞天无人时暂停、秘境待返与归锚均为模组规则，不能仅凭维度存在就认定已隔离。 |
+| [讲台输出公式](https://minecraft.wiki/w/Redstone_Comparator) · [侦测器](https://minecraft.wiki/w/Observer) · [漏斗锁定](https://minecraft.wiki/w/Hopper) | 15 页书才可用页码直接举例标定 1–15。侦测器报告变化，成熟要复验。锁定漏斗不能约束所有邻接设备。 |
+| [矿车线路](https://minecraft.wiki/w/Tutorial%3AMinecarts) · [重力方块示例](https://www.minecraft.net/es-mx/article/block-week-sand) | 轨道和速度影响实际停车。阵眼提供放行许可，不能让矿车瞬停。搬山必须检查普通石块以外的支撑和邻接变化。 |
 
 ## 创作取材
 
