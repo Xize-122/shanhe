@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    " K ",
+    " B "
+  ],
+  "key": {
+    "L": { "tag": "minecraft:saplings" },
+    "K": { "item": "minecraft:charcoal" },
+    "B": { "item": "minecraft:bowl" }
+  },
+  "result": {
+    "item": "shanhe:qi_lamp",
+    "count": 1
+  }
+}

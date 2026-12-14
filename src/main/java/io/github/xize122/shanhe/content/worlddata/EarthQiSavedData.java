@@ -1,0 +1,116 @@
+package io.github.xize122.shanhe.content.worlddata;
+
+import io.github.xize122.shanhe.api.ShanheConstants;
+import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Per-dimension SavedData holding 16x16 horizontal column earth qi balances and the global 20-tick round clock.
+ */
+public final class EarthQiSavedData extends SavedData {
+    private static final String DATA_NAME = ShanheConstants.MOD_ID + "_earth_qi";
+
+    private final Long2ObjectMap<EarthQiColumnRule> columns = new Long2ObjectOpenHashMap<>();
+    private final Set<BlockPos> activeQiLamps = new HashSet<>();
+    private long currentRound = 0L;
+    private int subRoundTicks = 0;
+
+    public static EarthQiSavedData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(EarthQiSavedData::load, EarthQiSavedData::new, DATA_NAME);
+    }
+
+    public EarthQiColumnRule getOrCreateColumn(ChunkPos chunkPos) {
+        long key = chunkPos.toLong();
+        EarthQiColumnRule rule = columns.get(key);
+        if (rule == null) {
+            rule = new EarthQiColumnRule();
+            columns.put(key, rule);
+            setDirty();
+        }
+        return rule;
+    }
+
+    /**
+     * Advances the dimension clock by 1 tick. Returns true whenever a full 20-tick round completes.
+     */
+    public boolean tickClock() {
+        subRoundTicks++;
+        if (subRoundTicks >= ShanheConstants.TICKS_PER_ROUND) {
+            subRoundTicks = 0;
+            currentRound++;
+            setDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public long currentRound() {
+        return currentRound;
+    }
+
+    public void registerQiLamp(BlockPos pos) {
+        activeQiLamps.add(pos.immutable());
+    }
+
+    public void unregisterQiLamp(BlockPos pos) {
+        activeQiLamps.remove(pos);
+    }
+
+    public Set<BlockPos> activeQiLampsSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeQiLamps));
+    }
+
+    public void markModified() {
+        setDirty();
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        tag.putLong("current_round", currentRound);
+        tag.putInt("sub_round_ticks", subRoundTicks);
+
+        ListTag colList = new ListTag();
+        for (Long2ObjectMap.Entry<EarthQiColumnRule> entry : columns.long2ObjectEntrySet()) {
+            EarthQiColumnRule.Snapshot snap = entry.getValue().toSnapshot();
+            CompoundTag cTag = new CompoundTag();
+            cTag.putLong("chunk", entry.getLongKey());
+            cTag.putInt("storage", snap.storage());
+            cTag.putInt("issued", snap.issuedThisRound());
+            cTag.putLong("last_round", snap.lastProcessedRound());
+            colList.add(cTag);
+        }
+        tag.put("columns", colList);
+        return tag;
+    }
+
+    public static EarthQiSavedData load(CompoundTag tag) {
+        EarthQiSavedData data = new EarthQiSavedData();
+        data.currentRound = tag.getLong("current_round");
+        data.subRoundTicks = Math.max(0, Math.min(ShanheConstants.TICKS_PER_ROUND - 1, tag.getInt("sub_round_ticks")));
+
+        ListTag colList = tag.getList("columns", Tag.TAG_COMPOUND);
+        for (int i = 0; i < colList.size(); i++) {
+            CompoundTag cTag = colList.getCompound(i);
+            long chunkKey = cTag.getLong("chunk");
+            EarthQiColumnRule.Snapshot snap = new EarthQiColumnRule.Snapshot(
+                    cTag.getInt("storage"),
+                    cTag.getInt("issued"),
+                    cTag.getLong("last_round")
+            );
+            data.columns.put(chunkKey, EarthQiColumnRule.fromSnapshot(snap));
+        }
+        return data;
+    }
+}

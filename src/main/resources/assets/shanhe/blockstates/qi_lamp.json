@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "fill_level=0,gathering=false": { "model": "shanhe:block/qi_lamp_0" },
+    "fill_level=0,gathering=true":  { "model": "shanhe:block/qi_lamp_1" },
+    "fill_level=1,gathering=false": { "model": "shanhe:block/qi_lamp_1" },
+    "fill_level=1,gathering=true":  { "model": "shanhe:block/qi_lamp_1" },
+    "fill_level=2,gathering=false": { "model": "shanhe:block/qi_lamp_2" },
+    "fill_level=2,gathering=true":  { "model": "shanhe:block/qi_lamp_2" },
+    "fill_level=3,gathering=false": { "model": "shanhe:block/qi_lamp_3" },
+    "fill_level=3,gathering=true":  { "model": "shanhe:block/qi_lamp_3" }
+  }
+}

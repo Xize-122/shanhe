@@ -1,0 +1,27 @@
+package io.github.xize122.shanhe.platform.registry;
+
+import io.github.xize122.shanhe.api.ShanheConstants;
+import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ShanheBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ShanheConstants.MOD_ID);
+
+    public static final RegistryObject<BlockEntityType<QiLampBlockEntity>> QI_LAMP =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.QI_LAMP,
+                    () -> BlockEntityType.Builder.of(QiLampBlockEntity::new, ShanheBlocks.QI_LAMP.get()).build(null)
+            );
+
+    private ShanheBlockEntities() {}
+
+    public static void register(IEventBus modBus) {
+        BLOCK_ENTITIES.register(modBus);
+    }
+}

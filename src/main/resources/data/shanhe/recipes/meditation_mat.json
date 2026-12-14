@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "WHW",
+    "TTT"
+  ],
+  "key": {
+    "W": { "item": "minecraft:wheat" },
+    "H": { "tag": "shanhe:meditation_mat_binding" },
+    "T": { "tag": "minecraft:wooden_slabs" }
+  },
+  "result": {
+    "item": "shanhe:meditation_mat",
+    "count": 1
+  }
+}

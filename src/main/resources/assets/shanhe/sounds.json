@@ -1,0 +1,20 @@
+{
+  "qi_lamp_hum": {
+    "subtitle": "subtitles.shanhe.qi_lamp_hum",
+    "sounds": [
+      { "name": "minecraft:block/amethyst_block/chime", "pitch": 0.9, "volume": 0.6 }
+    ]
+  },
+  "qi_lamp_induct": {
+    "subtitle": "subtitles.shanhe.qi_lamp_induct",
+    "sounds": [
+      { "name": "minecraft:block/beacon/activate", "pitch": 1.2, "volume": 0.7 }
+    ]
+  },
+  "meditation_mat_sit": {
+    "subtitle": "subtitles.shanhe.meditation_mat_sit",
+    "sounds": [
+      { "name": "minecraft:block/wool/place", "pitch": 0.85, "volume": 0.5 }
+    ]
+  }
+}

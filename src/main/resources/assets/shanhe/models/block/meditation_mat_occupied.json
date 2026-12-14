@@ -1,0 +1,8 @@
+{
+  "parent": "shanhe:block/meditation_mat",
+  "textures": {
+    "top": "shanhe:block/meditation_mat_occupied",
+    "side": "shanhe:block/meditation_mat_side",
+    "particle": "shanhe:block/meditation_mat_occupied"
+  }
+}

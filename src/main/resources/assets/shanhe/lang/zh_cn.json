@@ -1,0 +1,20 @@
+{
+  "itemGroup.shanhe": "山河问道",
+  "block.shanhe.meditation_mat": "蒲团",
+  "block.shanhe.qi_lamp": "引气盏",
+  "subtitles.shanhe.qi_lamp_hum": "引气盏：微鸣聚气",
+  "subtitles.shanhe.qi_lamp_induct": "引气盏：灵纹闭合",
+  "subtitles.shanhe.meditation_mat_sit": "蒲团：盘坐调息",
+  "message.shanhe.qi_lamp.sense_low": "手持引气盏感应：当地地气微薄（低档）",
+  "message.shanhe.qi_lamp.sense_medium": "手持引气盏感应：当地地气平稳（中档）",
+  "message.shanhe.qi_lamp.sense_high": "手持引气盏感应：当地地气充沛（高档）",
+  "message.shanhe.qi_lamp.started": "引气盏已启，开始引聚周边地气（当前 %s/12）",
+  "message.shanhe.qi_lamp.paused": "引气盏暂歇（当前 %s/12）",
+  "message.shanhe.qi_lamp.induction_complete": "灵纹闭合，基础吐纳已成：回送 %s 点入天地，%s 点入自身余量（炼气一层）",
+  "message.shanhe.qi_lamp.already_inducted": "你已踏入炼气之境，盏中多余教学气已散去",
+  "message.shanhe.qi_lamp.completed_shell": "此盏教学之用已毕，另需聚气请用新盏或坐上蒲团静修",
+  "message.shanhe.meditation_mat.need_induction": "尚未引气入体，请先放置并开启引气盏完成首次吐纳",
+  "message.shanhe.meditation_mat.sit": "盘坐蒲团静修中（真元：%s 缕，灵力：%s）",
+  "message.shanhe.meditation_mat.stand": "起身收功",
+  "message.shanhe.cultivation.cycle_settled": "一周天结算：新凝真元 %s 缕（累计 %s 缕，灵力 %s）"
+}

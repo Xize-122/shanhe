@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,occupied=false": { "model": "shanhe:block/meditation_mat" },
+    "facing=east,occupied=false":  { "model": "shanhe:block/meditation_mat", "y": 90 },
+    "facing=south,occupied=false": { "model": "shanhe:block/meditation_mat", "y": 180 },
+    "facing=west,occupied=false":  { "model": "shanhe:block/meditation_mat", "y": 270 },
+    "facing=north,occupied=true":  { "model": "shanhe:block/meditation_mat_occupied" },
+    "facing=east,occupied=true":   { "model": "shanhe:block/meditation_mat_occupied", "y": 90 },
+    "facing=south,occupied=true":  { "model": "shanhe:block/meditation_mat_occupied", "y": 180 },
+    "facing=west,occupied=true":   { "model": "shanhe:block/meditation_mat_occupied", "y": 270 }
+  }
+}

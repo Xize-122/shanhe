@@ -1,0 +1,9 @@
+{
+  "parent": "shanhe:block/qi_lamp_0",
+  "textures": {
+    "wood": "shanhe:block/qi_lamp_wood",
+    "charcoal": "shanhe:block/qi_lamp_charcoal",
+    "core": "shanhe:block/qi_lamp_core_low",
+    "particle": "shanhe:block/qi_lamp_wood"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "itemGroup.shanhe": "Shanhe: Seeking the Dao",
+  "block.shanhe.meditation_mat": "Meditation Mat",
+  "block.shanhe.qi_lamp": "Qi Induction Lamp",
+  "subtitles.shanhe.qi_lamp_hum": "Qi Lamp hums softly",
+  "subtitles.shanhe.qi_lamp_induct": "Qi Lamp resonates upon induction",
+  "subtitles.shanhe.meditation_mat_sit": "Meditation Mat rustles",
+  "message.shanhe.qi_lamp.sense_low": "Qi Lamp Sense: Local Earth Qi is LOW",
+  "message.shanhe.qi_lamp.sense_medium": "Qi Lamp Sense: Local Earth Qi is MEDIUM",
+  "message.shanhe.qi_lamp.sense_high": "Qi Lamp Sense: Local Earth Qi is HIGH",
+  "message.shanhe.qi_lamp.started": "Qi Lamp activated (%s/12)",
+  "message.shanhe.qi_lamp.paused": "Qi Lamp paused (%s/12)",
+  "message.shanhe.qi_lamp.induction_complete": "First Qi Induction complete: %s returned, %s stored in residual progress (Qi Condensation)",
+  "message.shanhe.qi_lamp.already_inducted": "You have already entered Qi Condensation; surplus teaching qi disperses",
+  "message.shanhe.qi_lamp.completed_shell": "This lamp's teaching induction is finished; sit on a Meditation Mat to cultivate",
+  "message.shanhe.meditation_mat.need_induction": "Complete first Qi Induction with a Qi Lamp before meditating",
+  "message.shanhe.meditation_mat.sit": "Meditating on mat (True Yuan: %s, Personal Qi: %s)",
+  "message.shanhe.meditation_mat.stand": "Ended meditation",
+  "message.shanhe.cultivation.cycle_settled": "Cycle settled: +%s True Yuan (Total: %s, Personal Qi: %s)"
+}
