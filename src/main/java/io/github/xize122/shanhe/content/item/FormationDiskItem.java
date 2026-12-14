@@ -41,6 +41,10 @@ public final class FormationDiskItem extends Item {
 
         if (be instanceof AlchemyFurnaceBlockEntity furnace && level instanceof ServerLevel sl) {
             if (player.isShiftKeyDown()) {
+                if (!furnace.accessPolicy().canExtractOutput(player.getUUID().toString())) {
+                    player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                    return InteractionResult.CONSUME;
+                }
                 boolean enabled = furnace.toggleBottomHopperAuthorized();
                 player.displayClientMessage(
                         Component.translatable(enabled

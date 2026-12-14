@@ -180,5 +180,6 @@
   "message.shanhe.forging_anvil.need_copper": "Requires 1 Spirit Copper Ingot to repair damaged Artifact embryo",
   "message.shanhe.forging_anvil.repaired": "Reforged on Spirit Forging Anvil: preserved enchantments and RepairCost",
   "message.shanhe.forging_anvil.hint": "Use a damaged sword embryo with matching ingots on the Spirit Forging Anvil",
-  "message.shanhe.quench_trough.quenched": "Cold quenched in Spirit Spring Trough!"
+  "message.shanhe.quench_trough.quenched": "Cold quenched in Spirit Spring Trough!",
+  "message.shanhe.alchemy_furnace.no_permission": "Permission denied by public furnace access policy"
 }

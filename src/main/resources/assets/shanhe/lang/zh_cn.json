@@ -180,5 +180,6 @@
   "message.shanhe.forging_anvil.need_copper": "修复法器残胚须备 1 枚灵铜锭",
   "message.shanhe.forging_anvil.repaired": "锻灵台重锻完毕：已保留原附魔与铁砧工作惩罚",
   "message.shanhe.forging_anvil.hint": "持受损法器/灵器残胚配对应灵材右键锻灵台即可修复",
-  "message.shanhe.quench_trough.quenched": "灵泉淬槽冷淬成型！"
+  "message.shanhe.quench_trough.quenched": "灵泉淬槽冷淬成型！",
+  "message.shanhe.alchemy_furnace.no_permission": "公炉权限不足：未获得此项操作授权"
 }

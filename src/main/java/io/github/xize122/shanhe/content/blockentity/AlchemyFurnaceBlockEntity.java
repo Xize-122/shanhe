@@ -8,10 +8,14 @@ import io.github.xize122.shanhe.platform.registry.ShanheItems;
 import io.github.xize122.shanhe.rules.furnace.AlchemyFurnaceRule;
 import io.github.xize122.shanhe.rules.furnace.AlchemyRecipeDef;
 import io.github.xize122.shanhe.rules.furnace.FuelHeatValues;
+import io.github.xize122.shanhe.rules.furnace.FurnaceAccessPolicy;
 import io.github.xize122.shanhe.rules.qi.SpiritStoneRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +38,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     public static final int SLOT_MAIN_HERB = 0;   // dried_xisui_herb
@@ -46,6 +55,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     public static final int SLOT_STONE_2 = 7;     // low_spirit_stone #2 (full 80)
 
     private AlchemyFurnaceRule rule = new AlchemyFurnaceRule();
+    private FurnaceAccessPolicy accessPolicy = new FurnaceAccessPolicy();
     private final ItemStackHandler inputs = new ItemStackHandler(8);
     private int comparatorMode = 0;
     private String lastOutputRecipeId = "";
@@ -60,6 +70,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     }
 
     public AlchemyFurnaceRule rule() { return rule; }
+    public FurnaceAccessPolicy accessPolicy() { return accessPolicy; }
     public int comparatorMode() { return comparatorMode; }
     public boolean bottomHopperAuthorized() { return bottomHopperAuthorized; }
     public boolean toggleBottomHopperAuthorized() {
@@ -205,8 +216,13 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     }
 
     public void interact(ServerPlayer player, ItemStack held) {
+        String actorId = player.getUUID().toString();
         // Sneak + empty hand: cycle comparator mode
         if (player.isShiftKeyDown() && held.isEmpty()) {
+            if (!accessPolicy.hasPermission(actorId, FurnaceAccessPolicy.Permission.ADJUST_TEMP)) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
             comparatorMode = (comparatorMode + 1) % 4;
             setChanged();
             if (level != null) {
@@ -218,6 +234,10 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
 
         // Collect outputs if any
         if (rule.hasAnyOutputs()) {
+            if (!accessPolicy.canExtractOutput(actorId)) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
             boolean wasDegraded = rule.outputDegraded();
             int prodCount = rule.takeAllProducts();
             if (prodCount > 0 && !lastOutputRecipeId.isEmpty()) {
@@ -244,15 +264,25 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         }
 
         // Try inserting held item into appropriate slot
-        if (!held.isEmpty() && tryInsertFromHand(player, held)) {
-            tryAutoStart(player);
-            syncBlockState();
-            setChanged();
-            return;
+        if (!held.isEmpty()) {
+            if (!accessPolicy.hasPermission(actorId, FurnaceAccessPolicy.Permission.INSERT_MATERIALS)) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
+            if (tryInsertFromHand(player, held)) {
+                tryAutoStart(player);
+                syncBlockState();
+                setChanged();
+                return;
+            }
         }
 
         // Empty hand: if idle and recipe materials complete, try starting; otherwise adjust damper target temp
         if (held.isEmpty()) {
+            if (!accessPolicy.hasPermission(actorId, FurnaceAccessPolicy.Permission.ADJUST_TEMP)) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
             if (rule.state() == AlchemyFurnaceRule.State.IDLE && tryAutoStart(player)) {
                 syncBlockState();
                 setChanged();
@@ -608,6 +638,27 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         tag.putInt("out_shell_cnt", s.outputEmptyShellCount());
         tag.putBoolean("active_honey", s.activeUsedHoneyBottle());
         tag.putBoolean("out_degraded", rule.outputDegraded());
+
+        FurnaceAccessPolicy.Snapshot ps = accessPolicy.toSnapshot();
+        tag.putString("owner_id", ps.ownerId());
+        tag.putString("designated_owner", ps.designatedOutputOwnerId());
+        ListTag grantsList = new ListTag();
+        for (var entry : ps.visitorGrants().entrySet()) {
+            CompoundTag gTag = new CompoundTag();
+            gTag.putString("visitor", entry.getKey());
+            int mask = 0;
+            for (FurnaceAccessPolicy.Permission perm : entry.getValue()) {
+                mask |= (1 << perm.ordinal());
+            }
+            gTag.putInt("mask", mask);
+            grantsList.add(gTag);
+        }
+        tag.put("visitor_grants", grantsList);
+        ListTag recList = new ListTag();
+        for (String r : ps.committedReceipts()) {
+            recList.add(StringTag.valueOf(r));
+        }
+        tag.put("committed_receipts", recList);
     }
 
     @Override
@@ -646,5 +697,28 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
                 tag.getBoolean("active_honey")
         ));
         this.rule.restoreDegradedFlag(tag.getBoolean("out_degraded"));
+
+        Map<String, EnumSet<FurnaceAccessPolicy.Permission>> grants = new HashMap<>();
+        ListTag grantsList = tag.getList("visitor_grants", Tag.TAG_COMPOUND);
+        for (int i = 0; i < grantsList.size(); i++) {
+            CompoundTag gTag = grantsList.getCompound(i);
+            int mask = gTag.getInt("mask");
+            EnumSet<FurnaceAccessPolicy.Permission> set = EnumSet.noneOf(FurnaceAccessPolicy.Permission.class);
+            for (FurnaceAccessPolicy.Permission p : FurnaceAccessPolicy.Permission.values()) {
+                if ((mask & (1 << p.ordinal())) != 0) set.add(p);
+            }
+            if (!set.isEmpty()) grants.put(gTag.getString("visitor"), set);
+        }
+        Set<String> receipts = new HashSet<>();
+        ListTag recList = tag.getList("committed_receipts", Tag.TAG_STRING);
+        for (int i = 0; i < recList.size(); i++) {
+            receipts.add(recList.getString(i));
+        }
+        this.accessPolicy = FurnaceAccessPolicy.fromSnapshot(new FurnaceAccessPolicy.Snapshot(
+                tag.getString("owner_id"),
+                tag.getString("designated_owner"),
+                grants,
+                receipts
+        ));
     }
 }
