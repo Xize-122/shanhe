@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SPS",
+    " S "
+  ],
+  "key": {
+    "S": { "tag": "shanhe:engraved_stone_base" },
+    "P": { "item": "shanhe:copper_sheet" }
+  },
+  "result": {
+    "item": "shanhe:engraved_stone_slab",
+    "count": 2
+  }
+}

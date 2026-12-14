@@ -30,5 +30,21 @@ public final class ShanheIds {
     public static final String WASTE_PILL_DREGS = "waste_pill_dregs";
     public static final String INTERRUPTED_EMBRYO = "interrupted_embryo";
 
+    // Step 4
+    public static final String NATURAL_CRYSTAL_SHARD = "natural_crystal_shard";
+    public static final String INERT_CRYSTAL_CORE = "inert_crystal_core";
+    public static final String BASIC_SPIRIT_INK = "basic_spirit_ink";
+    public static final String ENGRAVED_STONE_SLAB = "engraved_stone_slab";
+    public static final String SPIRIT_PAPER = "spirit_paper";
+    public static final String BASIC_FORMATION_RUNE = "basic_formation_rune";
+    public static final String FORMATION_DISK = "formation_disk";
+    public static final String RAW_SPIRIT_COPPER_BILLET = "raw_spirit_copper_billet";
+    public static final String SPIRIT_COPPER_INGOT = "spirit_copper_ingot";
+    public static final String SMALL_FLAG = "small_flag";
+    public static final String GATHERING_EYE = "gathering_eye";
+    public static final String FORGING_FURNACE = "forging_furnace";
+    public static final String SPIRIT_ORE = "spirit_ore";
+    public static final String DEEPSLATE_SPIRIT_ORE = "deepslate_spirit_ore";
+
     private ShanheIds() {}
 }

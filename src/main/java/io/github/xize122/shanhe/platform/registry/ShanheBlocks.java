@@ -3,14 +3,20 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
+import io.github.xize122.shanhe.content.block.ForgingFurnaceBlock;
+import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
 import io.github.xize122.shanhe.content.block.SeedlingBasinBlock;
+import io.github.xize122.shanhe.content.block.SmallFlagBlock;
 import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -46,6 +52,33 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<AlchemyFurnaceBlock> ALCHEMY_FURNACE =
             BLOCKS.register(ShanheIds.ALCHEMY_FURNACE, AlchemyFurnaceBlock::new);
+
+    public static final RegistryObject<SmallFlagBlock> SMALL_FLAG =
+            BLOCKS.register(ShanheIds.SMALL_FLAG, SmallFlagBlock::new);
+
+    public static final RegistryObject<GatheringEyeBlock> GATHERING_EYE =
+            BLOCKS.register(ShanheIds.GATHERING_EYE, GatheringEyeBlock::new);
+
+    public static final RegistryObject<ForgingFurnaceBlock> FORGING_FURNACE =
+            BLOCKS.register(ShanheIds.FORGING_FURNACE, ForgingFurnaceBlock::new);
+
+    public static final RegistryObject<Block> SPIRIT_ORE = BLOCKS.register(
+            ShanheIds.SPIRIT_ORE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0f, 3.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final RegistryObject<Block> DEEPSLATE_SPIRIT_ORE = BLOCKS.register(
+            ShanheIds.DEEPSLATE_SPIRIT_ORE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.5f, 3.0f)
+                    .sound(SoundType.DEEPSLATE))
+    );
 
     private ShanheBlocks() {}
 

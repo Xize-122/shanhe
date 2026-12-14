@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pole": "shanhe:block/small_flag_pole",
+    "cloth": "shanhe:block/small_flag_cloth",
+    "particle": "shanhe:block/small_flag_cloth"
+  },
+  "elements": [
+    { "from": [7, 0, 7], "to": [9, 16, 9], "faces": { "north": {"texture":"#pole"}, "east": {"texture":"#pole"}, "south": {"texture":"#pole"}, "west": {"texture":"#pole"}, "up": {"texture":"#pole"}, "down": {"texture":"#pole"} } },
+    { "from": [7, 8, 2], "to": [9, 15, 7], "faces": { "north": {"texture":"#cloth"}, "east": {"texture":"#cloth"}, "south": {"texture":"#cloth"}, "west": {"texture":"#cloth"}, "up": {"texture":"#cloth"}, "down": {"texture":"#cloth"} } }
+  ]
+}

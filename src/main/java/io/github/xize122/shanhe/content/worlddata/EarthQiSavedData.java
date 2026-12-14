@@ -27,6 +27,8 @@ public final class EarthQiSavedData extends SavedData {
     private final Set<BlockPos> activeSeedlingBasins = new HashSet<>();
     private final Set<BlockPos> activeDryingRacks = new HashSet<>();
     private final Set<BlockPos> activeAlchemyFurnaces = new HashSet<>();
+    private final Set<BlockPos> activeForgingFurnaces = new HashSet<>();
+    private final Set<BlockPos> activeGatheringEyes = new HashSet<>();
     private long currentRound = 0L;
     private int subRoundTicks = 0;
 
@@ -109,6 +111,30 @@ public final class EarthQiSavedData extends SavedData {
 
     public Set<BlockPos> activeAlchemyFurnacesSnapshot() {
         return Collections.unmodifiableSet(new HashSet<>(activeAlchemyFurnaces));
+    }
+
+    public void registerForgingFurnace(BlockPos pos) {
+        activeForgingFurnaces.add(pos.immutable());
+    }
+
+    public void unregisterForgingFurnace(BlockPos pos) {
+        activeForgingFurnaces.remove(pos);
+    }
+
+    public Set<BlockPos> activeForgingFurnacesSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeForgingFurnaces));
+    }
+
+    public void registerGatheringEye(BlockPos pos) {
+        activeGatheringEyes.add(pos.immutable());
+    }
+
+    public void unregisterGatheringEye(BlockPos pos) {
+        activeGatheringEyes.remove(pos);
+    }
+
+    public Set<BlockPos> activeGatheringEyesSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeGatheringEyes));
     }
 
     public void markModified() {

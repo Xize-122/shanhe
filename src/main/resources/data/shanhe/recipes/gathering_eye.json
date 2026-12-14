@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    " Q ",
+    "SCS"
+  ],
+  "key": {
+    "S": { "tag": "shanhe:formation_stone" },
+    "C": { "tag": "forge:ingots/copper" },
+    "Q": { "item": "shanhe:inert_crystal_core" }
+  },
+  "result": {
+    "item": "shanhe:gathering_eye",
+    "count": 1
+  }
+}

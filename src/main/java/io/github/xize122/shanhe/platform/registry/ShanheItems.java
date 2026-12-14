@@ -2,6 +2,7 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.item.FormationDiskItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
@@ -111,6 +112,76 @@ public final class ShanheItems {
     public static final RegistryObject<Item> INTERRUPTED_EMBRYO = ITEMS.register(
             ShanheIds.INTERRUPTED_EMBRYO,
             () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> NATURAL_CRYSTAL_SHARD = ITEMS.register(
+            ShanheIds.NATURAL_CRYSTAL_SHARD,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> INERT_CRYSTAL_CORE = ITEMS.register(
+            ShanheIds.INERT_CRYSTAL_CORE,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> BASIC_SPIRIT_INK = ITEMS.register(
+            ShanheIds.BASIC_SPIRIT_INK,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> ENGRAVED_STONE_SLAB = ITEMS.register(
+            ShanheIds.ENGRAVED_STONE_SLAB,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_PAPER = ITEMS.register(
+            ShanheIds.SPIRIT_PAPER,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> BASIC_FORMATION_RUNE = ITEMS.register(
+            ShanheIds.BASIC_FORMATION_RUNE,
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> FORMATION_DISK = ITEMS.register(
+            ShanheIds.FORMATION_DISK,
+            () -> new FormationDiskItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> RAW_SPIRIT_COPPER_BILLET = ITEMS.register(
+            ShanheIds.RAW_SPIRIT_COPPER_BILLET,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_COPPER_INGOT = ITEMS.register(
+            ShanheIds.SPIRIT_COPPER_INGOT,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SMALL_FLAG = ITEMS.register(
+            ShanheIds.SMALL_FLAG,
+            () -> new BlockItem(ShanheBlocks.SMALL_FLAG.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> GATHERING_EYE = ITEMS.register(
+            ShanheIds.GATHERING_EYE,
+            () -> new BlockItem(ShanheBlocks.GATHERING_EYE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> FORGING_FURNACE = ITEMS.register(
+            ShanheIds.FORGING_FURNACE,
+            () -> new BlockItem(ShanheBlocks.FORGING_FURNACE.get(), new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_ORE = ITEMS.register(
+            ShanheIds.SPIRIT_ORE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_ORE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> DEEPSLATE_SPIRIT_ORE = ITEMS.register(
+            ShanheIds.DEEPSLATE_SPIRIT_ORE,
+            () -> new BlockItem(ShanheBlocks.DEEPSLATE_SPIRIT_ORE.get(), new Item.Properties())
     );
 
     private ShanheItems() {}

@@ -32,5 +32,11 @@ public final class ShanheConstants {
     public static final int REWARM_HEAT_COST = 2;
     public static final int OVERHEAT_RUIN_ROUNDS = 3;
 
+    // Step 4: Formations & Forging
+    public static final int SMALL_FLAG_DISTANCE = 8;
+    public static final int SMALL_FLAG_THROUGHPUT = 4;
+    public static final int GATHERING_EYE_MAX_INTAKE = 16;
+    public static final int FORGING_TIER1_MAX_TEMP = 11;
+
     private ShanheConstants() {}
 }

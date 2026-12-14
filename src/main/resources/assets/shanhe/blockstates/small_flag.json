@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,fault=false": { "model": "shanhe:block/small_flag" },
+    "facing=east,fault=false":  { "model": "shanhe:block/small_flag", "y": 90 },
+    "facing=south,fault=false": { "model": "shanhe:block/small_flag", "y": 180 },
+    "facing=west,fault=false":  { "model": "shanhe:block/small_flag", "y": 270 },
+    "facing=north,fault=true":  { "model": "shanhe:block/small_flag_fault" },
+    "facing=east,fault=true":   { "model": "shanhe:block/small_flag_fault", "y": 90 },
+    "facing=south,fault=true":  { "model": "shanhe:block/small_flag_fault", "y": 180 },
+    "facing=west,fault=true":   { "model": "shanhe:block/small_flag_fault", "y": 270 }
+  }
+}

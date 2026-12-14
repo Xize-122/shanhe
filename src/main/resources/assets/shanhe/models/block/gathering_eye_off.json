@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "shanhe:block/gathering_eye_base",
+    "top": "shanhe:block/gathering_eye_top_off",
+    "particle": "shanhe:block/gathering_eye_base"
+  },
+  "elements": [
+    { "from": [2, 0, 2], "to": [14, 10, 14], "faces": { "north": {"texture":"#base"}, "east": {"texture":"#base"}, "south": {"texture":"#base"}, "west": {"texture":"#base"}, "up": {"texture":"#top"}, "down": {"texture":"#base"} } },
+    { "from": [5, 10, 5], "to": [11, 12, 11], "faces": { "north": {"texture":"#top"}, "east": {"texture":"#top"}, "south": {"texture":"#top"}, "west": {"texture":"#top"}, "up": {"texture":"#top"} } }
+  ]
+}

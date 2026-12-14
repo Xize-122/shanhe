@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " WI",
+    " K ",
+    " K "
+  ],
+  "key": {
+    "W": { "tag": "minecraft:wool" },
+    "I": { "item": "shanhe:basic_spirit_ink" },
+    "K": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "item": "shanhe:small_flag",
+    "count": 2
+  }
+}

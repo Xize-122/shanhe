@@ -2,6 +2,8 @@ package io.github.xize122.shanhe.platform.event;
 
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
@@ -176,6 +178,17 @@ public final class ShanheWorldEvents {
             }
         }
 
+        Map<Long, List<ForgingFurnaceBlockEntity>> forgingByChunk = new HashMap<>();
+        for (BlockPos pos : data.activeForgingFurnacesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof ForgingFurnaceBlockEntity be && !be.isRemoved()) {
+                long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+                forgingByChunk.computeIfAbsent(chunkKey, k -> new ArrayList<>()).add(be);
+            }
+        }
+
         // Collect all chunks that have either active lamps, basins, furnaces, or meditating players
         Map<Long, Boolean> activeChunks = new HashMap<>();
         for (Long key : lampsByChunk.keySet()) {
@@ -185,6 +198,9 @@ public final class ShanheWorldEvents {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : alchemyByChunk.keySet()) {
+            activeChunks.put(key, Boolean.TRUE);
+        }
+        for (Long key : forgingByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : playersByChunk.keySet()) {
@@ -219,6 +235,15 @@ public final class ShanheWorldEvents {
                 int need = furnace.rule().qiNeededThisRound(furnace.isSideWarmHoldSignaled());
                 if (need > 0) {
                     demands.add(new EarthQiDistributor.ConsumerDemand("AF:" + furnace.getBlockPos().asLong(), need));
+                }
+            }
+
+            List<ForgingFurnaceBlockEntity> forgings = forgingByChunk.getOrDefault(chunkKey, List.of());
+            for (ForgingFurnaceBlockEntity forging : forgings) {
+                forging.consumeQueuedFuelIfNeeded();
+                int need = forging.rule().qiNeededThisRound();
+                if (need > 0) {
+                    demands.add(new EarthQiDistributor.ConsumerDemand("FF:" + forging.getBlockPos().asLong(), need));
                 }
             }
 
@@ -262,6 +287,13 @@ public final class ShanheWorldEvents {
                 furnace.setChanged();
             }
 
+            for (ForgingFurnaceBlockEntity forging : forgings) {
+                int grant = grants.getOrDefault("FF:" + forging.getBlockPos().asLong(), 0);
+                forging.rule().stepRound(grant);
+                forging.syncBlockState();
+                forging.setChanged();
+            }
+
             for (ServerPlayer player : players) {
                 int grant = grants.getOrDefault("P:" + player.getUUID(), 0);
                 player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
@@ -280,6 +312,16 @@ public final class ShanheWorldEvents {
             }
 
             data.markModified();
+        }
+
+        // Evaluate active Gathering Eyes for broken/missing flag detection
+        for (BlockPos pos : data.activeGatheringEyesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof GatheringEyeBlockEntity eye && !eye.isRemoved()) {
+                eye.evaluateNetwork();
+            }
         }
 
         // Advance active Herb Drying Racks (no earth qi needed)

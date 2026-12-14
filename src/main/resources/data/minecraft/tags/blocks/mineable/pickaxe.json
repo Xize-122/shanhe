@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "shanhe:alchemy_furnace"
+    "shanhe:alchemy_furnace",
+    "shanhe:gathering_eye",
+    "shanhe:forging_furnace",
+    "shanhe:spirit_ore",
+    "shanhe:deepslate_spirit_ore"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "shanhe:block/small_flag",
+  "textures": {
+    "pole": "shanhe:block/small_flag_pole",
+    "cloth": "shanhe:block/small_flag_cloth_fault",
+    "particle": "shanhe:block/small_flag_cloth_fault"
+  }
+}

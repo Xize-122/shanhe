@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SLS",
+    "SFS",
+    "SKS"
+  ],
+  "key": {
+    "S": { "tag": "minecraft:stone_bricks" },
+    "L": { "item": "shanhe:spirit_copper_ingot" },
+    "F": { "item": "minecraft:furnace" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": {
+    "item": "shanhe:forging_furnace",
+    "count": 1
+  }
+}

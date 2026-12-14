@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "PQP",
+    " P "
+  ],
+  "key": {
+    "I": { "item": "shanhe:basic_spirit_ink" },
+    "P": { "item": "shanhe:spirit_paper" },
+    "Q": { "item": "shanhe:natural_crystal_shard" }
+  },
+  "result": {
+    "item": "shanhe:basic_formation_rune",
+    "count": 1
+  }
+}

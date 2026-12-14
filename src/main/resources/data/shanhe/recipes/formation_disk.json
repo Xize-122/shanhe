@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PKP"
+  ],
+  "key": {
+    "P": { "item": "shanhe:copper_sheet" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": {
+    "item": "shanhe:formation_disk",
+    "count": 1
+  }
+}

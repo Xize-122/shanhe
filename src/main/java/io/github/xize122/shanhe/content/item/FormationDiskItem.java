@@ -1,0 +1,87 @@
+package io.github.xize122.shanhe.content.item;
+
+import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
+import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.UUID;
+
+public final class FormationDiskItem extends Item {
+    public FormationDiskItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(context.getPlayer() instanceof ServerPlayer player)) {
+            return InteractionResult.PASS;
+        }
+        BlockPos pos = context.getClickedPos();
+        ItemStack disk = context.getItemInHand();
+        BlockEntity be = level.getBlockEntity(pos);
+
+        if (be instanceof GatheringEyeBlockEntity eye) {
+            CompoundTag tag = disk.getOrCreateTag();
+            if (tag.contains("selected_flag_pos") && tag.hasUUID("selected_flag_uid")) {
+                BlockPos flagPos = BlockPos.of(tag.getLong("selected_flag_pos"));
+                UUID flagUid = tag.getUUID("selected_flag_uid");
+                if (Math.sqrt(pos.distSqr(flagPos)) <= FormationNetworkRule.FlagTier.SMALL.maxDistance() + 1e-6) {
+                    eye.bindFirstFlag(flagPos, flagUid);
+                    eye.evaluateNetwork();
+                    tag.remove("selected_flag_pos");
+                    tag.remove("selected_flag_uid");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_eye"), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.too_far"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+            eye.evaluateNetwork();
+            player.displayClientMessage(Component.translatable("message.shanhe.gathering_eye.status", eye.statusCode()), true);
+            return InteractionResult.CONSUME;
+        }
+
+        if (be instanceof SmallFlagBlockEntity flag) {
+            CompoundTag tag = disk.getOrCreateTag();
+            if (!tag.contains("selected_flag_pos") || !tag.hasUUID("selected_flag_uid")) {
+                tag.putLong("selected_flag_pos", pos.asLong());
+                tag.putUUID("selected_flag_uid", flag.instanceUid());
+                player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.selected_flag"), true);
+            } else {
+                BlockPos srcPos = BlockPos.of(tag.getLong("selected_flag_pos"));
+                UUID srcUid = tag.getUUID("selected_flag_uid");
+                if (srcPos.equals(pos)) {
+                    tag.remove("selected_flag_pos");
+                    tag.remove("selected_flag_uid");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.cleared"), true);
+                } else if (Math.sqrt(srcPos.distSqr(pos)) <= FormationNetworkRule.FlagTier.SMALL.maxDistance() + 1e-6
+                        && level.getBlockEntity(srcPos) instanceof SmallFlagBlockEntity srcFlag
+                        && srcUid.equals(srcFlag.instanceUid())) {
+                    srcFlag.linkTo(pos, flag.instanceUid());
+                    tag.remove("selected_flag_pos");
+                    tag.remove("selected_flag_uid");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_flags"), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.too_far"), true);
+                }
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        return InteractionResult.PASS;
+    }
+}

@@ -3,9 +3,12 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -38,6 +41,24 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.ALCHEMY_FURNACE,
                     () -> BlockEntityType.Builder.of(AlchemyFurnaceBlockEntity::new, ShanheBlocks.ALCHEMY_FURNACE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<SmallFlagBlockEntity>> SMALL_FLAG =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.SMALL_FLAG,
+                    () -> BlockEntityType.Builder.of(SmallFlagBlockEntity::new, ShanheBlocks.SMALL_FLAG.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<GatheringEyeBlockEntity>> GATHERING_EYE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.GATHERING_EYE,
+                    () -> BlockEntityType.Builder.of(GatheringEyeBlockEntity::new, ShanheBlocks.GATHERING_EYE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ForgingFurnaceBlockEntity>> FORGING_FURNACE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.FORGING_FURNACE,
+                    () -> BlockEntityType.Builder.of(ForgingFurnaceBlockEntity::new, ShanheBlocks.FORGING_FURNACE.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

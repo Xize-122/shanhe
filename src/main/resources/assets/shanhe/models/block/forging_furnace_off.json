@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "body": "shanhe:block/forging_furnace_body",
+    "front": "shanhe:block/forging_furnace_front_off",
+    "particle": "shanhe:block/forging_furnace_body"
+  },
+  "elements": [
+    { "from": [1, 0, 1], "to": [15, 14, 15], "faces": { "north": {"texture":"#front"}, "east": {"texture":"#body"}, "south": {"texture":"#body"}, "west": {"texture":"#body"}, "up": {"texture":"#body"}, "down": {"texture":"#body"} } }
+  ]
+}

@@ -36,6 +36,20 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.NUANXI_POWDER.get());
                 output.accept(ShanheItems.WASTE_PILL_DREGS.get());
                 output.accept(ShanheItems.INTERRUPTED_EMBRYO.get());
+                output.accept(ShanheItems.NATURAL_CRYSTAL_SHARD.get());
+                output.accept(ShanheItems.INERT_CRYSTAL_CORE.get());
+                output.accept(ShanheItems.BASIC_SPIRIT_INK.get());
+                output.accept(ShanheItems.ENGRAVED_STONE_SLAB.get());
+                output.accept(ShanheItems.SPIRIT_PAPER.get());
+                output.accept(ShanheItems.BASIC_FORMATION_RUNE.get());
+                output.accept(ShanheItems.FORMATION_DISK.get());
+                output.accept(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get());
+                output.accept(ShanheItems.SPIRIT_COPPER_INGOT.get());
+                output.accept(ShanheItems.SMALL_FLAG.get());
+                output.accept(ShanheItems.GATHERING_EYE.get());
+                output.accept(ShanheItems.FORGING_FURNACE.get());
+                output.accept(ShanheItems.SPIRIT_ORE.get());
+                output.accept(ShanheItems.DEEPSLATE_SPIRIT_ORE.get());
             })
             .build());
 

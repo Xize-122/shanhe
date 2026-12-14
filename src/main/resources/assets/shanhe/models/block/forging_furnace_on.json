@@ -1,0 +1,8 @@
+{
+  "parent": "shanhe:block/forging_furnace_off",
+  "textures": {
+    "body": "shanhe:block/forging_furnace_body",
+    "front": "shanhe:block/forging_furnace_front_on",
+    "particle": "shanhe:block/forging_furnace_body"
+  }
+}
