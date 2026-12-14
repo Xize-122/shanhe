@@ -4,7 +4,7 @@
 
 从地下室的一张蒲团开始，挖出第一枚灵石，给炉子添炭，在青溪谷补上缺失的第四面旗。许多天以后，你把旧剑留在山门，自己踏入太虚。弟子接手的那天，旧剑沿你留下的路线飞到新屋檐前，停了下来。他得亲自决定是改剑路，还是改屋檐。
 
-> [新会话交接](HANDOFF.md) · [首版依赖与连续验收](docs/first-release.md) · [三条全程路线](docs/routes.md) · [参数](docs/balance.md) · [37 道分项推演](docs/scenarios.md) · [路线图](ROADMAP.md) · [原版依据](docs/references.md)
+> **[工程开工与 AI 代码交接](AGENTS.md)** · [策划交接](HANDOFF.md) · [首版依赖与连续验收](docs/first-release.md) · [三条全程路线](docs/routes.md) · [参数](docs/balance.md) · [37 道分项推演](docs/scenarios.md) · [路线图](ROADMAP.md) · [原版依据](docs/references.md)
 
 ## 目前进展
 
