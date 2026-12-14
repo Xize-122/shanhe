@@ -24,6 +24,8 @@
 | [考古](https://minecraft.wiki/w/Archaeology) · [自定义维度](https://minecraft.wiki/w/Custom_dimension) | 可疑砂砾与刷子支持遗迹考古。洞天无人时暂停、秘境待返与归锚均为模组规则，不能仅凭维度存在就认定已隔离。 |
 | [讲台输出公式](https://minecraft.wiki/w/Redstone_Comparator) · [侦测器](https://minecraft.wiki/w/Observer) · [漏斗锁定](https://minecraft.wiki/w/Hopper) | 15 页书才可用页码直接举例标定 1–15。侦测器报告变化，成熟要复验。锁定漏斗不能约束所有邻接设备。 |
 | [矿车线路](https://minecraft.wiki/w/Tutorial%3AMinecarts) · [重力方块示例](https://www.minecraft.net/es-mx/article/block-week-sand) | 轨道和速度影响实际停车。阵眼提供放行许可，不能让矿车瞬停。搬山必须检查普通石块以外的支撑和邻接变化。 |
+| [Minecraft 漏斗说明](https://www.minecraft.net/en-us/article/hopper) | 原版漏斗从正上方取物。第 17 章自动灶把炉底留给漏斗，侧下引热为模组规则。 |
+| [1.20.1 末地维度数据镜像](https://raw.githubusercontent.com/misode/mcmeta/1.20.1-data/data/minecraft/dimension_type/the_end.json) | 固定时间 6000，无天空光。第 19 章末地试炼另用场地微脉。 |
 
 ## 创作取材
 
