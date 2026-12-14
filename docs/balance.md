@@ -1,6 +1,6 @@
 # 核心参数与第一轮试玩顺序
 
-[首页](../README.md) · [联合推演 A–AC](scenarios.md) · [路线图](../ROADMAP.md) · [原版依据](references.md)
+[首页](../README.md) · [联合推演 A–AD](scenarios.md) · [路线图](../ROADMAP.md) · [原版依据](references.md)
 
 这里集中列出**一处改动会影响多章**的参数。先把价格、产量、施法费用当成测试用的初值。每次只改变一项前提，再看受影响的玩家选择。所有题号指向[联合推演](scenarios.md)，当前只有纸面预期。
 
