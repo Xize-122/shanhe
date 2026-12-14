@@ -1,0 +1,18 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:natural_crystal_shard"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      }
+            },
+    "pattern":  [
+                    "PQP"
+                ],
+    "result":  {
+                   "count":  4,
+                   "item":  "shanhe:spirit_copper_wire"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

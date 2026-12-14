@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "S":  {
+                          "tag":  "minecraft:stone_bricks"
+                      },
+                "W":  {
+                          "item":  "shanhe:spirit_spring_water_bottle"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "L L",
+                    "LWL",
+                    "SKS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:spring_quench_trough"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

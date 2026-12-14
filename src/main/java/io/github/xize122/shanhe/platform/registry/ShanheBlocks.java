@@ -7,6 +7,7 @@ import io.github.xize122.shanhe.content.block.ArtificialCrystallizerBlock;
 import io.github.xize122.shanhe.content.block.CopperHeatBootBlock;
 import io.github.xize122.shanhe.content.block.DualReleasePedestalBlock;
 import io.github.xize122.shanhe.content.block.FlowValveBlock;
+import io.github.xize122.shanhe.content.block.ForgingAnvilBlock;
 import io.github.xize122.shanhe.content.block.ForgingFurnaceBlock;
 import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
@@ -20,6 +21,7 @@ import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
 import io.github.xize122.shanhe.content.block.SpiritFlueBlock;
 import io.github.xize122.shanhe.content.block.SpiritSpringStoneBlock;
+import io.github.xize122.shanhe.content.block.SpringQuenchTroughBlock;
 import io.github.xize122.shanhe.content.block.SwordRackBlock;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
@@ -142,6 +144,30 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<ArtificialCrystallizerBlock> ARTIFICIAL_CRYSTALLIZER =
             BLOCKS.register(ShanheIds.ARTIFICIAL_CRYSTALLIZER, ArtificialCrystallizerBlock::new);
+
+    public static final RegistryObject<Block> SPIRIT_GOLD_BASE = BLOCKS.register(
+            ShanheIds.SPIRIT_GOLD_BASE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL))
+    );
+
+    public static final RegistryObject<Block> SPIRIT_COPPER_WIRE = BLOCKS.register(
+            ShanheIds.SPIRIT_COPPER_WIRE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(1.0f, 2.0f)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion())
+    );
+
+    public static final RegistryObject<ForgingAnvilBlock> FORGING_ANVIL =
+            BLOCKS.register(ShanheIds.FORGING_ANVIL, ForgingAnvilBlock::new);
+
+    public static final RegistryObject<SpringQuenchTroughBlock> SPRING_QUENCH_TROUGH =
+            BLOCKS.register(ShanheIds.SPRING_QUENCH_TROUGH, SpringQuenchTroughBlock::new);
 
     private ShanheBlocks() {}
 

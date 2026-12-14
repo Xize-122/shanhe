@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/forging_anvil"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

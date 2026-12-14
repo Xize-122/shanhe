@@ -296,6 +296,36 @@ public final class ShanheItems {
             () -> new BlockItem(ShanheBlocks.ARTIFICIAL_CRYSTALLIZER.get(), new Item.Properties().stacksTo(16))
     );
 
+    public static final RegistryObject<Item> SPIRIT_GOLD_INGOT = ITEMS.register(
+            ShanheIds.SPIRIT_GOLD_INGOT,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> STAR_IRON_INGOT = ITEMS.register(
+            ShanheIds.STAR_IRON_INGOT,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_GOLD_BASE = ITEMS.register(
+            ShanheIds.SPIRIT_GOLD_BASE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_GOLD_BASE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_COPPER_WIRE = ITEMS.register(
+            ShanheIds.SPIRIT_COPPER_WIRE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_COPPER_WIRE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> FORGING_ANVIL = ITEMS.register(
+            ShanheIds.FORGING_ANVIL,
+            () -> new BlockItem(ShanheBlocks.FORGING_ANVIL.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPRING_QUENCH_TROUGH = ITEMS.register(
+            ShanheIds.SPRING_QUENCH_TROUGH,
+            () -> new BlockItem(ShanheBlocks.SPRING_QUENCH_TROUGH.get(), new Item.Properties().stacksTo(16))
+    );
+
     private ShanheItems() {}
 
     public static void register(IEventBus modBus) {

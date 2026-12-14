@@ -170,5 +170,15 @@
   "message.shanhe.crystallizer.collected": "Artificial Crystallization complete: Full 80/80 Spirit Stone",
   "message.shanhe.crystallizer.need_empty_shell": "Artificial Crystallizer requires an empty stone shell (0/80)",
   "message.shanhe.crystallizer.started": "Inserted empty shell (requires >=5 qi/round for 20 rounds = 100 paid)",
-  "message.shanhe.crystallizer.status": "Crystallization progress: %s / %s rounds"
+  "message.shanhe.crystallizer.status": "Crystallization progress: %s / %s rounds",
+  "item.shanhe.spirit_gold_ingot": "Heat-Resistant Spirit Gold Ingot",
+  "item.shanhe.star_iron_ingot": "Star Iron Ingot",
+  "block.shanhe.spirit_gold_base": "Spirit Gold Formation Base",
+  "block.shanhe.spirit_copper_wire": "Conductive Spirit Copper Wire",
+  "block.shanhe.forging_anvil": "Spirit Forging Anvil",
+  "block.shanhe.spring_quench_trough": "Spring Quench Trough",
+  "message.shanhe.forging_anvil.need_copper": "Requires 1 Spirit Copper Ingot to repair damaged Artifact embryo",
+  "message.shanhe.forging_anvil.repaired": "Reforged on Spirit Forging Anvil: preserved enchantments and RepairCost",
+  "message.shanhe.forging_anvil.hint": "Use a damaged sword embryo with matching ingots on the Spirit Forging Anvil",
+  "message.shanhe.quench_trough.quenched": "Cold quenched in Spirit Spring Trough!"
 }

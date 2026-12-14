@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/spring_quench_trough"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

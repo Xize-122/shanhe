@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "S":  {
+                          "tag":  "minecraft:stone_bricks"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "LLL",
+                    " K ",
+                    "SSS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:forging_anvil"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

@@ -73,6 +73,12 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.VEIN_TAP_STONE.get());
                 output.accept(ShanheItems.QI_PROBE_NEEDLE.get());
                 output.accept(ShanheItems.ARTIFICIAL_CRYSTALLIZER.get());
+                output.accept(ShanheItems.SPIRIT_GOLD_INGOT.get());
+                output.accept(ShanheItems.STAR_IRON_INGOT.get());
+                output.accept(ShanheItems.SPIRIT_GOLD_BASE.get());
+                output.accept(ShanheItems.SPIRIT_COPPER_WIRE.get());
+                output.accept(ShanheItems.FORGING_ANVIL.get());
+                output.accept(ShanheItems.SPRING_QUENCH_TROUGH.get());
             })
             .build());
 

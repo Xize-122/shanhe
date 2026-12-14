@@ -75,5 +75,13 @@ public final class ShanheIds {
     public static final String QI_PROBE_NEEDLE = "qi_probe_needle";
     public static final String ARTIFICIAL_CRYSTALLIZER = "artificial_crystallizer";
 
+    // Step 10
+    public static final String SPIRIT_GOLD_INGOT = "spirit_gold_ingot";
+    public static final String STAR_IRON_INGOT = "star_iron_ingot";
+    public static final String SPIRIT_GOLD_BASE = "spirit_gold_base";
+    public static final String SPIRIT_COPPER_WIRE = "spirit_copper_wire";
+    public static final String FORGING_ANVIL = "forging_anvil";
+    public static final String SPRING_QUENCH_TROUGH = "spring_quench_trough";
+
     private ShanheIds() {}
 }

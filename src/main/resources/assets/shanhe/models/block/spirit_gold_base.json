@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/spirit_gold_base"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

@@ -16,6 +16,10 @@
     "shanhe:release_pedestal_double",
     "shanhe:flow_valve",
     "shanhe:vein_tap_stone",
-    "shanhe:artificial_crystallizer"
+    "shanhe:artificial_crystallizer",
+    "shanhe:spirit_gold_base",
+    "shanhe:spirit_copper_wire",
+    "shanhe:forging_anvil",
+    "shanhe:spring_quench_trough"
   ]
 }

@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/spirit_gold_ingot"
+                 },
+    "parent":  "minecraft:item/generated"
+}

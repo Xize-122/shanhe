@@ -39,6 +39,8 @@ public final class PlainIronSwordItem extends SwordItem {
     public static final String TAG_GRADE = "grade";
     public static final String TAG_QI_LEVEL = "qi_level";
     public static final String TAG_STATE = "state";
+    public static final String TAG_DAMAGED = "damaged";
+    public static final String TAG_HISTORY = "history_marks";
 
     public PlainIronSwordItem(Properties properties) {
         super(Tiers.IRON, 3, -2.4F, properties);
@@ -51,6 +53,39 @@ public final class PlainIronSwordItem extends SwordItem {
         tag.putInt(TAG_GRADE, 1); // 法器
         tag.putInt(TAG_QI_LEVEL, 0);
         tag.putInt(TAG_STATE, UniqueArtifactLedger.State.IN_HAND.code());
+        tag.putInt(TAG_DAMAGED, 0);
+        tag.putInt(TAG_HISTORY, 0);
+    }
+
+    public static boolean isDamagedEmbryo(ItemStack stack) {
+        return stack.hasTag() && stack.getTag().getInt(TAG_DAMAGED) != 0;
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        int grade = stack.hasTag() ? stack.getTag().getInt(TAG_GRADE) : 1;
+        if (grade >= 3) return 1400;
+        if (grade == 2) return 900;
+        return 450;
+    }
+
+    @Override
+    public void setDamage(ItemStack stack, int damage) {
+        int max = getMaxDamage(stack);
+        if (isDamagedEmbryo(stack) && damage < stack.getDamageValue()) {
+            return; // Mending / exp cannot heal a blunt damaged embryo
+        }
+        if (damage >= max) {
+            super.setDamage(stack, max - 1);
+            stack.getOrCreateTag().putInt(TAG_DAMAGED, 1);
+        } else {
+            super.setDamage(stack, Math.max(0, damage));
+        }
+    }
+
+    @Override
+    public boolean isRepairable(ItemStack stack) {
+        return !isDamagedEmbryo(stack);
     }
 
     @Override

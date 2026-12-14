@@ -170,5 +170,15 @@
   "message.shanhe.crystallizer.collected": "人工结晶成功：取得 80 满储下品灵石",
   "message.shanhe.crystallizer.need_empty_shell": "人工结晶台须放入空灵石壳（0/80）",
   "message.shanhe.crystallizer.started": "已放入空壳（需每轮 >=5 供气 20 轮，合计实付 100）",
-  "message.shanhe.crystallizer.status": "人工结晶进度：%s / %s 轮"
+  "message.shanhe.crystallizer.status": "人工结晶进度：%s / %s 轮",
+  "item.shanhe.spirit_gold_ingot": "耐热灵金锭",
+  "item.shanhe.star_iron_ingot": "星铁锭",
+  "block.shanhe.spirit_gold_base": "灵金阵基",
+  "block.shanhe.spirit_copper_wire": "导灵铜线",
+  "block.shanhe.forging_anvil": "锻灵台",
+  "block.shanhe.spring_quench_trough": "灵泉淬槽",
+  "message.shanhe.forging_anvil.need_copper": "修复法器残胚须备 1 枚灵铜锭",
+  "message.shanhe.forging_anvil.repaired": "锻灵台重锻完毕：已保留原附魔与铁砧工作惩罚",
+  "message.shanhe.forging_anvil.hint": "持受损法器/灵器残胚配对应灵材右键锻灵台即可修复",
+  "message.shanhe.quench_trough.quenched": "灵泉淬槽冷淬成型！"
 }

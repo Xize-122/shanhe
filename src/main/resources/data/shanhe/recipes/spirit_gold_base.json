@@ -1,0 +1,20 @@
+{
+    "key":  {
+                "H":  {
+                          "item":  "shanhe:spirit_gold_ingot"
+                      },
+                "B":  {
+                          "item":  "shanhe:stone_pedestal_base"
+                      }
+            },
+    "pattern":  [
+                    " H ",
+                    "HBH",
+                    " H "
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:spirit_gold_base"
+               },
+    "type":  "minecraft:crafting_shaped"
+}
