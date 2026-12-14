@@ -1,12 +1,17 @@
 package io.github.xize122.shanhe.platform.event;
 
+import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ArtificialCrystallizerBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.DualReleasePedestalBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.FlowValveBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
@@ -241,12 +246,23 @@ public final class ShanheWorldEvents {
 
         List<ReleasePedestalBlockEntity> activePedestals = new ArrayList<>();
         for (BlockPos pos : data.activeReleasePedestalsSnapshot()) {
-            if (!serverLevel.shouldTickBlocksAt(pos)) {
-                continue;
-            }
-            if (serverLevel.getBlockEntity(pos) instanceof ReleasePedestalBlockEntity be && !be.isRemoved()) {
-                activePedestals.add(be);
-            }
+            if (!serverLevel.shouldTickBlocksAt(pos)) continue;
+            if (serverLevel.getBlockEntity(pos) instanceof ReleasePedestalBlockEntity be && !be.isRemoved()) activePedestals.add(be);
+        }
+        List<DualReleasePedestalBlockEntity> activeDualPedestals = new ArrayList<>();
+        for (BlockPos pos : data.activeDualReleasePedestalsSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) continue;
+            if (serverLevel.getBlockEntity(pos) instanceof DualReleasePedestalBlockEntity be && !be.isRemoved()) activeDualPedestals.add(be);
+        }
+        List<QiPillarBlockEntity> activePillars = new ArrayList<>();
+        for (BlockPos pos : data.activeQiPillarsSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) continue;
+            if (serverLevel.getBlockEntity(pos) instanceof QiPillarBlockEntity be && !be.isRemoved()) activePillars.add(be);
+        }
+        List<FlowValveBlockEntity> activeValves = new ArrayList<>();
+        for (BlockPos pos : data.activeFlowValvesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) continue;
+            if (serverLevel.getBlockEntity(pos) instanceof FlowValveBlockEntity be && !be.isRemoved()) activeValves.add(be);
         }
 
         // Collect all chunks that have either active lamps, basins, furnaces, or meditating players
@@ -319,8 +335,8 @@ public final class ShanheWorldEvents {
 
             Map<String, Integer> grants = new HashMap<>(EarthQiDistributor.distribute(column, demands, roundIndex));
 
-            // Supplement unmet chunk demands (e.g. 3 qi/round Huiling Powder or depleted column) via nearby Release Pedestals
-            if (!activePedestals.isEmpty()) {
+            // Supplement unmet chunk demands (vein valve -> pillar -> dual/single pedestals)
+            if (!activePedestals.isEmpty() || !activeDualPedestals.isEmpty() || !activePillars.isEmpty() || !activeValves.isEmpty()) {
                 for (EarthQiDistributor.ConsumerDemand demand : demands) {
                     int current = grants.getOrDefault(demand.key(), 0);
                     int deficit = demand.requested() - current;
@@ -328,21 +344,46 @@ public final class ShanheWorldEvents {
                         continue;
                     }
                     BlockPos targetPos = parseConsumerBlockPos(demand.key());
+                    for (FlowValveBlockEntity valve : activeValves) {
+                        if (deficit <= 0) break;
+                        BlockPos vPos = valve.getBlockPos();
+                        if (!isNearOrSameChunk(vPos, chunkPos, targetPos)) continue;
+                        int drawn = valve.rule().stepRound(deficit, valve.forcedAuthorized());
+                        if (drawn > 0) {
+                            grants.merge(demand.key(), drawn, Integer::sum);
+                            deficit -= drawn;
+                            valve.setChanged();
+                        }
+                    }
+                    for (QiPillarBlockEntity pillar : activePillars) {
+                        if (deficit <= 0) break;
+                        if (pillar.rule().storage() <= 0) continue;
+                        BlockPos pPos = pillar.getBlockPos();
+                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
+                        int drawn = pillar.rule().discharge(deficit, roundIndex);
+                        if (drawn > 0) {
+                            grants.merge(demand.key(), drawn, Integer::sum);
+                            deficit -= drawn;
+                            pillar.syncSignal();
+                        }
+                    }
+                    for (DualReleasePedestalBlockEntity dual : activeDualPedestals) {
+                        if (deficit <= 0) break;
+                        if (dual.rule().totalStoneQi() <= 0) continue;
+                        BlockPos pPos = dual.getBlockPos();
+                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
+                        int released = dual.rule().stepRelease(deficit);
+                        if (released > 0) {
+                            grants.merge(demand.key(), released, Integer::sum);
+                            deficit -= released;
+                            dual.syncSignal();
+                        }
+                    }
                     for (ReleasePedestalBlockEntity pedestal : activePedestals) {
-                        if (deficit <= 0) {
-                            break;
-                        }
-                        if (!pedestal.rule().hasStone() || pedestal.rule().stoneQi() <= 0) {
-                            continue;
-                        }
+                        if (deficit <= 0) break;
+                        if (!pedestal.rule().hasStone() || pedestal.rule().stoneQi() <= 0) continue;
                         BlockPos pPos = pedestal.getBlockPos();
-                        boolean sameChunk = new ChunkPos(pPos).equals(chunkPos);
-                        boolean nearBlock = targetPos != null
-                                && Math.abs(pPos.getX() - targetPos.getX()) + Math.abs(pPos.getZ() - targetPos.getZ()) <= 8
-                                && Math.abs(pPos.getY() - targetPos.getY()) <= 3;
-                        if (!sameChunk && !nearBlock) {
-                            continue;
-                        }
+                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
                         int released = pedestal.rule().stepRelease(deficit);
                         if (released > 0) {
                             grants.merge(demand.key(), released, Integer::sum);
@@ -419,6 +460,31 @@ public final class ShanheWorldEvents {
             }
         }
 
+        // Step active Artificial Crystallizers (draws 5/round ONLY from adjacent QiPillar or FlowValve)
+        for (BlockPos cPos : data.activeCrystallizersSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(cPos)) continue;
+            if (serverLevel.getBlockEntity(cPos) instanceof ArtificialCrystallizerBlockEntity cryst
+                    && !cryst.isRemoved() && cryst.rule().hasShell() && !cryst.rule().outputFullStone()) {
+                int supplied = 0;
+                for (QiPillarBlockEntity pillar : activePillars) {
+                    if (pillar.getBlockPos().distManhattan(cPos) <= 2 && pillar.rule().storage() >= 5) {
+                        supplied = pillar.rule().discharge(5, roundIndex);
+                        if (supplied >= 5) { pillar.syncSignal(); break; }
+                    }
+                }
+                if (supplied < 5) {
+                    for (FlowValveBlockEntity valve : activeValves) {
+                        if (valve.getBlockPos().distManhattan(cPos) <= 2) {
+                            supplied = valve.rule().stepRound(5, valve.forcedAuthorized());
+                            if (supplied > 0) { valve.setChanged(); break; }
+                        }
+                    }
+                }
+                cryst.rule().stepRound(supplied);
+                cryst.setChanged();
+            }
+        }
+
         // Advance active Herb Drying Racks (no earth qi needed)
         for (BlockPos pos : data.activeDryingRacksSnapshot()) {
             if (!serverLevel.shouldTickBlocksAt(pos)) {
@@ -452,6 +518,13 @@ public final class ShanheWorldEvents {
                 }
             }
         }
+    }
+
+    private static boolean isNearOrSameChunk(BlockPos sourcePos, ChunkPos targetChunk, BlockPos targetBlock) {
+        if (new ChunkPos(sourcePos).equals(targetChunk)) return true;
+        return targetBlock != null
+                && Math.abs(sourcePos.getX() - targetBlock.getX()) + Math.abs(sourcePos.getZ() - targetBlock.getZ()) <= 8
+                && Math.abs(sourcePos.getY() - targetBlock.getY()) <= 3;
     }
 
     private static BlockPos parseConsumerBlockPos(String consumerId) {

@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "":  {
+                              "model":  "shanhe:block/release_pedestal_double"
+                          }
+                 }
+}

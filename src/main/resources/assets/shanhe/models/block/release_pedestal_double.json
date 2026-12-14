@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/release_pedestal_double"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

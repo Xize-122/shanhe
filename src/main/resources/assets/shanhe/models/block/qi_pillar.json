@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/qi_pillar"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

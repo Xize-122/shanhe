@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "D":  {
+                          "item":  "shanhe:release_pedestal_single"
+                      },
+                "S":  {
+                          "tag":  "shanhe:formation_stone"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "P P",
+                    "SDS",
+                    "SKS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:release_pedestal_double"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

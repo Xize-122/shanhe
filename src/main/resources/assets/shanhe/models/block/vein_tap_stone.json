@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/vein_tap_stone"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

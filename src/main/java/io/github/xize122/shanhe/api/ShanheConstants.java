@@ -56,5 +56,19 @@ public final class ShanheConstants {
     public static final int RECORD_PATH_COST_GOLDEN_CORE = 42;
     public static final int SWORD_RACK_QI_BUFFER_CAP = 64;
 
+    // Step 9: Golden Core, Qi Pillar, Dual Pedestal, Valve & Crystallizer
+    public static final int QI_PILLAR_CAPACITY = 320;
+    public static final int QI_PILLAR_MAX_RATE_PER_ROUND = 8;
+    public static final int DUAL_PEDESTAL_OUTPUT_PER_ROUND = 8;
+    public static final int SMALL_VEIN_MAX_STORAGE = 360;
+    public static final int SMALL_VEIN_INITIAL_STORAGE = 180;
+    public static final int SMALL_VEIN_NORMAL_OUTPUT = 6;
+    public static final int SMALL_VEIN_FORCED_OUTPUT = 12;
+    public static final int SMALL_VEIN_LOCK_FLOOR_PERCENT = 25;
+    public static final int SMALL_VEIN_REARM_PERCENT = 50;
+    public static final int CRYSTALLIZER_INPUT_PER_ROUND = 5;
+    public static final int CRYSTALLIZER_ROUNDS = 20;
+    public static final int GOLDEN_CORE_STAGE_ROUNDS = 20;
+
     private ShanheConstants() {}
 }

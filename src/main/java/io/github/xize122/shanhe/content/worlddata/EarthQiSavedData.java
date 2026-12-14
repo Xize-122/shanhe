@@ -32,6 +32,10 @@ public final class EarthQiSavedData extends SavedData {
     private final Set<BlockPos> activeForgingFurnaces = new HashSet<>();
     private final Set<BlockPos> activeGatheringEyes = new HashSet<>();
     private final Set<BlockPos> activeReleasePedestals = new HashSet<>();
+    private final Set<BlockPos> activeDualReleasePedestals = new HashSet<>();
+    private final Set<BlockPos> activeQiPillars = new HashSet<>();
+    private final Set<BlockPos> activeFlowValves = new HashSet<>();
+    private final Set<BlockPos> activeCrystallizers = new HashSet<>();
     private final Map<BlockPos, BlockPos> sancaiKeyBlockOwners = new HashMap<>();
     private final Map<BlockPos, Set<BlockPos>> sancaiOwnedByFurnace = new HashMap<>();
     private long currentRound = 0L;
@@ -153,6 +157,22 @@ public final class EarthQiSavedData extends SavedData {
     public Set<BlockPos> activeReleasePedestalsSnapshot() {
         return Collections.unmodifiableSet(new HashSet<>(activeReleasePedestals));
     }
+
+    public void registerDualReleasePedestal(BlockPos pos) { activeDualReleasePedestals.add(pos.immutable()); }
+    public void unregisterDualReleasePedestal(BlockPos pos) { activeDualReleasePedestals.remove(pos); }
+    public Set<BlockPos> activeDualReleasePedestalsSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeDualReleasePedestals)); }
+
+    public void registerQiPillar(BlockPos pos) { activeQiPillars.add(pos.immutable()); }
+    public void unregisterQiPillar(BlockPos pos) { activeQiPillars.remove(pos); }
+    public Set<BlockPos> activeQiPillarsSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeQiPillars)); }
+
+    public void registerFlowValve(BlockPos pos) { activeFlowValves.add(pos.immutable()); }
+    public void unregisterFlowValve(BlockPos pos) { activeFlowValves.remove(pos); }
+    public Set<BlockPos> activeFlowValvesSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeFlowValves)); }
+
+    public void registerCrystallizer(BlockPos pos) { activeCrystallizers.add(pos.immutable()); }
+    public void unregisterCrystallizer(BlockPos pos) { activeCrystallizers.remove(pos); }
+    public Set<BlockPos> activeCrystallizersSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeCrystallizers)); }
 
     public boolean isKeyBlockOwnedByOther(BlockPos keyBlock, BlockPos requesterFurnace) {
         BlockPos owner = sancaiKeyBlockOwners.get(keyBlock);

@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/crude_core_embryo"
+                 },
+    "parent":  "minecraft:item/generated"
+}

@@ -3,10 +3,14 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ArtificialCrystallizerBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.DualReleasePedestalBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.FlowValveBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
@@ -73,6 +77,30 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.SWORD_RACK,
                     () -> BlockEntityType.Builder.of(SwordRackBlockEntity::new, ShanheBlocks.SWORD_RACK.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<QiPillarBlockEntity>> QI_PILLAR =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.QI_PILLAR,
+                    () -> BlockEntityType.Builder.of(QiPillarBlockEntity::new, ShanheBlocks.QI_PILLAR.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<DualReleasePedestalBlockEntity>> RELEASE_PEDESTAL_DOUBLE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.RELEASE_PEDESTAL_DOUBLE,
+                    () -> BlockEntityType.Builder.of(DualReleasePedestalBlockEntity::new, ShanheBlocks.RELEASE_PEDESTAL_DOUBLE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<FlowValveBlockEntity>> FLOW_VALVE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.FLOW_VALVE,
+                    () -> BlockEntityType.Builder.of(FlowValveBlockEntity::new, ShanheBlocks.FLOW_VALVE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ArtificialCrystallizerBlockEntity>> ARTIFICIAL_CRYSTALLIZER =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.ARTIFICIAL_CRYSTALLIZER,
+                    () -> BlockEntityType.Builder.of(ArtificialCrystallizerBlockEntity::new, ShanheBlocks.ARTIFICIAL_CRYSTALLIZER.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

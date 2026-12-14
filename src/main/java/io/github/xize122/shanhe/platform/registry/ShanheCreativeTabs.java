@@ -66,6 +66,13 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.FOUNDATION_AUX_PILL.get());
                 output.accept(ShanheItems.SWORD_RACK.get());
                 output.accept(ShanheItems.BLANK_JADE_SLIP.get());
+                output.accept(ShanheItems.CRUDE_CORE_EMBRYO.get());
+                output.accept(ShanheItems.QI_PILLAR.get());
+                output.accept(ShanheItems.RELEASE_PEDESTAL_DOUBLE.get());
+                output.accept(ShanheItems.FLOW_VALVE.get());
+                output.accept(ShanheItems.VEIN_TAP_STONE.get());
+                output.accept(ShanheItems.QI_PROBE_NEEDLE.get());
+                output.accept(ShanheItems.ARTIFICIAL_CRYSTALLIZER.get());
             })
             .build());
 

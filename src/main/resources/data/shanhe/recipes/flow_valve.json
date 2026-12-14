@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "R":  {
+                          "item":  "minecraft:redstone"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    " R ",
+                    "PQP",
+                    " K "
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:flow_valve"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "":  {
+                              "model":  "shanhe:block/flow_valve"
+                          }
+                 }
+}

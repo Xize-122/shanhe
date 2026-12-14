@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/flow_valve"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

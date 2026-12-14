@@ -1,0 +1,32 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "A":  {
+                          "item":  "minecraft:amethyst_shard"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      },
+                "S":  {
+                          "tag":  "minecraft:stone_bricks"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      }
+            },
+    "pattern":  [
+                    "LPL",
+                    "AQA",
+                    "SKS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:artificial_crystallizer"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

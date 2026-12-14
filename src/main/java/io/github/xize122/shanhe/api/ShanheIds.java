@@ -66,5 +66,14 @@ public final class ShanheIds {
     public static final String SWORD_RACK = "sword_rack";
     public static final String BLANK_JADE_SLIP = "blank_jade_slip";
 
+    // Step 9
+    public static final String CRUDE_CORE_EMBRYO = "crude_core_embryo";
+    public static final String QI_PILLAR = "qi_pillar";
+    public static final String RELEASE_PEDESTAL_DOUBLE = "release_pedestal_double";
+    public static final String FLOW_VALVE = "flow_valve";
+    public static final String VEIN_TAP_STONE = "vein_tap_stone";
+    public static final String QI_PROBE_NEEDLE = "qi_probe_needle";
+    public static final String ARTIFICIAL_CRYSTALLIZER = "artificial_crystallizer";
+
     private ShanheIds() {}
 }

@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      },
+                "A":  {
+                          "item":  "minecraft:amethyst_block"
+                      }
+            },
+    "pattern":  [
+                    "PAP",
+                    "PQP",
+                    "PKP"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:qi_pillar"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

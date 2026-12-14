@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/qi_probe_needle"
+                 },
+    "parent":  "minecraft:item/generated"
+}

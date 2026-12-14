@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "C":  {
+                          "tag":  "forge:ingots/copper"
+                      },
+                "S":  {
+                          "item":  "minecraft:stone"
+                      },
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "SCS",
+                    "CQC",
+                    "SKS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:vein_tap_stone"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

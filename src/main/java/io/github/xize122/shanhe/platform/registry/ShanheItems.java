@@ -3,6 +3,7 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.item.BlankJadeSlipItem;
+import io.github.xize122.shanhe.content.item.CrudeCoreEmbryoItem;
 import io.github.xize122.shanhe.content.item.FormationDiskItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.item.HotIronSwordBlankItem;
@@ -10,6 +11,7 @@ import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
 import io.github.xize122.shanhe.content.item.PlainIronSwordItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
+import io.github.xize122.shanhe.content.item.QiProbeNeedleItem;
 import io.github.xize122.shanhe.content.item.SpiritPillItem;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.item.BlockItem;
@@ -257,6 +259,41 @@ public final class ShanheItems {
     public static final RegistryObject<Item> BLANK_JADE_SLIP = ITEMS.register(
             ShanheIds.BLANK_JADE_SLIP,
             () -> new BlankJadeSlipItem(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> CRUDE_CORE_EMBRYO = ITEMS.register(
+            ShanheIds.CRUDE_CORE_EMBRYO,
+            () -> new CrudeCoreEmbryoItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> QI_PILLAR = ITEMS.register(
+            ShanheIds.QI_PILLAR,
+            () -> new BlockItem(ShanheBlocks.QI_PILLAR.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> RELEASE_PEDESTAL_DOUBLE = ITEMS.register(
+            ShanheIds.RELEASE_PEDESTAL_DOUBLE,
+            () -> new BlockItem(ShanheBlocks.RELEASE_PEDESTAL_DOUBLE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> FLOW_VALVE = ITEMS.register(
+            ShanheIds.FLOW_VALVE,
+            () -> new BlockItem(ShanheBlocks.FLOW_VALVE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> VEIN_TAP_STONE = ITEMS.register(
+            ShanheIds.VEIN_TAP_STONE,
+            () -> new BlockItem(ShanheBlocks.VEIN_TAP_STONE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> QI_PROBE_NEEDLE = ITEMS.register(
+            ShanheIds.QI_PROBE_NEEDLE,
+            () -> new QiProbeNeedleItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> ARTIFICIAL_CRYSTALLIZER = ITEMS.register(
+            ShanheIds.ARTIFICIAL_CRYSTALLIZER,
+            () -> new BlockItem(ShanheBlocks.ARTIFICIAL_CRYSTALLIZER.get(), new Item.Properties().stacksTo(16))
     );
 
     private ShanheItems() {}

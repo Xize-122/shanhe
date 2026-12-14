@@ -3,12 +3,16 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
+import io.github.xize122.shanhe.content.block.ArtificialCrystallizerBlock;
 import io.github.xize122.shanhe.content.block.CopperHeatBootBlock;
+import io.github.xize122.shanhe.content.block.DualReleasePedestalBlock;
+import io.github.xize122.shanhe.content.block.FlowValveBlock;
 import io.github.xize122.shanhe.content.block.ForgingFurnaceBlock;
 import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
+import io.github.xize122.shanhe.content.block.QiPillarBlock;
 import io.github.xize122.shanhe.content.block.ReleasePedestalBlock;
 import io.github.xize122.shanhe.content.block.SeedlingBasinBlock;
 import io.github.xize122.shanhe.content.block.SmallFlagBlock;
@@ -117,6 +121,27 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<SwordRackBlock> SWORD_RACK =
             BLOCKS.register(ShanheIds.SWORD_RACK, SwordRackBlock::new);
+
+    public static final RegistryObject<QiPillarBlock> QI_PILLAR =
+            BLOCKS.register(ShanheIds.QI_PILLAR, QiPillarBlock::new);
+
+    public static final RegistryObject<DualReleasePedestalBlock> RELEASE_PEDESTAL_DOUBLE =
+            BLOCKS.register(ShanheIds.RELEASE_PEDESTAL_DOUBLE, DualReleasePedestalBlock::new);
+
+    public static final RegistryObject<FlowValveBlock> FLOW_VALVE =
+            BLOCKS.register(ShanheIds.FLOW_VALVE, FlowValveBlock::new);
+
+    public static final RegistryObject<Block> VEIN_TAP_STONE = BLOCKS.register(
+            ShanheIds.VEIN_TAP_STONE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0f, 4.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final RegistryObject<ArtificialCrystallizerBlock> ARTIFICIAL_CRYSTALLIZER =
+            BLOCKS.register(ShanheIds.ARTIFICIAL_CRYSTALLIZER, ArtificialCrystallizerBlock::new);
 
     private ShanheBlocks() {}
 

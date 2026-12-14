@@ -31,12 +31,14 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public final class ForgingFurnaceBlockEntity extends BlockEntity {
-    public static final int SLOT_MAIN = 0;   // billet or iron_ingot
+    public static final int SLOT_MAIN = 0;   // billet, iron_ingot, copper_ingot
     public static final int SLOT_AUX = 1;    // spirit_copper_ingot or natural_crystal_shard
     public static final int SLOT_FUEL = 2;   // fuel
+    public static final int SLOT_CATALYST = 3; // amethyst_shard
+    public static final int SLOT_WOOD = 4;     // oak_log
 
     private ForgingFurnaceRule rule = new ForgingFurnaceRule();
-    private final ItemStackHandler inputs = new ItemStackHandler(3);
+    private final ItemStackHandler inputs = new ItemStackHandler(5);
 
     private final LazyOptional<IItemHandler> topHandler = LazyOptional.of(() -> new TopHandler());
     private final LazyOptional<IItemHandler> sideHandler = LazyOptional.of(() -> new SideHandler());
@@ -168,8 +170,23 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     private boolean tryStart(ServerPlayer player) {
         ItemStack main = inputs.getStackInSlot(SLOT_MAIN);
         ItemStack aux = inputs.getStackInSlot(SLOT_AUX);
+        ItemStack catalyst = inputs.getStackInSlot(SLOT_CATALYST);
+        ItemStack wood = inputs.getStackInSlot(SLOT_WOOD);
 
-        if (main.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get())) {
+        if (main.is(Items.COPPER_INGOT) && main.getCount() >= 2
+                && aux.is(ShanheItems.SPIRIT_COPPER_INGOT.get())
+                && catalyst.is(Items.AMETHYST_SHARD)
+                && wood.is(Items.OAK_LOG)) {
+            if (rule.startBatch(ForgingRecipeDef.CRUDE_CORE_EMBRYO, isBackRedstoneLocked())) {
+                inputs.extractItem(SLOT_MAIN, 2, false);
+                inputs.extractItem(SLOT_AUX, 1, false);
+                inputs.extractItem(SLOT_CATALYST, 1, false);
+                inputs.extractItem(SLOT_WOOD, 1, false);
+                consumeQueuedFuelIfNeeded();
+                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_core_embryo"), true);
+                return true;
+            }
+        } else if (main.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get())) {
             if (rule.startBatch(ForgingRecipeDef.SPIRIT_COPPER_INGOT, isBackRedstoneLocked())) {
                 inputs.extractItem(SLOT_MAIN, 1, false);
                 consumeQueuedFuelIfNeeded();
@@ -191,8 +208,10 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     }
 
     private static int classifySlot(ItemStack stack) {
-        if (stack.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get()) || stack.is(Items.IRON_INGOT)) return SLOT_MAIN;
+        if (stack.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get()) || stack.is(Items.IRON_INGOT) || stack.is(Items.COPPER_INGOT)) return SLOT_MAIN;
         if (stack.is(ShanheItems.SPIRIT_COPPER_INGOT.get()) || stack.is(ShanheItems.NATURAL_CRYSTAL_SHARD.get())) return SLOT_AUX;
+        if (stack.is(Items.AMETHYST_SHARD)) return SLOT_CATALYST;
+        if (stack.is(Items.OAK_LOG)) return SLOT_WOOD;
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key != null && FuelHeatValues.lookup(key.toString()) != null) return SLOT_FUEL;
         return -1;
@@ -311,6 +330,7 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         if (tag.contains("inputs")) inputs.deserializeNBT(tag.getCompound("inputs"));
+        if (inputs.getSlots() < 5) inputs.setSize(5);
         ForgingFurnaceRule.State st = ForgingFurnaceRule.State.IDLE;
         if (tag.contains("state")) {
             try { st = ForgingFurnaceRule.State.valueOf(tag.getString("state")); } catch (IllegalArgumentException ignored) {}

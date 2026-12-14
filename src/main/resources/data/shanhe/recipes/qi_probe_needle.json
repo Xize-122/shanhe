@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:natural_crystal_shard"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "K":  {
+                          "item":  "minecraft:stick"
+                      }
+            },
+    "pattern":  [
+                    "  P",
+                    " Q ",
+                    "K  "
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:qi_probe_needle"
+               },
+    "type":  "minecraft:crafting_shaped"
+}
