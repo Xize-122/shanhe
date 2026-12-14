@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/crop", "textures": { "crop": "shanhe:block/xisui_herb_crop_3" } }

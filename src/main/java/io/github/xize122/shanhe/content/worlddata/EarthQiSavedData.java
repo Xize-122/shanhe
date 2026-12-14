@@ -24,6 +24,8 @@ public final class EarthQiSavedData extends SavedData {
 
     private final Long2ObjectMap<EarthQiColumnRule> columns = new Long2ObjectOpenHashMap<>();
     private final Set<BlockPos> activeQiLamps = new HashSet<>();
+    private final Set<BlockPos> activeSeedlingBasins = new HashSet<>();
+    private final Set<BlockPos> activeDryingRacks = new HashSet<>();
     private long currentRound = 0L;
     private int subRoundTicks = 0;
 
@@ -70,6 +72,30 @@ public final class EarthQiSavedData extends SavedData {
 
     public Set<BlockPos> activeQiLampsSnapshot() {
         return Collections.unmodifiableSet(new HashSet<>(activeQiLamps));
+    }
+
+    public void registerSeedlingBasin(BlockPos pos) {
+        activeSeedlingBasins.add(pos.immutable());
+    }
+
+    public void unregisterSeedlingBasin(BlockPos pos) {
+        activeSeedlingBasins.remove(pos);
+    }
+
+    public Set<BlockPos> activeSeedlingBasinsSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeSeedlingBasins));
+    }
+
+    public void registerDryingRack(BlockPos pos) {
+        activeDryingRacks.add(pos.immutable());
+    }
+
+    public void unregisterDryingRack(BlockPos pos) {
+        activeDryingRacks.remove(pos);
+    }
+
+    public Set<BlockPos> activeDryingRacksSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeDryingRacks));
     }
 
     public void markModified() {

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "shanhe:block/herb_drying_rack_wood",
+    "tray": "shanhe:block/herb_drying_rack_tray_0",
+    "particle": "shanhe:block/herb_drying_rack_wood"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [3, 14, 3],
+      "faces": { "north": {"texture":"#wood"}, "east": {"texture":"#wood"}, "south": {"texture":"#wood"}, "west": {"texture":"#wood"}, "up": {"texture":"#wood"}, "down": {"texture":"#wood"} }
+    },
+    {
+      "from": [13, 0, 1],
+      "to": [15, 14, 3],
+      "faces": { "north": {"texture":"#wood"}, "east": {"texture":"#wood"}, "south": {"texture":"#wood"}, "west": {"texture":"#wood"}, "up": {"texture":"#wood"}, "down": {"texture":"#wood"} }
+    },
+    {
+      "from": [1, 0, 13],
+      "to": [3, 14, 15],
+      "faces": { "north": {"texture":"#wood"}, "east": {"texture":"#wood"}, "south": {"texture":"#wood"}, "west": {"texture":"#wood"}, "up": {"texture":"#wood"}, "down": {"texture":"#wood"} }
+    },
+    {
+      "from": [13, 0, 13],
+      "to": [15, 14, 15],
+      "faces": { "north": {"texture":"#wood"}, "east": {"texture":"#wood"}, "south": {"texture":"#wood"}, "west": {"texture":"#wood"}, "up": {"texture":"#wood"}, "down": {"texture":"#wood"} }
+    },
+    {
+      "from": [2, 8, 2],
+      "to": [14, 10, 14],
+      "faces": { "north": {"texture":"#tray"}, "east": {"texture":"#tray"}, "south": {"texture":"#tray"}, "west": {"texture":"#tray"}, "up": {"texture":"#tray"}, "down": {"texture":"#tray"} }
+    }
+  ]
+}

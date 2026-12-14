@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BKB",
+    " B "
+  ],
+  "key": {
+    "B": { "item": "minecraft:brick" },
+    "K": { "tag": "shanhe:basin_catalyst" }
+  },
+  "result": {
+    "item": "shanhe:seedling_basin",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:fresh_ninglu_flower",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "shanhe:ninglu_flower_crop",
+              "properties": { "age": "3" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "shanhe:ninglu_flower_seeds" }]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "moisture=0": { "model": "shanhe:block/spirit_farmland_dry" },
+    "moisture=1": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=2": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=3": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=4": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=5": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=6": { "model": "shanhe:block/spirit_farmland_moist" },
+    "moisture=7": { "model": "shanhe:block/spirit_farmland_moist" }
+  }
+}

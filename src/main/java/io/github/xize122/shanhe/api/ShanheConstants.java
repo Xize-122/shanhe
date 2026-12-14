@@ -15,5 +15,13 @@ public final class ShanheConstants {
     public static final int QI_LAMP_TEACHING_KEPT = 8;
     public static final int PERSONAL_GUARANTEE_PER_ROUND = 1;
 
+    // Step 2: Herb garden & drying
+    public static final int SEEDLING_BASIN_QI_COST = 6;
+    public static final int SEEDLING_BASIN_ROUNDS = 3;
+    public static final int CROP_QI_PER_STAGE = 2;
+    public static final int FRESH_HERB_MAX_ROUNDS = 600; // 12,000 ticks
+    public static final int RACK_DRYING_ROUNDS = 120; // 2,400 ticks
+    public static final int HAND_DRYING_ROUNDS = 20; // 400 ticks
+
     private ShanheConstants() {}
 }

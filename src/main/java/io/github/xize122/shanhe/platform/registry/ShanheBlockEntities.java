@@ -2,7 +2,9 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -17,6 +19,18 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.QI_LAMP,
                     () -> BlockEntityType.Builder.of(QiLampBlockEntity::new, ShanheBlocks.QI_LAMP.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<SeedlingBasinBlockEntity>> SEEDLING_BASIN =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.SEEDLING_BASIN,
+                    () -> BlockEntityType.Builder.of(SeedlingBasinBlockEntity::new, ShanheBlocks.SEEDLING_BASIN.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<HerbDryingRackBlockEntity>> HERB_DRYING_RACK =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.HERB_DRYING_RACK,
+                    () -> BlockEntityType.Builder.of(HerbDryingRackBlockEntity::new, ShanheBlocks.HERB_DRYING_RACK.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

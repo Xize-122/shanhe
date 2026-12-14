@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:fresh_xisui_herb",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "shanhe:xisui_herb_crop",
+              "properties": { "age": "3" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "shanhe:xisui_herb_seeds" }]
+    }
+  ]
+}

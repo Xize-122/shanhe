@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/crop", "textures": { "crop": "shanhe:block/spirit_grain_crop_2" } }

@@ -2,9 +2,12 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
+import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -22,6 +25,66 @@ public final class ShanheItems {
     public static final RegistryObject<Item> QI_LAMP = ITEMS.register(
             ShanheIds.QI_LAMP,
             () -> new QiLampBlockItem(ShanheBlocks.QI_LAMP.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SEEDLING_BASIN = ITEMS.register(
+            ShanheIds.SEEDLING_BASIN,
+            () -> new BlockItem(ShanheBlocks.SEEDLING_BASIN.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> HERB_DRYING_RACK = ITEMS.register(
+            ShanheIds.HERB_DRYING_RACK,
+            () -> new BlockItem(ShanheBlocks.HERB_DRYING_RACK.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_FARMLAND = ITEMS.register(
+            ShanheIds.SPIRIT_FARMLAND,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_FARMLAND.get(), new Item.Properties().stacksTo(64))
+    );
+
+    public static final RegistryObject<Item> XISUI_HERB_SEEDS = ITEMS.register(
+            ShanheIds.XISUI_HERB_SEEDS,
+            () -> new ItemNameBlockItem(ShanheBlocks.XISUI_HERB_CROP.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> NINGLU_FLOWER_SEEDS = ITEMS.register(
+            ShanheIds.NINGLU_FLOWER_SEEDS,
+            () -> new ItemNameBlockItem(ShanheBlocks.NINGLU_FLOWER_CROP.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_GRAIN_SEEDS = ITEMS.register(
+            ShanheIds.SPIRIT_GRAIN_SEEDS,
+            () -> new ItemNameBlockItem(ShanheBlocks.SPIRIT_GRAIN_CROP.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> FRESH_XISUI_HERB = ITEMS.register(
+            ShanheIds.FRESH_XISUI_HERB,
+            () -> new FreshHerbItem(HerbType.XISUI_HERB, new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> FRESH_NINGLU_FLOWER = ITEMS.register(
+            ShanheIds.FRESH_NINGLU_FLOWER,
+            () -> new FreshHerbItem(HerbType.NINGLU_FLOWER, new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> DRIED_XISUI_HERB = ITEMS.register(
+            ShanheIds.DRIED_XISUI_HERB,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> DRIED_NINGLU_FLOWER = ITEMS.register(
+            ShanheIds.DRIED_NINGLU_FLOWER,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_GRAIN = ITEMS.register(
+            ShanheIds.SPIRIT_GRAIN,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> WITHERED_HERB_DREGS = ITEMS.register(
+            ShanheIds.WITHERED_HERB_DREGS,
+            () -> new Item(new Item.Properties())
     );
 
     private ShanheItems() {}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KRK",
+    "TTT",
+    "K K"
+  ],
+  "key": {
+    "K": { "item": "minecraft:stick" },
+    "R": { "tag": "shanhe:rack_mesh" },
+    "T": { "tag": "shanhe:rack_board" }
+  },
+  "result": {
+    "item": "shanhe:herb_drying_rack",
+    "count": 1
+  }
+}

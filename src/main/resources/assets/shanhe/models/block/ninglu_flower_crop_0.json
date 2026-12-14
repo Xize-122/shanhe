@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/crop", "textures": { "crop": "shanhe:block/ninglu_flower_crop_0" } }

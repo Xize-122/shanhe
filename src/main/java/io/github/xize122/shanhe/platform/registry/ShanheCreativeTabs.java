@@ -19,6 +19,18 @@ public final class ShanheCreativeTabs {
             .displayItems((params, output) -> {
                 output.accept(ShanheItems.MEDITATION_MAT.get());
                 output.accept(ShanheItems.QI_LAMP.get());
+                output.accept(ShanheItems.SEEDLING_BASIN.get());
+                output.accept(ShanheItems.HERB_DRYING_RACK.get());
+                output.accept(ShanheItems.SPIRIT_FARMLAND.get());
+                output.accept(ShanheItems.XISUI_HERB_SEEDS.get());
+                output.accept(ShanheItems.NINGLU_FLOWER_SEEDS.get());
+                output.accept(ShanheItems.SPIRIT_GRAIN_SEEDS.get());
+                output.accept(ShanheItems.FRESH_XISUI_HERB.get());
+                output.accept(ShanheItems.FRESH_NINGLU_FLOWER.get());
+                output.accept(ShanheItems.DRIED_XISUI_HERB.get());
+                output.accept(ShanheItems.DRIED_NINGLU_FLOWER.get());
+                output.accept(ShanheItems.SPIRIT_GRAIN.get());
+                output.accept(ShanheItems.WITHERED_HERB_DREGS.get());
             })
             .build());
 

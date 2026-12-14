@@ -1,12 +1,17 @@
 package io.github.xize122.shanhe.platform.event;
 
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
+import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.content.capability.ICultivationData;
+import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
+import io.github.xize122.shanhe.platform.registry.ShanheItems;
+import io.github.xize122.shanhe.rules.herb.FreshnessRule;
 import io.github.xize122.shanhe.rules.qi.CultivationLedger;
 import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
 import io.github.xize122.shanhe.rules.qi.EarthQiDistributor;
@@ -17,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
@@ -147,9 +153,23 @@ public final class ShanheWorldEvents {
             });
         }
 
-        // Collect all chunks that have either active lamps or meditating players
+        Map<Long, List<SeedlingBasinBlockEntity>> basinsByChunk = new HashMap<>();
+        for (BlockPos pos : data.activeSeedlingBasinsSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof SeedlingBasinBlockEntity be && !be.isRemoved()) {
+                long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+                basinsByChunk.computeIfAbsent(chunkKey, k -> new ArrayList<>()).add(be);
+            }
+        }
+
+        // Collect all chunks that have either active lamps, basins, or meditating players
         Map<Long, Boolean> activeChunks = new HashMap<>();
         for (Long key : lampsByChunk.keySet()) {
+            activeChunks.put(key, Boolean.TRUE);
+        }
+        for (Long key : basinsByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : playersByChunk.keySet()) {
@@ -167,6 +187,14 @@ public final class ShanheWorldEvents {
                 int need = lamp.rule().neededThisRound();
                 if (need > 0) {
                     demands.add(new EarthQiDistributor.ConsumerDemand("L:" + lamp.getBlockPos().asLong(), need));
+                }
+            }
+
+            List<SeedlingBasinBlockEntity> basins = basinsByChunk.getOrDefault(chunkKey, List.of());
+            for (SeedlingBasinBlockEntity basin : basins) {
+                int need = basin.rule().neededThisRound(basin.isOnMoistFarmland());
+                if (need > 0) {
+                    demands.add(new EarthQiDistributor.ConsumerDemand("B:" + basin.getBlockPos().asLong(), need));
                 }
             }
 
@@ -193,6 +221,16 @@ public final class ShanheWorldEvents {
                 }
             }
 
+            for (SeedlingBasinBlockEntity basin : basins) {
+                int grant = grants.getOrDefault("B:" + basin.getBlockPos().asLong(), 0);
+                if (grant > 0 && basin.rule().stepRound(grant, basin.isOnMoistFarmland())) {
+                    basin.syncBlockState();
+                    basin.setChanged();
+                } else if (grant > 0) {
+                    basin.setChanged();
+                }
+            }
+
             for (ServerPlayer player : players) {
                 int grant = grants.getOrDefault("P:" + player.getUUID(), 0);
                 player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
@@ -211,6 +249,40 @@ public final class ShanheWorldEvents {
             }
 
             data.markModified();
+        }
+
+        // Advance active Herb Drying Racks (no earth qi needed)
+        for (BlockPos pos : data.activeDryingRacksSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof HerbDryingRackBlockEntity rack && !rack.isRemoved()) {
+                int beforeDried = rack.rule().outputDriedCount();
+                int beforeDregs = rack.rule().outputDregsCount();
+                rack.rule().stepRound(rack.isVentilatedAndLit());
+                if (rack.rule().outputDriedCount() != beforeDried || rack.rule().outputDregsCount() != beforeDregs) {
+                    rack.syncBlockState();
+                }
+                rack.setChanged();
+            }
+        }
+
+        // Coarse-grained freshness decay every 4 rounds (80 ticks) to prevent handheld NBT jitter
+        if (roundIndex % 4 == 0) {
+            for (ServerPlayer player : serverLevel.players()) {
+                var inv = player.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++) {
+                    ItemStack stack = inv.getItem(i);
+                    if (stack.getItem() instanceof FreshHerbItem) {
+                        int remaining = FreshnessRule.decay(FreshHerbItem.getFreshness(stack), 4);
+                        if (remaining <= 0) {
+                            inv.setItem(i, new ItemStack(ShanheItems.WITHERED_HERB_DREGS.get(), stack.getCount()));
+                        } else {
+                            FreshHerbItem.setFreshness(stack, remaining);
+                        }
+                    }
+                }
+            }
         }
     }
 
