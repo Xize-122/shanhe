@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "W":  {
+                          "item":  "minecraft:water_bucket"
+                      },
+                "S":  {
+                          "tag":  "shanhe:formation_stone"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "SWS",
+                    "QKQ",
+                    "SSS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:spirit_spring_stone"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

@@ -1,0 +1,41 @@
+{
+    "parent":  "minecraft:block/block",
+    "elements":  [
+                     {
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#flue"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#flue"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#flue"
+                                                 },
+                                       "up":  {
+                                                  "texture":  "#flue"
+                                              },
+                                       "east":  {
+                                                    "texture":  "#flue"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#flue"
+                                                }
+                                   },
+                         "from":  [
+                                      4,
+                                      0,
+                                      4
+                                  ],
+                         "to":  [
+                                    12,
+                                    16,
+                                    12
+                                ]
+                     }
+                 ],
+    "textures":  {
+                     "particle":  "shanhe:block/spirit_flue",
+                     "flue":  "shanhe:block/spirit_flue"
+                 }
+}

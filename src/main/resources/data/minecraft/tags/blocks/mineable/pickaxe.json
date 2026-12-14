@@ -5,6 +5,12 @@
     "shanhe:gathering_eye",
     "shanhe:forging_furnace",
     "shanhe:spirit_ore",
-    "shanhe:deepslate_spirit_ore"
+    "shanhe:deepslate_spirit_ore",
+    "shanhe:refractory_brick",
+    "shanhe:spirit_flue",
+    "shanhe:stone_pedestal_base",
+    "shanhe:copper_heat_boot",
+    "shanhe:release_pedestal_single",
+    "shanhe:spirit_spring_stone"
   ]
 }

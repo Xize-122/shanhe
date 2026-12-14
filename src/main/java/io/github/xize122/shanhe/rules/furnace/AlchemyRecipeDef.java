@@ -1,9 +1,9 @@
 package io.github.xize122.shanhe.rules.furnace;
 
 public enum AlchemyRecipeDef {
-    NUANXI_POWDER("nuanxi_powder", 6, 30, 2, 1, 3, 2, 0, false, false),
-    HUILING_POWDER("huiling_powder", 9, 54, 3, 1, 4, 4, 0, true, false),
-    FOUNDATION_AUX_PILL("foundation_aux_pill", 10, 40, 3, 1, 3, 2, 4, true, true);
+    NUANXI_POWDER("nuanxi_powder", 6, 30, 2, 1, 3, 2, 0, true, false, false, 1),
+    HUILING_POWDER("huiling_powder", 9, 54, 3, 1, 0, 1, 2, false, false, false, 2),
+    FOUNDATION_AUX_PILL("foundation_aux_pill", 9, 40, 3, 1, 3, 2, 4, true, true, true, 1);
 
     private final String id;
     private final int requiredTemp;
@@ -13,8 +13,10 @@ public enum AlchemyRecipeDef {
     private final int driedXisuiCost;
     private final int driedNingluCost;
     private final int spiritGrainCost;
+    private final boolean requiresLiquid;
     private final boolean requiresSpiritSpringWater;
     private final boolean requiresTwoFullStones;
+    private final int outputCount;
 
     AlchemyRecipeDef(
             String id,
@@ -25,8 +27,10 @@ public enum AlchemyRecipeDef {
             int driedXisuiCost,
             int driedNingluCost,
             int spiritGrainCost,
+            boolean requiresLiquid,
             boolean requiresSpiritSpringWater,
-            boolean requiresTwoFullStones
+            boolean requiresTwoFullStones,
+            int outputCount
     ) {
         this.id = id;
         this.requiredTemp = requiredTemp;
@@ -36,8 +40,10 @@ public enum AlchemyRecipeDef {
         this.driedXisuiCost = driedXisuiCost;
         this.driedNingluCost = driedNingluCost;
         this.spiritGrainCost = spiritGrainCost;
+        this.requiresLiquid = requiresLiquid;
         this.requiresSpiritSpringWater = requiresSpiritSpringWater;
         this.requiresTwoFullStones = requiresTwoFullStones;
+        this.outputCount = outputCount;
     }
 
     public String id() { return id; }
@@ -48,8 +54,10 @@ public enum AlchemyRecipeDef {
     public int driedXisuiCost() { return driedXisuiCost; }
     public int driedNingluCost() { return driedNingluCost; }
     public int spiritGrainCost() { return spiritGrainCost; }
+    public boolean requiresLiquid() { return requiresLiquid; }
     public boolean requiresSpiritSpringWater() { return requiresSpiritSpringWater; }
     public boolean requiresTwoFullStones() { return requiresTwoFullStones; }
+    public int outputCount() { return outputCount; }
 
     public static AlchemyRecipeDef fromId(String id) {
         for (AlchemyRecipeDef def : values()) {

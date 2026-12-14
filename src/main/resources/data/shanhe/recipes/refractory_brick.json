@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "C":  {
+                          "tag":  "forge:ingots/copper"
+                      },
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "S":  {
+                          "tag":  "minecraft:stone_bricks"
+                      },
+                "B":  {
+                          "item":  "minecraft:brick"
+                      }
+            },
+    "pattern":  [
+                    "BLB",
+                    "CSC",
+                    "BLB"
+                ],
+    "result":  {
+                   "count":  4,
+                   "item":  "shanhe:refractory_brick"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

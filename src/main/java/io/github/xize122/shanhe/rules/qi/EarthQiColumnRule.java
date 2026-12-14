@@ -53,6 +53,18 @@ public final class EarthQiColumnRule {
         return granted;
     }
 
+    /**
+     * Direct storage draw for discrete rituals (e.g. drawing 4 qi into a spirit spring water bottle).
+     * Draws only when sufficient storage exists; does not inflate normal output allowance.
+     */
+    public int drawExactFromStorage(int amount) {
+        if (amount <= 0 || storage < amount) {
+            return 0;
+        }
+        storage -= amount;
+        return amount;
+    }
+
     public int remainingNormalAllowance() {
         int capRemaining = Math.max(0, ShanheConstants.EARTH_QI_NORMAL_OUTPUT_PER_ROUND - issuedThisRound);
         return Math.min(storage, capRemaining);

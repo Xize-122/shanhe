@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/spirit_spring_stone"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

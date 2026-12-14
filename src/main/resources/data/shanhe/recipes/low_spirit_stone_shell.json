@@ -1,0 +1,20 @@
+{
+    "key":  {
+                "S":  {
+                          "tag":  "shanhe:formation_stone"
+                      },
+                "Q":  {
+                          "item":  "shanhe:natural_crystal_shard"
+                      }
+            },
+    "pattern":  [
+                    "SQS",
+                    "Q Q",
+                    "SQS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:low_spirit_stone"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

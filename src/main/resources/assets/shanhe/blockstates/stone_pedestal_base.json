@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "":  {
+                              "model":  "shanhe:block/stone_pedestal_base"
+                          }
+                 }
+}

@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
+import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -52,6 +53,17 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.DEEPSLATE_SPIRIT_ORE.get());
                 output.accept(ShanheItems.HOT_IRON_SWORD_BLANK.get());
                 output.accept(ShanheItems.PLAIN_IRON_SWORD.get());
+                output.accept(ShanheItems.REFRACTORY_BRICK.get());
+                output.accept(ShanheItems.SPIRIT_FLUE.get());
+                output.accept(ShanheItems.STONE_PEDESTAL_BASE.get());
+                output.accept(ShanheItems.COPPER_HEAT_BOOT.get());
+                output.accept(ShanheItems.RELEASE_PEDESTAL_SINGLE.get());
+                output.accept(ShanheItems.SPIRIT_SPRING_STONE.get());
+                output.accept(new ItemStack(ShanheItems.LOW_SPIRIT_STONE.get()));
+                output.accept(LowSpiritStoneItem.createWithQi(ShanheItems.LOW_SPIRIT_STONE.get(), ShanheConstants.SPIRIT_STONE_CAPACITY));
+                output.accept(ShanheItems.SPIRIT_SPRING_WATER_BOTTLE.get());
+                output.accept(ShanheItems.HUILING_POWDER.get());
+                output.accept(ShanheItems.FOUNDATION_AUX_PILL.get());
             })
             .build());
 

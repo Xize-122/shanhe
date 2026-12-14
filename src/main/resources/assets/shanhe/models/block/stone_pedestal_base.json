@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/stone_pedestal_base"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

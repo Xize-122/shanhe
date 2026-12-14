@@ -1,0 +1,16 @@
+{
+    "variants":  {
+                     "has_stone=false,charged=true":  {
+                                                          "model":  "shanhe:block/release_pedestal_single"
+                                                      },
+                     "has_stone=false,charged=false":  {
+                                                           "model":  "shanhe:block/release_pedestal_single"
+                                                       },
+                     "has_stone=true,charged=false":  {
+                                                          "model":  "shanhe:block/release_pedestal_single"
+                                                      },
+                     "has_stone=true,charged=true":  {
+                                                         "model":  "shanhe:block/release_pedestal_single_charged"
+                                                     }
+                 }
+}

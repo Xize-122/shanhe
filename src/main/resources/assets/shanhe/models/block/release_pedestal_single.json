@@ -1,0 +1,41 @@
+{
+    "parent":  "minecraft:block/block",
+    "elements":  [
+                     {
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#tex"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#tex"
+                                                },
+                                       "south":  {
+                                                     "texture":  "#tex"
+                                                 },
+                                       "up":  {
+                                                  "texture":  "#tex"
+                                              },
+                                       "east":  {
+                                                    "texture":  "#tex"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#tex"
+                                                }
+                                   },
+                         "from":  [
+                                      2,
+                                      0,
+                                      2
+                                  ],
+                         "to":  [
+                                    14,
+                                    12,
+                                    14
+                                ]
+                     }
+                 ],
+    "textures":  {
+                     "particle":  "shanhe:block/release_pedestal_single",
+                     "tex":  "shanhe:block/release_pedestal_single"
+                 }
+}

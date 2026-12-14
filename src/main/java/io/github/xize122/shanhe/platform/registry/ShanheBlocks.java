@@ -3,15 +3,19 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
+import io.github.xize122.shanhe.content.block.CopperHeatBootBlock;
 import io.github.xize122.shanhe.content.block.ForgingFurnaceBlock;
 import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
+import io.github.xize122.shanhe.content.block.ReleasePedestalBlock;
 import io.github.xize122.shanhe.content.block.SeedlingBasinBlock;
 import io.github.xize122.shanhe.content.block.SmallFlagBlock;
 import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
+import io.github.xize122.shanhe.content.block.SpiritFlueBlock;
+import io.github.xize122.shanhe.content.block.SpiritSpringStoneBlock;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -79,6 +83,36 @@ public final class ShanheBlocks {
                     .strength(4.5f, 3.0f)
                     .sound(SoundType.DEEPSLATE))
     );
+
+    public static final RegistryObject<Block> REFRACTORY_BRICK = BLOCKS.register(
+            ShanheIds.REFRACTORY_BRICK,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.5f, 6.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final RegistryObject<SpiritFlueBlock> SPIRIT_FLUE =
+            BLOCKS.register(ShanheIds.SPIRIT_FLUE, SpiritFlueBlock::new);
+
+    public static final RegistryObject<Block> STONE_PEDESTAL_BASE = BLOCKS.register(
+            ShanheIds.STONE_PEDESTAL_BASE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.0f, 4.0f)
+                    .sound(SoundType.STONE))
+    );
+
+    public static final RegistryObject<CopperHeatBootBlock> COPPER_HEAT_BOOT =
+            BLOCKS.register(ShanheIds.COPPER_HEAT_BOOT, CopperHeatBootBlock::new);
+
+    public static final RegistryObject<ReleasePedestalBlock> RELEASE_PEDESTAL_SINGLE =
+            BLOCKS.register(ShanheIds.RELEASE_PEDESTAL_SINGLE, ReleasePedestalBlock::new);
+
+    public static final RegistryObject<SpiritSpringStoneBlock> SPIRIT_SPRING_STONE =
+            BLOCKS.register(ShanheIds.SPIRIT_SPRING_STONE, SpiritSpringStoneBlock::new);
 
     private ShanheBlocks() {}
 

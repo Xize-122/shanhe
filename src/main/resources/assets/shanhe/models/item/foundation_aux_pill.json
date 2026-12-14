@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/foundation_aux_pill"
+                 },
+    "parent":  "minecraft:item/generated"
+}

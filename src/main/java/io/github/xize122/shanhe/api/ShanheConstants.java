@@ -42,5 +42,12 @@ public final class ShanheConstants {
     public static final int JIANQIU_QI_COST = 6;
     public static final int JIANQIU_RANGE_QI_CONDENSATION = 3;
 
+    // Step 6: Sancai Stove, Spirit Stone & Step 6 Pills
+    public static final int SPIRIT_STONE_CAPACITY = 80;
+    public static final int RELEASE_PEDESTAL_OUTPUT_PER_ROUND = 4;
+    public static final int SPIRIT_SPRING_WATER_QI_COST = 4;
+    public static final int HUILING_POWDER_QI_GAIN = 24;
+    public static final int FOUNDATION_AUX_PILL_QI_GAIN = 40;
+
     private ShanheConstants() {}
 }

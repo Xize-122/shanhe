@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/huiling_powder"
+                 },
+    "parent":  "minecraft:item/generated"
+}

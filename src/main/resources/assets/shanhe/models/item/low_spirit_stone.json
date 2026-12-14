@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/low_spirit_stone"
+                 },
+    "parent":  "minecraft:item/generated"
+}

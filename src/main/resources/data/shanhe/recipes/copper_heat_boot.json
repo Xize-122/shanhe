@@ -1,0 +1,22 @@
+{
+    "key":  {
+                "C":  {
+                          "tag":  "forge:ingots/copper"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "B":  {
+                          "item":  "minecraft:brick"
+                      }
+            },
+    "pattern":  [
+                    "PCP",
+                    "BBB"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:copper_heat_boot"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

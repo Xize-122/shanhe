@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "S":  {
+                          "tag":  "shanhe:formation_stone"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      }
+            },
+    "pattern":  [
+                    " P ",
+                    "SQS",
+                    "SSS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:release_pedestal_single"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

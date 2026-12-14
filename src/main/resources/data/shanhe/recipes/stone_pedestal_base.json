@@ -1,0 +1,20 @@
+{
+    "key":  {
+                "S":  {
+                          "tag":  "minecraft:stone_bricks"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      }
+            },
+    "pattern":  [
+                    "SSS",
+                    "SKS",
+                    "SSS"
+                ],
+    "result":  {
+                   "count":  2,
+                   "item":  "shanhe:stone_pedestal_base"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

@@ -1,11 +1,15 @@
 package io.github.xize122.shanhe.content.item;
 
+import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
+import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
 import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
+import io.github.xize122.shanhe.rules.formation.SancaiStoveRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -14,6 +18,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Locale;
 import java.util.UUID;
 
 public final class FormationDiskItem extends Item {
@@ -33,6 +38,19 @@ public final class FormationDiskItem extends Item {
         BlockPos pos = context.getClickedPos();
         ItemStack disk = context.getItemInHand();
         BlockEntity be = level.getBlockEntity(pos);
+
+        if (be instanceof AlchemyFurnaceBlockEntity furnace && level instanceof ServerLevel sl) {
+            SancaiStoveRule.ValidationResult res = SancaiStoveValidator.validateAndApply(sl, pos, furnace);
+            if (res.valid()) {
+                player.displayClientMessage(Component.translatable("message.shanhe.sancai_stove.formed", res.resultingTier()), true);
+            } else {
+                player.displayClientMessage(
+                        Component.translatable("message.shanhe.sancai_stove.failed." + res.reason().name().toLowerCase(Locale.ROOT)),
+                        true
+                );
+            }
+            return InteractionResult.CONSUME;
+        }
 
         if (be instanceof GatheringEyeBlockEntity eye) {
             CompoundTag tag = disk.getOrCreateTag();

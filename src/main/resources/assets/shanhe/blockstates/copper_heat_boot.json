@@ -1,0 +1,19 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "shanhe:block/copper_heat_boot"
+                                      },
+                     "facing=south":  {
+                                          "model":  "shanhe:block/copper_heat_boot",
+                                          "y":  180
+                                      },
+                     "facing=east":  {
+                                         "model":  "shanhe:block/copper_heat_boot",
+                                         "y":  90
+                                     },
+                     "facing=west":  {
+                                         "model":  "shanhe:block/copper_heat_boot",
+                                         "y":  270
+                                     }
+                 }
+}

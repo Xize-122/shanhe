@@ -13,7 +13,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -29,6 +31,9 @@ public final class EarthQiSavedData extends SavedData {
     private final Set<BlockPos> activeAlchemyFurnaces = new HashSet<>();
     private final Set<BlockPos> activeForgingFurnaces = new HashSet<>();
     private final Set<BlockPos> activeGatheringEyes = new HashSet<>();
+    private final Set<BlockPos> activeReleasePedestals = new HashSet<>();
+    private final Map<BlockPos, BlockPos> sancaiKeyBlockOwners = new HashMap<>();
+    private final Map<BlockPos, Set<BlockPos>> sancaiOwnedByFurnace = new HashMap<>();
     private long currentRound = 0L;
     private int subRoundTicks = 0;
 
@@ -135,6 +140,50 @@ public final class EarthQiSavedData extends SavedData {
 
     public Set<BlockPos> activeGatheringEyesSnapshot() {
         return Collections.unmodifiableSet(new HashSet<>(activeGatheringEyes));
+    }
+
+    public void registerReleasePedestal(BlockPos pos) {
+        activeReleasePedestals.add(pos.immutable());
+    }
+
+    public void unregisterReleasePedestal(BlockPos pos) {
+        activeReleasePedestals.remove(pos);
+    }
+
+    public Set<BlockPos> activeReleasePedestalsSnapshot() {
+        return Collections.unmodifiableSet(new HashSet<>(activeReleasePedestals));
+    }
+
+    public boolean isKeyBlockOwnedByOther(BlockPos keyBlock, BlockPos requesterFurnace) {
+        BlockPos owner = sancaiKeyBlockOwners.get(keyBlock);
+        return owner != null && !owner.equals(requesterFurnace);
+    }
+
+    public BlockPos ownerOfKeyBlock(BlockPos keyBlock) {
+        return sancaiKeyBlockOwners.get(keyBlock);
+    }
+
+    public void bindSancaiStove(BlockPos furnacePos, Set<BlockPos> keyBlocks) {
+        unbindSancaiStove(furnacePos);
+        BlockPos immutableFurnace = furnacePos.immutable();
+        Set<BlockPos> owned = new HashSet<>();
+        for (BlockPos pos : keyBlocks) {
+            BlockPos imm = pos.immutable();
+            sancaiKeyBlockOwners.put(imm, immutableFurnace);
+            owned.add(imm);
+        }
+        sancaiOwnedByFurnace.put(immutableFurnace, owned);
+    }
+
+    public void unbindSancaiStove(BlockPos furnacePos) {
+        Set<BlockPos> prev = sancaiOwnedByFurnace.remove(furnacePos);
+        if (prev != null) {
+            for (BlockPos pos : prev) {
+                if (furnacePos.equals(sancaiKeyBlockOwners.get(pos))) {
+                    sancaiKeyBlockOwners.remove(pos);
+                }
+            }
+        }
     }
 
     public void markModified() {

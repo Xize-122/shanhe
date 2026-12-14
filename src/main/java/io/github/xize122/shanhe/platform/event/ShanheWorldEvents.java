@@ -1,11 +1,13 @@
 package io.github.xize122.shanhe.platform.event;
 
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
+import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.content.capability.ICultivationData;
@@ -32,12 +34,16 @@ import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class ShanheWorldEvents {
     private ShanheWorldEvents() {}
@@ -105,6 +111,47 @@ public final class ShanheWorldEvents {
                 cap.ledger().setMeditating(false);
                 cap.setMeditationAnchor(null);
             });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel sl) {
+            handleSancaiStructureBreak(sl, event.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel sl) {
+            for (BlockPos pos : event.getAffectedBlocks()) {
+                handleSancaiStructureBreak(sl, pos);
+            }
+        }
+    }
+
+    private static void handleSancaiStructureBreak(ServerLevel level, BlockPos brokenPos) {
+        EarthQiSavedData data = EarthQiSavedData.get(level);
+        Set<BlockPos> furnacesToCheck = new HashSet<>();
+        BlockPos directOwner = data.ownerOfKeyBlock(brokenPos);
+        if (directOwner != null) {
+            furnacesToCheck.add(directOwner);
+        }
+        for (BlockPos furnacePos : data.activeAlchemyFurnacesSnapshot()) {
+            int dx = Math.abs(furnacePos.getX() - brokenPos.getX());
+            int dz = Math.abs(furnacePos.getZ() - brokenPos.getZ());
+            int dy = furnacePos.getY() - brokenPos.getY();
+            if (dx <= 2 && dz <= 2 && dy >= 0 && dy <= 1) {
+                furnacesToCheck.add(furnacePos);
+            }
+        }
+        for (BlockPos furnacePos : furnacesToCheck) {
+            if (level.shouldTickBlocksAt(furnacePos)
+                    && level.getBlockEntity(furnacePos) instanceof AlchemyFurnaceBlockEntity furnace
+                    && !furnace.isRemoved()
+                    && furnace.rule().furnaceTier() > 1) {
+                SancaiStoveValidator.revalidateAfterStructureChange(level, brokenPos, furnace);
+            }
         }
     }
 
@@ -189,6 +236,16 @@ public final class ShanheWorldEvents {
             }
         }
 
+        List<ReleasePedestalBlockEntity> activePedestals = new ArrayList<>();
+        for (BlockPos pos : data.activeReleasePedestalsSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof ReleasePedestalBlockEntity be && !be.isRemoved()) {
+                activePedestals.add(be);
+            }
+        }
+
         // Collect all chunks that have either active lamps, basins, furnaces, or meditating players
         Map<Long, Boolean> activeChunks = new HashMap<>();
         for (Long key : lampsByChunk.keySet()) {
@@ -257,7 +314,42 @@ public final class ShanheWorldEvents {
                 }
             }
 
-            Map<String, Integer> grants = EarthQiDistributor.distribute(column, demands, roundIndex);
+            Map<String, Integer> grants = new HashMap<>(EarthQiDistributor.distribute(column, demands, roundIndex));
+
+            // Supplement unmet chunk demands (e.g. 3 qi/round Huiling Powder or depleted column) via nearby Release Pedestals
+            if (!activePedestals.isEmpty()) {
+                for (EarthQiDistributor.ConsumerDemand demand : demands) {
+                    int current = grants.getOrDefault(demand.key(), 0);
+                    int deficit = demand.requested() - current;
+                    if (deficit <= 0) {
+                        continue;
+                    }
+                    BlockPos targetPos = parseConsumerBlockPos(demand.key());
+                    for (ReleasePedestalBlockEntity pedestal : activePedestals) {
+                        if (deficit <= 0) {
+                            break;
+                        }
+                        if (!pedestal.rule().hasStone() || pedestal.rule().stoneQi() <= 0) {
+                            continue;
+                        }
+                        BlockPos pPos = pedestal.getBlockPos();
+                        boolean sameChunk = new ChunkPos(pPos).equals(chunkPos);
+                        boolean nearBlock = targetPos != null
+                                && Math.abs(pPos.getX() - targetPos.getX()) + Math.abs(pPos.getZ() - targetPos.getZ()) <= 8
+                                && Math.abs(pPos.getY() - targetPos.getY()) <= 3;
+                        if (!sameChunk && !nearBlock) {
+                            continue;
+                        }
+                        int released = pedestal.rule().stepRelease(deficit);
+                        if (released > 0) {
+                            grants.merge(demand.key(), released, Integer::sum);
+                            deficit -= released;
+                            pedestal.syncBlockState();
+                            pedestal.setChanged();
+                        }
+                    }
+                }
+            }
 
             for (QiLampBlockEntity lamp : lamps) {
                 int grant = grants.getOrDefault("L:" + lamp.getBlockPos().asLong(), 0);
@@ -356,6 +448,18 @@ public final class ShanheWorldEvents {
                     }
                 }
             }
+        }
+    }
+
+    private static BlockPos parseConsumerBlockPos(String consumerId) {
+        int colon = consumerId.indexOf(':');
+        if (colon <= 0 || consumerId.startsWith("P:")) {
+            return null;
+        }
+        try {
+            return BlockPos.of(Long.parseLong(consumerId.substring(colon + 1)));
+        } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 

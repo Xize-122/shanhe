@@ -50,5 +50,17 @@ public final class ShanheIds {
     public static final String HOT_IRON_SWORD_BLANK = "hot_iron_sword_blank";
     public static final String PLAIN_IRON_SWORD = "plain_iron_sword";
 
+    // Step 6
+    public static final String REFRACTORY_BRICK = "refractory_brick";
+    public static final String SPIRIT_FLUE = "spirit_flue";
+    public static final String STONE_PEDESTAL_BASE = "stone_pedestal_base";
+    public static final String COPPER_HEAT_BOOT = "copper_heat_boot";
+    public static final String RELEASE_PEDESTAL_SINGLE = "release_pedestal_single";
+    public static final String SPIRIT_SPRING_STONE = "spirit_spring_stone";
+    public static final String LOW_SPIRIT_STONE = "low_spirit_stone";
+    public static final String SPIRIT_SPRING_WATER_BOTTLE = "spirit_spring_water_bottle";
+    public static final String HUILING_POWDER = "huiling_powder";
+    public static final String FOUNDATION_AUX_PILL = "foundation_aux_pill";
+
     private ShanheIds() {}
 }

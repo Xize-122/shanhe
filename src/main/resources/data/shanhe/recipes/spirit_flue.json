@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "P":  {
+                          "item":  "shanhe:copper_sheet"
+                      },
+                "B":  {
+                          "item":  "minecraft:brick"
+                      }
+            },
+    "pattern":  [
+                    "P P",
+                    "L L",
+                    "B B"
+                ],
+    "result":  {
+                   "count":  2,
+                   "item":  "shanhe:spirit_flue"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

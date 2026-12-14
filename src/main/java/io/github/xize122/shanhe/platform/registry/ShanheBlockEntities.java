@@ -7,6 +7,7 @@ import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -59,6 +60,12 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.FORGING_FURNACE,
                     () -> BlockEntityType.Builder.of(ForgingFurnaceBlockEntity::new, ShanheBlocks.FORGING_FURNACE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ReleasePedestalBlockEntity>> RELEASE_PEDESTAL_SINGLE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.RELEASE_PEDESTAL_SINGLE,
+                    () -> BlockEntityType.Builder.of(ReleasePedestalBlockEntity::new, ShanheBlocks.RELEASE_PEDESTAL_SINGLE.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

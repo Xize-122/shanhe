@@ -5,9 +5,11 @@ import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.item.FormationDiskItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.item.HotIronSwordBlankItem;
+import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
 import io.github.xize122.shanhe.content.item.PlainIronSwordItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
+import io.github.xize122.shanhe.content.item.SpiritPillItem;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -194,6 +196,56 @@ public final class ShanheItems {
     public static final RegistryObject<Item> PLAIN_IRON_SWORD = ITEMS.register(
             ShanheIds.PLAIN_IRON_SWORD,
             () -> new PlainIronSwordItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> REFRACTORY_BRICK = ITEMS.register(
+            ShanheIds.REFRACTORY_BRICK,
+            () -> new BlockItem(ShanheBlocks.REFRACTORY_BRICK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_FLUE = ITEMS.register(
+            ShanheIds.SPIRIT_FLUE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_FLUE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> STONE_PEDESTAL_BASE = ITEMS.register(
+            ShanheIds.STONE_PEDESTAL_BASE,
+            () -> new BlockItem(ShanheBlocks.STONE_PEDESTAL_BASE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> COPPER_HEAT_BOOT = ITEMS.register(
+            ShanheIds.COPPER_HEAT_BOOT,
+            () -> new BlockItem(ShanheBlocks.COPPER_HEAT_BOOT.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> RELEASE_PEDESTAL_SINGLE = ITEMS.register(
+            ShanheIds.RELEASE_PEDESTAL_SINGLE,
+            () -> new BlockItem(ShanheBlocks.RELEASE_PEDESTAL_SINGLE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_SPRING_STONE = ITEMS.register(
+            ShanheIds.SPIRIT_SPRING_STONE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_SPRING_STONE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> LOW_SPIRIT_STONE = ITEMS.register(
+            ShanheIds.LOW_SPIRIT_STONE,
+            () -> new LowSpiritStoneItem(new Item.Properties().stacksTo(64))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_SPRING_WATER_BOTTLE = ITEMS.register(
+            ShanheIds.SPIRIT_SPRING_WATER_BOTTLE,
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> HUILING_POWDER = ITEMS.register(
+            ShanheIds.HUILING_POWDER,
+            () -> new SpiritPillItem(new Item.Properties().stacksTo(16), ShanheConstants.HUILING_POWDER_QI_GAIN, ShanheIds.HUILING_POWDER)
+    );
+
+    public static final RegistryObject<Item> FOUNDATION_AUX_PILL = ITEMS.register(
+            ShanheIds.FOUNDATION_AUX_PILL,
+            () -> new SpiritPillItem(new Item.Properties().stacksTo(16), ShanheConstants.FOUNDATION_AUX_PILL_QI_GAIN, ShanheIds.FOUNDATION_AUX_PILL)
     );
 
     private ShanheItems() {}
