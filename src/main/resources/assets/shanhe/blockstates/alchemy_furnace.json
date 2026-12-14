@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,heat_band=0": { "model": "shanhe:block/alchemy_furnace_0" },
+    "facing=east,heat_band=0":  { "model": "shanhe:block/alchemy_furnace_0", "y": 90 },
+    "facing=south,heat_band=0": { "model": "shanhe:block/alchemy_furnace_0", "y": 180 },
+    "facing=west,heat_band=0":  { "model": "shanhe:block/alchemy_furnace_0", "y": 270 },
+    "facing=north,heat_band=1": { "model": "shanhe:block/alchemy_furnace_1" },
+    "facing=east,heat_band=1":  { "model": "shanhe:block/alchemy_furnace_1", "y": 90 },
+    "facing=south,heat_band=1": { "model": "shanhe:block/alchemy_furnace_1", "y": 180 },
+    "facing=west,heat_band=1":  { "model": "shanhe:block/alchemy_furnace_1", "y": 270 },
+    "facing=north,heat_band=2": { "model": "shanhe:block/alchemy_furnace_2" },
+    "facing=east,heat_band=2":  { "model": "shanhe:block/alchemy_furnace_2", "y": 90 },
+    "facing=south,heat_band=2": { "model": "shanhe:block/alchemy_furnace_2", "y": 180 },
+    "facing=west,heat_band=2":  { "model": "shanhe:block/alchemy_furnace_2", "y": 270 },
+    "facing=north,heat_band=3": { "model": "shanhe:block/alchemy_furnace_3" },
+    "facing=east,heat_band=3":  { "model": "shanhe:block/alchemy_furnace_3", "y": 90 },
+    "facing=south,heat_band=3": { "model": "shanhe:block/alchemy_furnace_3", "y": 180 },
+    "facing=west,heat_band=3":  { "model": "shanhe:block/alchemy_furnace_3", "y": 270 }
+  }
+}

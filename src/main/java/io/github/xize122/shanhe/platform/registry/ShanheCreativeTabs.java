@@ -31,6 +31,11 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.DRIED_NINGLU_FLOWER.get());
                 output.accept(ShanheItems.SPIRIT_GRAIN.get());
                 output.accept(ShanheItems.WITHERED_HERB_DREGS.get());
+                output.accept(ShanheItems.COPPER_SHEET.get());
+                output.accept(ShanheItems.ALCHEMY_FURNACE.get());
+                output.accept(ShanheItems.NUANXI_POWDER.get());
+                output.accept(ShanheItems.WASTE_PILL_DREGS.get());
+                output.accept(ShanheItems.INTERRUPTED_EMBRYO.get());
             })
             .build());
 

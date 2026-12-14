@@ -2,6 +2,7 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
@@ -42,6 +43,9 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<SpiritCropBlock> SPIRIT_GRAIN_CROP =
             BLOCKS.register(ShanheIds.SPIRIT_GRAIN_CROP, () -> new SpiritCropBlock(HerbType.SPIRIT_GRAIN));
+
+    public static final RegistryObject<AlchemyFurnaceBlock> ALCHEMY_FURNACE =
+            BLOCKS.register(ShanheIds.ALCHEMY_FURNACE, AlchemyFurnaceBlock::new);
 
     private ShanheBlocks() {}
 

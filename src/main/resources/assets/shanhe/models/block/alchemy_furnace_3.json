@@ -1,0 +1,9 @@
+{
+  "parent": "shanhe:block/alchemy_furnace_0",
+  "textures": {
+    "body": "shanhe:block/alchemy_furnace_body",
+    "front": "shanhe:block/alchemy_furnace_front_3",
+    "top": "shanhe:block/alchemy_furnace_top",
+    "particle": "shanhe:block/alchemy_furnace_body"
+  }
+}

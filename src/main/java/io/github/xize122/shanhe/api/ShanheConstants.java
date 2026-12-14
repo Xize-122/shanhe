@@ -23,5 +23,14 @@ public final class ShanheConstants {
     public static final int RACK_DRYING_ROUNDS = 120; // 2,400 ticks
     public static final int HAND_DRYING_ROUNDS = 20; // 400 ticks
 
+    // Step 3: Alchemy furnace
+    public static final int FURNACE_TEMP_MAX = 15;
+    public static final int ALCHEMY_TIER1_MAX_TEMP = 7;
+    public static final int ALCHEMY_TIER2_MAX_TEMP = 11;
+    public static final int ALCHEMY_TIER3_MAX_TEMP = 15;
+    public static final int WARM_HOLD_MAX_ROUNDS = 30;
+    public static final int REWARM_HEAT_COST = 2;
+    public static final int OVERHEAT_RUIN_ROUNDS = 3;
+
     private ShanheConstants() {}
 }

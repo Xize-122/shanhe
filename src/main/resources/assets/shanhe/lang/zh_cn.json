@@ -41,5 +41,20 @@
   "message.shanhe.seedling_basin.hint": "可投入小麦种子、蒲公英或小麦育出灵植种",
   "message.shanhe.seedling_basin.progress": "育种聚气中（%s/6 点地气）",
   "message.shanhe.herb_drying_rack.inserted": "已上架鲜药 %s 份（需通风明亮处 120 轮）",
-  "message.shanhe.herb_drying_rack.status": "灵药架当前 %s 份，晾晒进度 %s/120 轮"
+  "message.shanhe.herb_drying_rack.status": "灵药架当前 %s 份，晾晒进度 %s/120 轮",
+  "block.shanhe.alchemy_furnace": "炼丹炉芯",
+  "item.shanhe.copper_sheet": "铜片",
+  "item.shanhe.nuanxi_powder": "暖息散",
+  "item.shanhe.waste_pill_dregs": "废丹药渣",
+  "item.shanhe.interrupted_embryo": "中断残胚",
+  "message.shanhe.nuanxi_powder.mortal": "尚未引气入体，无法炼化暖息散",
+  "message.shanhe.nuanxi_powder.used": "服下暖息散，丹田调息平顺（灵力恢复 %s 点）",
+  "message.shanhe.alchemy_furnace.comp_mode_0": "比较器模式：工序进度（0–15）",
+  "message.shanhe.alchemy_furnace.comp_mode_1": "比较器模式：实时炉温（0–15）",
+  "message.shanhe.alchemy_furnace.comp_mode_2": "比较器模式：综合故障码（0/6/12/15）",
+  "message.shanhe.alchemy_furnace.comp_mode_3": "比较器模式：成品满度（0/15）",
+  "message.shanhe.alchemy_furnace.damper": "拨动风门：目标火候 %s 档（当前炉体上限 %s 档，余热 %s）",
+  "message.shanhe.alchemy_furnace.started": "丹炉开火：方温 %s 档，封闭在制槽",
+  "message.shanhe.alchemy_furnace.refused_temp": "炉体承温不足（此方需 %s 档，当前最高 %s 档），未扣任何药材与灵气",
+  "message.shanhe.alchemy_furnace.refused_locked": "背面红石封锁：禁止开启新炉"
 }

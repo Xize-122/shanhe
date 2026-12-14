@@ -23,5 +23,12 @@ public final class ShanheIds {
     public static final String SPIRIT_GRAIN = "spirit_grain";
     public static final String WITHERED_HERB_DREGS = "withered_herb_dregs";
 
+    // Step 3
+    public static final String COPPER_SHEET = "copper_sheet";
+    public static final String ALCHEMY_FURNACE = "alchemy_furnace";
+    public static final String NUANXI_POWDER = "nuanxi_powder";
+    public static final String WASTE_PILL_DREGS = "waste_pill_dregs";
+    public static final String INTERRUPTED_EMBRYO = "interrupted_embryo";
+
     private ShanheIds() {}
 }

@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.platform.event;
 
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
+import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
@@ -164,12 +165,26 @@ public final class ShanheWorldEvents {
             }
         }
 
-        // Collect all chunks that have either active lamps, basins, or meditating players
+        Map<Long, List<AlchemyFurnaceBlockEntity>> alchemyByChunk = new HashMap<>();
+        for (BlockPos pos : data.activeAlchemyFurnacesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pos)) {
+                continue;
+            }
+            if (serverLevel.getBlockEntity(pos) instanceof AlchemyFurnaceBlockEntity be && !be.isRemoved()) {
+                long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+                alchemyByChunk.computeIfAbsent(chunkKey, k -> new ArrayList<>()).add(be);
+            }
+        }
+
+        // Collect all chunks that have either active lamps, basins, furnaces, or meditating players
         Map<Long, Boolean> activeChunks = new HashMap<>();
         for (Long key : lampsByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : basinsByChunk.keySet()) {
+            activeChunks.put(key, Boolean.TRUE);
+        }
+        for (Long key : alchemyByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : playersByChunk.keySet()) {
@@ -195,6 +210,15 @@ public final class ShanheWorldEvents {
                 int need = basin.rule().neededThisRound(basin.isOnMoistFarmland());
                 if (need > 0) {
                     demands.add(new EarthQiDistributor.ConsumerDemand("B:" + basin.getBlockPos().asLong(), need));
+                }
+            }
+
+            List<AlchemyFurnaceBlockEntity> furnaces = alchemyByChunk.getOrDefault(chunkKey, List.of());
+            for (AlchemyFurnaceBlockEntity furnace : furnaces) {
+                furnace.consumeQueuedFuelIfNeeded();
+                int need = furnace.rule().qiNeededThisRound(furnace.isSideWarmHoldSignaled());
+                if (need > 0) {
+                    demands.add(new EarthQiDistributor.ConsumerDemand("AF:" + furnace.getBlockPos().asLong(), need));
                 }
             }
 
@@ -229,6 +253,13 @@ public final class ShanheWorldEvents {
                 } else if (grant > 0) {
                     basin.setChanged();
                 }
+            }
+
+            for (AlchemyFurnaceBlockEntity furnace : furnaces) {
+                int grant = grants.getOrDefault("AF:" + furnace.getBlockPos().asLong(), 0);
+                furnace.rule().stepRound(grant, furnace.hasCampfireBottomHeat(), furnace.isSideWarmHoldSignaled());
+                furnace.syncBlockState();
+                furnace.setChanged();
             }
 
             for (ServerPlayer player : players) {

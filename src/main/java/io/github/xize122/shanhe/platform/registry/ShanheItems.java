@@ -3,6 +3,7 @@ package io.github.xize122.shanhe.platform.registry;
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
+import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.item.BlockItem;
@@ -84,6 +85,31 @@ public final class ShanheItems {
 
     public static final RegistryObject<Item> WITHERED_HERB_DREGS = ITEMS.register(
             ShanheIds.WITHERED_HERB_DREGS,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> COPPER_SHEET = ITEMS.register(
+            ShanheIds.COPPER_SHEET,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> ALCHEMY_FURNACE = ITEMS.register(
+            ShanheIds.ALCHEMY_FURNACE,
+            () -> new BlockItem(ShanheBlocks.ALCHEMY_FURNACE.get(), new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> NUANXI_POWDER = ITEMS.register(
+            ShanheIds.NUANXI_POWDER,
+            () -> new NuanxiPowderItem(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> WASTE_PILL_DREGS = ITEMS.register(
+            ShanheIds.WASTE_PILL_DREGS,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> INTERRUPTED_EMBRYO = ITEMS.register(
+            ShanheIds.INTERRUPTED_EMBRYO,
             () -> new Item(new Item.Properties())
     );
 

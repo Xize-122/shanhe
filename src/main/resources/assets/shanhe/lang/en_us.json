@@ -41,5 +41,20 @@
   "message.shanhe.seedling_basin.hint": "Insert wheat seeds, dandelion, or wheat to nurture spirit seeds",
   "message.shanhe.seedling_basin.progress": "Nurturing seed (%s/6 Earth Qi)",
   "message.shanhe.herb_drying_rack.inserted": "Placed %s fresh herb(s) on rack (120 rounds in lit air)",
-  "message.shanhe.herb_drying_rack.status": "Rack holds %s herb(s), drying progress %s/120 rounds"
+  "message.shanhe.herb_drying_rack.status": "Rack holds %s herb(s), drying progress %s/120 rounds",
+  "block.shanhe.alchemy_furnace": "Alchemy Furnace Core",
+  "item.shanhe.copper_sheet": "Copper Sheet",
+  "item.shanhe.nuanxi_powder": "Nuanxi Powder",
+  "item.shanhe.waste_pill_dregs": "Waste Pill Dregs",
+  "item.shanhe.interrupted_embryo": "Interrupted Pill Embryo",
+  "message.shanhe.nuanxi_powder.mortal": "Must complete Qi Induction before using Nuanxi Powder",
+  "message.shanhe.nuanxi_powder.used": "Used Nuanxi Powder (+%s Personal Qi)",
+  "message.shanhe.alchemy_furnace.comp_mode_0": "Comparator Mode: Batch Progress (0-15)",
+  "message.shanhe.alchemy_furnace.comp_mode_1": "Comparator Mode: Furnace Temp (0-15)",
+  "message.shanhe.alchemy_furnace.comp_mode_2": "Comparator Mode: Status Code (0/6/12/15)",
+  "message.shanhe.alchemy_furnace.comp_mode_3": "Comparator Mode: Output Fullness (0/15)",
+  "message.shanhe.alchemy_furnace.damper": "Damper set to %s (Tier max %s, Stored heat %s)",
+  "message.shanhe.alchemy_furnace.started": "Furnace started (Target temp %s)",
+  "message.shanhe.alchemy_furnace.refused_temp": "Furnace tier cap too low (needs %s, max %s); zero ingredients consumed",
+  "message.shanhe.alchemy_furnace.refused_locked": "Back redstone active: new batch locked"
 }

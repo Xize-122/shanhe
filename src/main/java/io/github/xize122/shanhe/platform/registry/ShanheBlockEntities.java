@@ -2,6 +2,7 @@ package io.github.xize122.shanhe.platform.registry;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
+import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
@@ -31,6 +32,12 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.HERB_DRYING_RACK,
                     () -> BlockEntityType.Builder.of(HerbDryingRackBlockEntity::new, ShanheBlocks.HERB_DRYING_RACK.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<AlchemyFurnaceBlockEntity>> ALCHEMY_FURNACE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.ALCHEMY_FURNACE,
+                    () -> BlockEntityType.Builder.of(AlchemyFurnaceBlockEntity::new, ShanheBlocks.ALCHEMY_FURNACE.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

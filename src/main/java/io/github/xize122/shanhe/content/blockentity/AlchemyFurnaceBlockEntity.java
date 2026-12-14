@@ -1,0 +1,568 @@
+package io.github.xize122.shanhe.content.blockentity;
+
+import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
+import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
+import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
+import io.github.xize122.shanhe.platform.registry.ShanheItems;
+import io.github.xize122.shanhe.rules.furnace.AlchemyFurnaceRule;
+import io.github.xize122.shanhe.rules.furnace.AlchemyRecipeDef;
+import io.github.xize122.shanhe.rules.furnace.FuelHeatValues;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+public final class AlchemyFurnaceBlockEntity extends BlockEntity {
+    public static final int SLOT_MAIN_HERB = 0;   // dried_xisui_herb
+    public static final int SLOT_AUX_FLOWER = 1;  // dried_ninglu_flower
+    public static final int SLOT_LIQUID = 2;      // water bottle / spirit spring water bottle
+    public static final int SLOT_FUEL = 3;        // fuel item
+    public static final int SLOT_EXTRA_GRAIN = 4; // spirit_grain (for foundation pill)
+    public static final int SLOT_EXTRA_HONEY = 5; // honey_bottle
+    public static final int SLOT_STONE_1 = 6;     // low_spirit_stone #1 (full 80)
+    public static final int SLOT_STONE_2 = 7;     // low_spirit_stone #2 (full 80)
+
+    private AlchemyFurnaceRule rule = new AlchemyFurnaceRule();
+    private final ItemStackHandler inputs = new ItemStackHandler(8);
+    private int comparatorMode = 0;
+    private String lastOutputRecipeId = "";
+    private boolean bottomHopperAuthorized = true;
+
+    private final LazyOptional<IItemHandler> topHandler = LazyOptional.of(() -> new TopHandler());
+    private final LazyOptional<IItemHandler> sideHandler = LazyOptional.of(() -> new SideHandler());
+    private final LazyOptional<IItemHandler> bottomHandler = LazyOptional.of(() -> new BottomHandler());
+
+    public AlchemyFurnaceBlockEntity(BlockPos pos, BlockState state) {
+        super(ShanheBlockEntities.ALCHEMY_FURNACE.get(), pos, state);
+    }
+
+    public AlchemyFurnaceRule rule() { return rule; }
+    public int comparatorMode() { return comparatorMode; }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel sl) {
+            EarthQiSavedData.get(sl).registerAlchemyFurnace(worldPosition);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level instanceof ServerLevel sl) {
+            EarthQiSavedData.get(sl).unregisterAlchemyFurnace(worldPosition);
+        }
+        topHandler.invalidate();
+        sideHandler.invalidate();
+        bottomHandler.invalidate();
+        super.setRemoved();
+    }
+
+    public void onTrueBlockRemoved() {
+        if (level != null && !level.isClientSide) {
+            for (int i = 0; i < inputs.getSlots(); i++) {
+                ItemStack s = inputs.getStackInSlot(i);
+                if (!s.isEmpty()) {
+                    Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, s);
+                    inputs.setStackInSlot(i, ItemStack.EMPTY);
+                }
+            }
+            if (rule.onTrueBlockRemovedHasEmbryo()) {
+                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                        new ItemStack(ShanheItems.INTERRUPTED_EMBRYO.get(), 1));
+            }
+            if (rule.outputReadyProduct() && !lastOutputRecipeId.isEmpty()) {
+                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                        createProductStack(lastOutputRecipeId));
+            }
+            if (rule.outputReadyBottle()) {
+                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                        new ItemStack(Items.GLASS_BOTTLE, 1));
+            }
+            if (rule.outputReadyDregs()) {
+                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                        new ItemStack(ShanheItems.WASTE_PILL_DREGS.get(), 1));
+            }
+        }
+        if (level instanceof ServerLevel sl) {
+            EarthQiSavedData.get(sl).unregisterAlchemyFurnace(worldPosition);
+        }
+    }
+
+    public boolean hasCampfireBottomHeat() {
+        if (level == null) {
+            return false;
+        }
+        BlockState below = level.getBlockState(worldPosition.below());
+        if (below.is(Blocks.CAMPFIRE) && below.hasProperty(CampfireBlock.LIT) && below.getValue(CampfireBlock.LIT)) {
+            return true;
+        }
+        // Also check horizontal neighbors for copper_heat_boot (added in Step 6) sitting over/beside lit campfire
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos bootPos = worldPosition.relative(dir);
+            ResourceLocation key = ForgeRegistries.BLOCKS.getKey(level.getBlockState(bootPos).getBlock());
+            if (key != null && "shanhe:copper_heat_boot".equals(key.toString())) {
+                BlockState bootBelow = level.getBlockState(bootPos.below());
+                if (bootBelow.is(Blocks.CAMPFIRE) && bootBelow.hasProperty(CampfireBlock.LIT) && bootBelow.getValue(CampfireBlock.LIT)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isBackRedstoneLocked() {
+        if (level == null) {
+            return false;
+        }
+        Direction facing = getBlockState().getValue(AlchemyFurnaceBlock.FACING);
+        Direction back = facing.getOpposite();
+        return level.getSignal(worldPosition.relative(back), back) > 0;
+    }
+
+    public boolean isSideWarmHoldSignaled() {
+        if (level == null) {
+            return false;
+        }
+        Direction facing = getBlockState().getValue(AlchemyFurnaceBlock.FACING);
+        Direction left = facing.getClockWise();
+        Direction right = facing.getCounterClockWise();
+        return level.getSignal(worldPosition.relative(left), left) > 0
+                || level.getSignal(worldPosition.relative(right), right) > 0;
+    }
+
+    /**
+     * Pulls 1 unit of fuel from SLOT_FUEL into remainingHeat if needed.
+     */
+    public void consumeQueuedFuelIfNeeded() {
+        if (rule.state() != AlchemyFurnaceRule.State.BREWING || rule.activeRecipe() == null) {
+            return;
+        }
+        int need = rule.activeRecipe().heatPerRound() + (rule.needRewarmFee() ? 2 : 0);
+        if (rule.remainingHeat() >= need) {
+            return;
+        }
+        ItemStack fuel = inputs.getStackInSlot(SLOT_FUEL);
+        if (!fuel.isEmpty()) {
+            ResourceLocation key = ForgeRegistries.ITEMS.getKey(fuel.getItem());
+            FuelHeatValues.FuelSpec spec = key == null ? null : FuelHeatValues.lookup(key.toString());
+            if (spec != null) {
+                rule.addFuel(spec.heatUnits());
+                fuel.shrink(1);
+                inputs.setStackInSlot(SLOT_FUEL, fuel);
+                setChanged();
+            }
+        }
+    }
+
+    public void interact(ServerPlayer player, ItemStack held) {
+        // Sneak + empty hand: cycle comparator mode
+        if (player.isShiftKeyDown() && held.isEmpty()) {
+            comparatorMode = (comparatorMode + 1) % 4;
+            setChanged();
+            if (level != null) {
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            }
+            player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.comp_mode_" + comparatorMode), true);
+            return;
+        }
+
+        // Collect outputs if any
+        if (rule.outputReadyProduct() || rule.outputReadyBottle() || rule.outputReadyDregs()) {
+            if (rule.takeProduct() && !lastOutputRecipeId.isEmpty()) {
+                giveOrDrop(player, createProductStack(lastOutputRecipeId));
+            }
+            if (rule.takeBottle()) {
+                giveOrDrop(player, new ItemStack(Items.GLASS_BOTTLE, 1));
+            }
+            if (rule.takeDregs()) {
+                giveOrDrop(player, new ItemStack(ShanheItems.WASTE_PILL_DREGS.get(), 1));
+            }
+            syncBlockState();
+            setChanged();
+            return;
+        }
+
+        // Try inserting held item into appropriate slot
+        if (!held.isEmpty() && tryInsertFromHand(player, held)) {
+            tryAutoStart(player);
+            syncBlockState();
+            setChanged();
+            return;
+        }
+
+        // Empty hand: if idle and recipe materials complete, try starting; otherwise adjust damper target temp
+        if (held.isEmpty()) {
+            if (rule.state() == AlchemyFurnaceRule.State.IDLE && tryAutoStart(player)) {
+                syncBlockState();
+                setChanged();
+                return;
+            }
+            int nextTemp = rule.damperTargetTemp() + 1;
+            if (nextTemp > rule.maxSupportedTemp()) {
+                nextTemp = 0;
+            }
+            rule.adjustDamper(nextTemp);
+            syncBlockState();
+            setChanged();
+            player.displayClientMessage(
+                    Component.translatable("message.shanhe.alchemy_furnace.damper",
+                            rule.damperTargetTemp(), rule.maxSupportedTemp(), rule.remainingHeat()),
+                    true
+            );
+        }
+    }
+
+    private boolean tryInsertFromHand(ServerPlayer player, ItemStack held) {
+        int targetSlot = classifyInputSlot(held);
+        if (targetSlot < 0) {
+            return false;
+        }
+        ItemStack rem = inputs.insertItem(targetSlot, held.copyWithCount(1), false);
+        if (rem.isEmpty()) {
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private boolean tryAutoStart(ServerPlayer player) {
+        AlchemyRecipeDef candidate = detectReadyRecipe();
+        if (candidate == null) {
+            return false;
+        }
+        AlchemyFurnaceRule.StartResult res = rule.startBatch(candidate, isBackRedstoneLocked(), true);
+        if (res == AlchemyFurnaceRule.StartResult.STARTED) {
+            consumeInputsForRecipe(candidate);
+            lastOutputRecipeId = candidate.id();
+            consumeQueuedFuelIfNeeded();
+            player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.started", candidate.requiredTemp()), true);
+            return true;
+        }
+        if (res == AlchemyFurnaceRule.StartResult.REFUSED_TEMP_LIMIT) {
+            player.displayClientMessage(
+                    Component.translatable("message.shanhe.alchemy_furnace.refused_temp",
+                            candidate.requiredTemp(), rule.maxSupportedTemp()),
+                    true
+            );
+        } else if (res == AlchemyFurnaceRule.StartResult.REFUSED_BACK_REDSTONE) {
+            player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.refused_locked"), true);
+        }
+        return false;
+    }
+
+    @Nullable
+    public AlchemyRecipeDef detectReadyRecipe() {
+        // Check from highest recipe down so specific recipes match first
+        for (AlchemyRecipeDef def : new AlchemyRecipeDef[]{
+                AlchemyRecipeDef.FOUNDATION_AUX_PILL,
+                AlchemyRecipeDef.HUILING_POWDER,
+                AlchemyRecipeDef.NUANXI_POWDER
+        }) {
+            if (hasInputsFor(def)) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    private boolean hasInputsFor(AlchemyRecipeDef def) {
+        ItemStack herb = inputs.getStackInSlot(SLOT_MAIN_HERB);
+        ItemStack flower = inputs.getStackInSlot(SLOT_AUX_FLOWER);
+        ItemStack liquid = inputs.getStackInSlot(SLOT_LIQUID);
+        if (!herb.is(ShanheItems.DRIED_XISUI_HERB.get()) || herb.getCount() < def.driedXisuiCost()) {
+            return false;
+        }
+        if (!flower.is(ShanheItems.DRIED_NINGLU_FLOWER.get()) || flower.getCount() < def.driedNingluCost()) {
+            return false;
+        }
+        if (def.requiresSpiritSpringWater()) {
+            if (!isItemId(liquid, "shanhe:spirit_spring_water_bottle")) {
+                return false;
+            }
+        } else {
+            if (!isWaterBottle(liquid)) {
+                return false;
+            }
+        }
+        if (def.spiritGrainCost() > 0) {
+            ItemStack grain = inputs.getStackInSlot(SLOT_EXTRA_GRAIN);
+            ItemStack honey = inputs.getStackInSlot(SLOT_EXTRA_HONEY);
+            if (!grain.is(ShanheItems.SPIRIT_GRAIN.get()) || grain.getCount() < def.spiritGrainCost()) {
+                return false;
+            }
+            if (!honey.is(Items.HONEY_BOTTLE)) {
+                return false;
+            }
+        }
+        if (def.requiresTwoFullStones()) {
+            if (!isFullLowSpiritStone(inputs.getStackInSlot(SLOT_STONE_1))
+                    || !isFullLowSpiritStone(inputs.getStackInSlot(SLOT_STONE_2))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void consumeInputsForRecipe(AlchemyRecipeDef def) {
+        inputs.extractItem(SLOT_MAIN_HERB, def.driedXisuiCost(), false);
+        inputs.extractItem(SLOT_AUX_FLOWER, def.driedNingluCost(), false);
+        inputs.extractItem(SLOT_LIQUID, 1, false);
+        if (def.spiritGrainCost() > 0) {
+            inputs.extractItem(SLOT_EXTRA_GRAIN, def.spiritGrainCost(), false);
+            inputs.extractItem(SLOT_EXTRA_HONEY, 1, false);
+        }
+        if (def.requiresTwoFullStones()) {
+            inputs.extractItem(SLOT_STONE_1, 1, false);
+            inputs.extractItem(SLOT_STONE_2, 1, false);
+        }
+    }
+
+    private static int classifyInputSlot(ItemStack stack) {
+        if (stack.is(ShanheItems.DRIED_XISUI_HERB.get())) return SLOT_MAIN_HERB;
+        if (stack.is(ShanheItems.DRIED_NINGLU_FLOWER.get())) return SLOT_AUX_FLOWER;
+        if (isWaterBottle(stack) || isItemId(stack, "shanhe:spirit_spring_water_bottle")) return SLOT_LIQUID;
+        if (stack.is(ShanheItems.SPIRIT_GRAIN.get())) return SLOT_EXTRA_GRAIN;
+        if (stack.is(Items.HONEY_BOTTLE)) return SLOT_EXTRA_HONEY;
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (key != null && "shanhe:low_spirit_stone".equals(key.toString())) {
+            return SLOT_STONE_1;
+        }
+        if (key != null && FuelHeatValues.lookup(key.toString()) != null) {
+            return SLOT_FUEL;
+        }
+        return -1;
+    }
+
+    private static boolean isWaterBottle(ItemStack stack) {
+        return stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER;
+    }
+
+    private static boolean isItemId(ItemStack stack, String id) {
+        if (stack.isEmpty()) return false;
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        return key != null && id.equals(key.toString());
+    }
+
+    private static boolean isFullLowSpiritStone(ItemStack stack) {
+        if (!isItemId(stack, "shanhe:low_spirit_stone")) return false;
+        return stack.hasTag() && stack.getTag().getInt("qi") == 80;
+    }
+
+    private static ItemStack createProductStack(String recipeId) {
+        if (AlchemyRecipeDef.NUANXI_POWDER.id().equals(recipeId)) {
+            return new ItemStack(ShanheItems.NUANXI_POWDER.get(), 1);
+        }
+        ResourceLocation loc = new ResourceLocation("shanhe", recipeId);
+        var item = ForgeRegistries.ITEMS.getValue(loc);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item, 1);
+    }
+
+    public void syncBlockState() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState current = getBlockState();
+        if (!(current.getBlock() instanceof AlchemyFurnaceBlock)) {
+            return;
+        }
+        int heatBand = rule.currentTemp() <= 0 ? 0 : (rule.currentTemp() <= 7 ? 1 : (rule.currentTemp() <= 11 ? 2 : 3));
+        BlockState updated = current
+                .setValue(AlchemyFurnaceBlock.TIER, rule.furnaceTier())
+                .setValue(AlchemyFurnaceBlock.HEAT_BAND, heatBand);
+        if (!updated.equals(current)) {
+            level.setBlock(worldPosition, updated, 3);
+        } else {
+            level.updateNeighbourForOutputSignal(worldPosition, current.getBlock());
+        }
+    }
+
+    private void giveOrDrop(ServerPlayer player, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+    }
+
+    @Nonnull
+    @Override
+    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && side != null) {
+            if (side == Direction.UP) return topHandler.cast();
+            if (side == Direction.DOWN) return bottomHandler.cast();
+            return sideHandler.cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    private final class TopHandler implements IItemHandler {
+        @Override public int getSlots() { return 2; }
+        @Nonnull @Override public ItemStack getStackInSlot(int slot) {
+            return slot == 0 ? inputs.getStackInSlot(SLOT_MAIN_HERB) : inputs.getStackInSlot(SLOT_EXTRA_GRAIN);
+        }
+        @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            if (stack.is(ShanheItems.DRIED_XISUI_HERB.get())) {
+                ItemStack res = inputs.insertItem(SLOT_MAIN_HERB, stack, simulate);
+                if (!simulate) setChanged();
+                return res;
+            }
+            if (stack.is(ShanheItems.SPIRIT_GRAIN.get())) {
+                ItemStack res = inputs.insertItem(SLOT_EXTRA_GRAIN, stack, simulate);
+                if (!simulate) setChanged();
+                return res;
+            }
+            return stack;
+        }
+        @Nonnull @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        @Override public int getSlotLimit(int slot) { return 64; }
+        @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+            return stack.is(ShanheItems.DRIED_XISUI_HERB.get()) || stack.is(ShanheItems.SPIRIT_GRAIN.get());
+        }
+    }
+
+    private final class SideHandler implements IItemHandler {
+        @Override public int getSlots() { return 5; }
+        @Nonnull @Override public ItemStack getStackInSlot(int slot) {
+            int mapped = switch (slot) {
+                case 0 -> SLOT_AUX_FLOWER;
+                case 1 -> SLOT_LIQUID;
+                case 2 -> SLOT_FUEL;
+                case 3 -> SLOT_EXTRA_HONEY;
+                default -> SLOT_STONE_1;
+            };
+            return inputs.getStackInSlot(mapped);
+        }
+        @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            int target = classifyInputSlot(stack);
+            if (target == SLOT_AUX_FLOWER || target == SLOT_LIQUID || target == SLOT_FUEL || target == SLOT_EXTRA_HONEY) {
+                ItemStack res = inputs.insertItem(target, stack, simulate);
+                if (!simulate) setChanged();
+                return res;
+            }
+            if (target == SLOT_STONE_1) {
+                ItemStack r1 = inputs.insertItem(SLOT_STONE_1, stack, simulate);
+                if (r1.isEmpty()) { if (!simulate) setChanged(); return ItemStack.EMPTY; }
+                ItemStack r2 = inputs.insertItem(SLOT_STONE_2, r1, simulate);
+                if (!simulate) setChanged();
+                return r2;
+            }
+            return stack;
+        }
+        @Nonnull @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        @Override public int getSlotLimit(int slot) { return 64; }
+        @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+            int t = classifyInputSlot(stack);
+            return t >= 0 && t != SLOT_MAIN_HERB && t != SLOT_EXTRA_GRAIN;
+        }
+    }
+
+    private final class BottomHandler implements IItemHandler {
+        @Override public int getSlots() { return 3; }
+        @Nonnull @Override public ItemStack getStackInSlot(int slot) {
+            if (!bottomHopperAuthorized) return ItemStack.EMPTY;
+            return switch (slot) {
+                case 0 -> rule.outputReadyProduct() && !lastOutputRecipeId.isEmpty() ? createProductStack(lastOutputRecipeId) : ItemStack.EMPTY;
+                case 1 -> rule.outputReadyBottle() ? new ItemStack(Items.GLASS_BOTTLE, 1) : ItemStack.EMPTY;
+                default -> rule.outputReadyDregs() ? new ItemStack(ShanheItems.WASTE_PILL_DREGS.get(), 1) : ItemStack.EMPTY;
+            };
+        }
+        @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) { return stack; }
+        @Nonnull @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (!bottomHopperAuthorized || amount <= 0) return ItemStack.EMPTY;
+            if (slot == 0 && rule.outputReadyProduct() && !lastOutputRecipeId.isEmpty()) {
+                ItemStack out = createProductStack(lastOutputRecipeId);
+                if (!simulate) { rule.takeProduct(); syncBlockState(); setChanged(); }
+                return out;
+            }
+            if (slot == 1 && rule.outputReadyBottle()) {
+                if (!simulate) { rule.takeBottle(); syncBlockState(); setChanged(); }
+                return new ItemStack(Items.GLASS_BOTTLE, 1);
+            }
+            if (slot == 2 && rule.outputReadyDregs()) {
+                if (!simulate) { rule.takeDregs(); syncBlockState(); setChanged(); }
+                return new ItemStack(ShanheItems.WASTE_PILL_DREGS.get(), 1);
+            }
+            return ItemStack.EMPTY;
+        }
+        @Override public int getSlotLimit(int slot) { return 1; }
+        @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return false; }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.put("inputs", inputs.serializeNBT());
+        tag.putInt("comp_mode", comparatorMode);
+        tag.putString("last_output_recipe", lastOutputRecipeId);
+        tag.putBoolean("bottom_auth", bottomHopperAuthorized);
+
+        AlchemyFurnaceRule.Snapshot s = rule.toSnapshot();
+        tag.putString("state", s.state().name());
+        tag.putString("active_recipe", s.activeRecipeId());
+        tag.putInt("tier", s.furnaceTier());
+        tag.putInt("damper", s.damperTargetTemp());
+        tag.putInt("temp", s.currentTemp());
+        tag.putInt("heat", s.remainingHeat());
+        tag.putInt("progress", s.roundProgress());
+        tag.putInt("warm_hold", s.warmHoldUsedRounds());
+        tag.putInt("overheat", s.overheatRounds());
+        tag.putBoolean("rewarm", s.needRewarmFee());
+        tag.putInt("exp", s.experienceCount());
+        tag.putBoolean("out_prod", s.outputReadyProduct());
+        tag.putBoolean("out_bottle", s.outputReadyBottle());
+        tag.putBoolean("out_dregs", s.outputReadyDregs());
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("inputs")) inputs.deserializeNBT(tag.getCompound("inputs"));
+        comparatorMode = tag.getInt("comp_mode");
+        lastOutputRecipeId = tag.getString("last_output_recipe");
+        bottomHopperAuthorized = !tag.contains("bottom_auth") || tag.getBoolean("bottom_auth");
+
+        AlchemyFurnaceRule.State st = AlchemyFurnaceRule.State.IDLE;
+        if (tag.contains("state")) {
+            try { st = AlchemyFurnaceRule.State.valueOf(tag.getString("state")); } catch (IllegalArgumentException ignored) {}
+        }
+        this.rule = AlchemyFurnaceRule.fromSnapshot(new AlchemyFurnaceRule.Snapshot(
+                st,
+                tag.getString("active_recipe"),
+                tag.getInt("tier"),
+                tag.getInt("damper"),
+                tag.getInt("temp"),
+                tag.getInt("heat"),
+                tag.getInt("progress"),
+                tag.getInt("warm_hold"),
+                tag.getInt("overheat"),
+                tag.getBoolean("rewarm"),
+                tag.getInt("exp"),
+                tag.getBoolean("out_prod"),
+                tag.getBoolean("out_bottle"),
+                tag.getBoolean("out_dregs")
+        ));
+    }
+}
