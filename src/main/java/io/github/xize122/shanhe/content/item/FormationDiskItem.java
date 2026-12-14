@@ -40,6 +40,16 @@ public final class FormationDiskItem extends Item {
         BlockEntity be = level.getBlockEntity(pos);
 
         if (be instanceof AlchemyFurnaceBlockEntity furnace && level instanceof ServerLevel sl) {
+            if (player.isShiftKeyDown()) {
+                boolean enabled = furnace.toggleBottomHopperAuthorized();
+                player.displayClientMessage(
+                        Component.translatable(enabled
+                                ? "message.shanhe.alchemy_furnace.bottom_auth_on"
+                                : "message.shanhe.alchemy_furnace.bottom_auth_off"),
+                        true
+                );
+                return InteractionResult.CONSUME;
+            }
             SancaiStoveRule.ValidationResult res = SancaiStoveValidator.validateAndApply(sl, pos, furnace);
             if (res.valid()) {
                 player.displayClientMessage(Component.translatable("message.shanhe.sancai_stove.formed", res.resultingTier()), true);

@@ -140,5 +140,7 @@
   "message.shanhe.sword_rack.status": "温养剑架：比较器读数 %s，储灵 %s",
   "message.shanhe.jade_slip.need_foundation": "须踏入筑基或备足灵力方可录路",
   "message.shanhe.jade_slip.recorded": "《留山》录路完成：耗个人灵力 %s",
-  "message.shanhe.jade_slip.blocked": "示演剑路受阻，已保留旧简路线（耗灵 %s）"
+  "message.shanhe.jade_slip.blocked": "示演剑路受阻，已保留旧简路线（耗灵 %s）",
+  "message.shanhe.alchemy_furnace.bottom_auth_on": "已手动开启丹炉底面漏斗出货授权",
+  "message.shanhe.alchemy_furnace.bottom_auth_off": "已关闭丹炉底面漏斗出货授权"
 }

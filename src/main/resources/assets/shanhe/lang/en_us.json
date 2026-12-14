@@ -140,5 +140,7 @@
   "message.shanhe.sword_rack.status": "Sword Rack: Comparator %s, Qi Buffer %s",
   "message.shanhe.jade_slip.need_foundation": "Foundation Realm or higher and sufficient Personal Qi required",
   "message.shanhe.jade_slip.recorded": "Recorded Liushan route (-%s Personal Qi)",
-  "message.shanhe.jade_slip.blocked": "Route obstructed; preserved previous slip route (-%s Personal Qi)"
+  "message.shanhe.jade_slip.blocked": "Route obstructed; preserved previous slip route (-%s Personal Qi)",
+  "message.shanhe.alchemy_furnace.bottom_auth_on": "Enabled bottom hopper extraction authorization for Alchemy Furnace",
+  "message.shanhe.alchemy_furnace.bottom_auth_off": "Disabled bottom hopper extraction authorization for Alchemy Furnace"
 }

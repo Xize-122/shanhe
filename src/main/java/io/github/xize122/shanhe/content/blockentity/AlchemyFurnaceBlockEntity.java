@@ -49,7 +49,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     private final ItemStackHandler inputs = new ItemStackHandler(8);
     private int comparatorMode = 0;
     private String lastOutputRecipeId = "";
-    private boolean bottomHopperAuthorized = true;
+    private boolean bottomHopperAuthorized = false;
 
     private final LazyOptional<IItemHandler> topHandler = LazyOptional.of(() -> new TopHandler());
     private final LazyOptional<IItemHandler> sideHandler = LazyOptional.of(() -> new SideHandler());
@@ -61,6 +61,12 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
 
     public AlchemyFurnaceRule rule() { return rule; }
     public int comparatorMode() { return comparatorMode; }
+    public boolean bottomHopperAuthorized() { return bottomHopperAuthorized; }
+    public boolean toggleBottomHopperAuthorized() {
+        this.bottomHopperAuthorized = !this.bottomHopperAuthorized;
+        setChanged();
+        return this.bottomHopperAuthorized;
+    }
 
     @Override
     public void onLoad() {
@@ -212,9 +218,14 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
 
         // Collect outputs if any
         if (rule.hasAnyOutputs()) {
+            boolean wasDegraded = rule.outputDegraded();
             int prodCount = rule.takeAllProducts();
             if (prodCount > 0 && !lastOutputRecipeId.isEmpty()) {
-                giveOrDrop(player, createProductStack(lastOutputRecipeId, prodCount));
+                ItemStack prod = createProductStack(lastOutputRecipeId, prodCount);
+                if (wasDegraded && !prod.isEmpty()) {
+                    prod.getOrCreateTag().putBoolean("degraded", true);
+                }
+                giveOrDrop(player, prod);
             }
             int bottleCount = rule.takeAllBottles();
             if (bottleCount > 0) {
@@ -543,7 +554,11 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         @Nonnull @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (!bottomHopperAuthorized || amount <= 0) return ItemStack.EMPTY;
             if (slot == 0 && rule.outputProductCount() > 0 && !lastOutputRecipeId.isEmpty()) {
+                boolean wasDegraded = rule.outputDegraded();
                 ItemStack out = createProductStack(lastOutputRecipeId, 1);
+                if (wasDegraded && !out.isEmpty()) {
+                    out.getOrCreateTag().putBoolean("degraded", true);
+                }
                 if (!simulate) { rule.takeProduct(); syncBlockState(); setChanged(); }
                 return out;
             }
@@ -592,6 +607,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         tag.putInt("out_bottle_cnt", s.outputBottleCount());
         tag.putInt("out_shell_cnt", s.outputEmptyShellCount());
         tag.putBoolean("active_honey", s.activeUsedHoneyBottle());
+        tag.putBoolean("out_degraded", rule.outputDegraded());
     }
 
     @Override
@@ -600,7 +616,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         if (tag.contains("inputs")) inputs.deserializeNBT(tag.getCompound("inputs"));
         comparatorMode = tag.getInt("comp_mode");
         lastOutputRecipeId = tag.getString("last_output_recipe");
-        bottomHopperAuthorized = !tag.contains("bottom_auth") || tag.getBoolean("bottom_auth");
+        bottomHopperAuthorized = tag.getBoolean("bottom_auth");
 
         AlchemyFurnaceRule.State st = AlchemyFurnaceRule.State.IDLE;
         if (tag.contains("state")) {
@@ -629,5 +645,6 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
                 shellCnt,
                 tag.getBoolean("active_honey")
         ));
+        this.rule.restoreDegradedFlag(tag.getBoolean("out_degraded"));
     }
 }

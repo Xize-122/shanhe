@@ -26,6 +26,12 @@ public final class AlchemyFurnaceRule {
         REFUSED_INSUFFICIENT_MATERIALS
     }
 
+    public enum EarlyOpenResult {
+        NOT_RUNNING,
+        DEGRADED_PRODUCT,
+        WASTE_DREGS
+    }
+
     public record Snapshot(
             State state,
             String activeRecipeId,
@@ -100,6 +106,7 @@ public final class AlchemyFurnaceRule {
     private int outputBottleCount = 0;
     private int outputEmptyShellCount = 0;
     private boolean outputReadyDregs = false;
+    private boolean outputDegraded = false;
     private boolean activeUsedHoneyBottle = false;
 
     public int maxSupportedTemp() {
@@ -270,6 +277,7 @@ public final class AlchemyFurnaceRule {
         this.outputBottleCount = expectedEmptyBottles(activeRecipe);
         this.outputEmptyShellCount = activeRecipe.requiresTwoFullStones() ? 2 : 0;
         this.outputReadyDregs = false;
+        this.outputDegraded = false;
         this.activeRecipe = null;
         this.activeUsedHoneyBottle = false;
         this.state = State.OUTPUT_CLOGGED;
@@ -284,6 +292,7 @@ public final class AlchemyFurnaceRule {
         this.outputBottleCount = expectedEmptyBottles(activeRecipe);
         this.outputEmptyShellCount = (activeRecipe != null && activeRecipe.requiresTwoFullStones()) ? 2 : 0;
         this.outputReadyDregs = true;
+        this.outputDegraded = false;
         this.activeRecipe = null;
         this.activeUsedHoneyBottle = false;
         this.state = State.OUTPUT_CLOGGED;
@@ -292,11 +301,50 @@ public final class AlchemyFurnaceRule {
         this.needRewarmFee = false;
     }
 
+    /**
+     * Forced early-open: only >= 70% progress (e.g. >= 38/54 on Huiling Powder) yields 1 degraded pack;
+     * breakthrough pills (Foundation Aux Pill) refuse degraded output and become waste dregs.
+     */
+    public EarlyOpenResult forceFinishEarly() {
+        if ((state != State.BREWING && state != State.WARM_HOLD) || activeRecipe == null) {
+            return EarlyOpenResult.NOT_RUNNING;
+        }
+        int requiredMinRounds = (int) Math.ceil(activeRecipe.totalRounds() * 0.70);
+        boolean allowsDegraded = activeRecipe == AlchemyRecipeDef.HUILING_POWDER;
+        if (allowsDegraded && roundProgress >= requiredMinRounds) {
+            this.outputProductCount = 1;
+            this.outputBottleCount = expectedEmptyBottles(activeRecipe);
+            this.outputEmptyShellCount = 0;
+            this.outputReadyDregs = false;
+            this.outputDegraded = true;
+            this.activeRecipe = null;
+            this.activeUsedHoneyBottle = false;
+            this.state = State.OUTPUT_CLOGGED;
+            this.roundProgress = 0;
+            this.overheatRounds = 0;
+            this.needRewarmFee = false;
+            return EarlyOpenResult.DEGRADED_PRODUCT;
+        }
+        ruinToDregs();
+        return EarlyOpenResult.WASTE_DREGS;
+    }
+
+    public boolean outputDegraded() {
+        return outputDegraded;
+    }
+
+    public void restoreDegradedFlag(boolean degraded) {
+        this.outputDegraded = degraded && this.outputProductCount > 0;
+    }
+
     public boolean hasAnyOutputs() {
         return outputProductCount > 0 || outputBottleCount > 0 || outputEmptyShellCount > 0 || outputReadyDregs;
     }
 
     public void clearOutputsIfEmpty() {
+        if (outputProductCount <= 0) {
+            outputDegraded = false;
+        }
         if (!hasAnyOutputs() && state == State.OUTPUT_CLOGGED) {
             state = State.IDLE;
         }

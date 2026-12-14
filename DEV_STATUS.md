@@ -1,6 +1,6 @@
 # 《山河问道》开发状态与交接台账（DEV_STATUS.md）
 
-- Active Milestone: **步骤 7 完成** → 推进 **步骤 8（自动灶加固、强行起炉与默认关闭底抽权）**
+- Active Milestone: **步骤 8 完成** → 推进 **步骤 9（结丹四分支、储灵晶柱、双槽释灵座、调息阀与人工结晶台）**
 - Active Branch: `dev/solo`
 - Base Main Commit: `4178511`（`main` 未改动、未推送）
 - Last Code Commit (Step 6): `c4460d5`

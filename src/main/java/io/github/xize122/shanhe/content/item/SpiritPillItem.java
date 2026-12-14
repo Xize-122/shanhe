@@ -36,8 +36,10 @@ public final class SpiritPillItem extends Item {
                     sp.displayClientMessage(Component.translatable("message.shanhe.pill.mortal"), true);
                     return;
                 }
+                int effectiveGain = (stack.hasTag() && stack.getTag().getBoolean("degraded") && ShanheIds.HUILING_POWDER.equals(langKey))
+                        ? 8 : qiGain;
                 int before = cap.ledger().personalQi();
-                int gained = Math.min(qiGain, cap.ledger().realm().maxPersonalQi() - before);
+                int gained = Math.min(effectiveGain, cap.ledger().realm().maxPersonalQi() - before);
                 cap.ledger().setPersonalQi(before + gained);
                 if (ShanheIds.FOUNDATION_AUX_PILL.equals(langKey)) {
                     cap.ledger().markFoundationPillConsumed();
