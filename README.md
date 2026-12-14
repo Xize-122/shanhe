@@ -4,11 +4,11 @@
 
 从地下室的一张蒲团开始，挖出第一枚灵石，给炉子添炭，在青溪谷补上缺失的第四面旗。许多天以后，你把旧剑留在山门，自己踏入太虚。弟子接手的那天，旧剑沿你留下的路线飞到新屋檐前，停了下来。他得亲自决定是改剑路，还是改屋檐。
 
-> **[新会话交接](HANDOFF.md)**　·　[参数与试玩顺序](docs/balance.md) · [三十六道联合推演](docs/scenarios.md) · [路线图](ROADMAP.md) · [原版依据](docs/references.md)
+> **[新会话交接](HANDOFF.md)**　·　[参数与试玩顺序](docs/balance.md) · [三十七道联合推演](docs/scenarios.md) · [路线图](ROADMAP.md) · [原版依据](docs/references.md)
 
 ## 目前进展
 
-2026-12-14　**全维度构筑、十座可演化多方块、万物有境与阶段头目生态已全盘收官**：十一阶段总纲（取消 NPC 宗门改为极简玩家多人权限碑）、阶段 12–16 细化（43 块设施、20+ 特色灵器奇宝与 6 套法衣 / 8 件佩饰、24 种全维度灵兽妖兽、MVP 18 块切片）、[十座原地阶梯演化多方块与五阶洞府](docs/17-multiblocks-sanctuary.md)、[道途星盘与全维度构筑](docs/18-dao-paths-and-builds.md)、[万物有境、正魔人形生态与八大阶段 BOSS](docs/19-world-ecology-and-bosses.md)，以及[三轨法术全卷（132 基础九境术 + 56 高境新术/大艺/复合术 + 第三轨自创术式与六阶道册）](docs/spells/README.md)均已完成跨章融合与全库校验。目标锁定 Minecraft Java 1.20.1 + NeoForge（`1.20.1-47.1.106`），见[轻量工程架构](docs/architecture.md)。目前只有纸面策划，未制作模组或游戏内实测。
+2026-12-14　**01–20 章纯策划全库已完整收官**：十一阶段总纲（取消 NPC 宗门改为极简玩家多人权限碑）、阶段 12–16 细化（43 块设施、24 种全维度灵兽妖兽、MVP 18 块切片）、[十座原地阶梯演化多方块与五阶洞府](docs/17-multiblocks-sanctuary.md)、[道途星盘与全维度构筑](docs/18-dao-paths-and-builds.md)、[万物有境、正魔人形生态与八大阶段 BOSS](docs/19-world-ecology-and-bosses.md)、[通用与全 21 主修/6 百艺装备法衣及 66 件功能佩饰全谱](docs/20-equipment-and-accessories-catalog.md)，以及[三轨法术全卷](docs/spells/README.md)均已完成跨章融合与全库校验。目标锁定 Minecraft Java 1.20.1 + NeoForge（`1.20.1-47.1.106`），见[轻量工程架构](docs/architecture.md)。目前只有纸面策划，未制作模组或游戏内实测。
 
 **第一次读，可以沿一条玩家路线走。** 在[青溪古药庐](docs/09-world-exploration.md)补旗，查明为什么每轮差 1 点气。回到[丹炉](docs/06-cave-automation.md)，应对结丹只剩 7 轮补石机会。再决定[旧剑留给谁](docs/07-artifacts-spirits.md)，带着两根晶柱去[太虚浮岛](docs/11-ascension-endgame.md)过第一次枯水。
 
@@ -33,9 +33,10 @@
 | 17 | [十座可演化多方块与五阶洞府进阶](docs/17-multiblocks-sanctuary.md) | 丹炉/器炉/观星/剑阁等 10 座原地逐阶扩建多方块、6 类外挂模块槽、折光镜实光路与五阶洞府条件进阶（外墙 100% 自由） |
 | 18 | [道途星盘、施法载体与全维度构筑](docs/18-dao-paths-and-builds.md) | 七大维度固化专精与多系兼修、悟道星盘（主脉道果/跨系枢纽与洗脉易道）、六阶道册、单宠返祖与三路破境 |
 | 19 | [万物有境、正魔人形生态与阶段 BOSS](docs/19-world-ecology-and-bosses.md) | 原版生物境界梯度与灵化精英（暗室刷怪塔自动降凡）、9 种正魔与散修人形生态替代 NPC 宗门、8 大阶段头目谱系 |
+| 20 | [通用与全流派装备、法衣及饰品全谱](docs/20-equipment-and-accessories-catalog.md) | 通用 10 器/4 袍/12 佩饰 + 全 21 主修流派与 6 大百艺职业区专属器物/法衣及 54 佩饰（总计 66 佩饰，严守 2 格佩位上限） |
 | 法艺 | [三轨法术 188 术与自创拼装全卷](docs/spells/README.md) | 132 门九境基础术 + [56 门高境新术/大艺/复合神通](docs/spells/tiered-arts.md) + [第三轨模块化自创术式与载体玉册](docs/spells/spellcrafting.md) |
-| 联合 | [纸面推演与验收场景](docs/scenarios.md) | A–AJ 共 36 题，涵盖炉温、断线、撤权、换维、1.20.1 底层机制、24 灵兽、十座演化多方块、三轨自创术与正魔 BOSS 生态 |
-| 统筹 | [后续工作与原型计划](ROADMAP.md) | 06–11 验收基准、剩余专题规划（阶段 12–19）与首版 MVP 切片清单 |
+| 联合 | [纸面推演与验收场景](docs/scenarios.md) | A–AK 共 37 题，涵盖炉温、断线、撤权、换维、1.20.1 底层机制、24 灵兽、十座多方块、三轨自创术、正魔 BOSS 与全流派装备佩饰 |
+| 统筹 | [后续工作与原型计划](ROADMAP.md) | 06–11 验收基准、剩余专题规划（阶段 12–20）与首版 MVP 切片清单 |
 
 ## 阅读约定
 
