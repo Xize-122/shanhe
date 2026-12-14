@@ -2,7 +2,7 @@
 
 [首页](README.md) · [路线图](ROADMAP.md) · [参数与试玩顺序](docs/balance.md) · [联合推演 A–AI](docs/scenarios.md) · [原版依据](docs/references.md)
 
-**2026-12-14　全维度构筑体系（固化专精 vs 多系兼修）、三轨法术与十座可演化多方块已全盘收官！完成 1.20.1 底层引擎修订（修 7 项硬伤）、14 种全维度灵兽/妖兽扩充、「21 主修流派 + 6 大洞府百艺职业区（43 个注册方块）」重构、**[十座原地阶梯演化多方块、六类外挂模块与五阶洞府](docs/17-multiblocks-sanctuary.md)**（告别丹炉/器炉工作台套娃升级）、**[全维度构筑总纲与悟道星盘](docs/18-dao-paths-and-builds.md)**，以及**三轨一体法术体系**（132 门九境演化基础术 + [42 门主修高境专属新术 + 6 门六艺多方块大艺](docs/spells/tiered-arts.md) + [8 门复合神通](docs/spells/compound.md) = 188 定式 + [第三轨模块化自创术式拼装与六阶道册](docs/spells/spellcrafting.md)）与 35 道联合推演（A–AI）。** 目标锁定 Minecraft Java 1.20.1 + NeoForge（`net.neoforged:forge:1.20.1-47.1.106`）、Java 17 [轻量单模组架构](docs/architecture.md)。当前仍为纯策划档案，尚无代码、工程、网页或实测结果。
+**2026-12-14　01–18 章全分支融合与多方块演进体系已全部收官。** 全仓完成 1.20.1 底层机制修订、14 种全维度灵兽/妖兽扩充、「21 主修流派 + 6 大洞府百艺职业区（43 个注册方块）」重构、**[十座原地阶梯演化多方块与五阶洞府](docs/17-multiblocks-sanctuary.md)**（丹炉/器炉不再工作台套娃升级）、**[道途星盘、施法载体与全维度构筑](docs/18-dao-paths-and-builds.md)**（七大维度均支持固化专精与多系兼修，并已有机融入 01/06/07/08/10 与架构总纲），以及**三轨法术体系**（132 基础九境术 + [56 高境新术/大艺/复合神通](docs/spells/tiered-arts.md) + [第三轨自创术式推演与六阶道册](docs/spells/spellcrafting.md)）与 35 道联合推演（A–AI）。目标锁定 Minecraft Java 1.20.1 + NeoForge（`net.neoforged:forge:1.20.1-47.1.106`）、Java 17 [轻量单模组架构](docs/architecture.md)。当前仍为纯策划档案，尚无代码、工程、网页或实测结果。
 
 ## 可直接复制的接续说明
 
