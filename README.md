@@ -4,11 +4,11 @@
 
 从地下室的一张蒲团开始，挖出第一枚灵石，给炉子添炭，在青溪谷补上缺失的第四面旗。许多天以后，你把旧剑留在山门，自己踏入太虚。弟子接手的那天，旧剑沿你留下的路线飞到新屋檐前，停了下来。他得亲自决定是改剑路，还是改屋檐。
 
-> **[新会话交接](HANDOFF.md)**　·　[参数与试玩顺序](docs/balance.md)　·　[二十二道联合推演](docs/scenarios.md)　·　[路线图](ROADMAP.md)　·　[原版依据](docs/references.md)
+> **[新会话交接](HANDOFF.md)**　·　[参数与试玩顺序](docs/balance.md)　·　[二十四道联合推演](docs/scenarios.md)　·　[路线图](ROADMAP.md)　·　[原版依据](docs/references.md)
 
 ## 目前进展
 
-2026-12-14　十一阶段策划已初审。已补齐[八派 56 术详卷与费用索引](docs/spells/README.md)。目标为 Minecraft Java 1.20.1 + NeoForge，见[轻量工程架构](docs/architecture.md)。目前只有纸面设计，未制作模组或游戏内实测。
+2026-12-14　十一阶段策划初稿、[八派 56 术详卷](docs/spells/README.md)与全面交叉审校均已完成，并规划了后续专题（阶段 12–17）。目标锁定 Minecraft Java 1.20.1 + NeoForge（`1.20.1-47.1.106`），见[轻量工程架构](docs/architecture.md)。目前只有纸面策划，未制作模组或游戏内实测。
 
 **第一次读，可以沿一条玩家路线走。** 在[青溪古药庐](docs/09-world-exploration.md)补旗，查明为什么每轮差 1 点气。回到[丹炉](docs/06-cave-automation.md)，应对结丹只剩 7 轮补石机会。再决定[旧剑留给谁](docs/07-artifacts-spirits.md)，带着两根晶柱去[太虚浮岛](docs/11-ascension-endgame.md)过第一次枯水。
 
@@ -25,8 +25,8 @@
 | 09 | [世界生成、遗迹、秘境与探索](docs/09-world-exploration.md) | 拆/修/搬/长住对照、六类自然点、刷子考古、三路径《青溪古药庐》 |
 | 10 | [生灵、宗门、交易与多人生态](docs/10-society-multiplayer.md) | 原版动物保留、宗门六权矩阵、离线与飞升继承、灵石实存坊市 |
 | 11 | [灵界、仙界与长期目标](docs/11-ascension-endgame.md) | 择日飞升留旧、浮岛星潮枯水账本、搬山工程验权、三种终局路线 |
-| 联合 | [纸面推演与验收场景](docs/scenarios.md) | A–V 共 22 题，包含炉温、断线、撤权、换维与空柱起步 |
-| 统筹 | [后续工作与原型计划](ROADMAP.md) | 各阶段交付目标、跨阶段待办、首版范围与原型验证清单 |
+| 联合 | [纸面推演与验收场景](docs/scenarios.md) | A–X 共 24 题，涵盖炉温、断线、撤权、换维、空柱与 56 术跨派审校 |
+| 统筹 | [后续工作与原型计划](ROADMAP.md) | 06–11 验收基准、剩余专题规划（阶段 12–17）与首版 MVP 切片清单 |
 
 ## 阅读约定
 
