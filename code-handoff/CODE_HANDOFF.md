@@ -1,5 +1,7 @@
 # 《山河问道（Shanhe Seeking the Dao）》工程代码交接文书
 
+> **2026-12-15 美术完全重构交接**　从[下一位 AI 接手说明](art/HANDOVER.md)和[美术总纲 · 雷过千山](ART_DIRECTION.md)开始。同步查看[代码一致性评估](PLAN_REVIEW.md)、[在库资源](art/ASSETS.md)、[衣冠与众生](art/ATLAS.md)、[188 门法术](art/SPELLS.md)、[渡劫与飞升](art/HEAVEN.md)、[洞府与世界](art/WORLD.md)。这次交付为设计与参考图，尚未替换实机资源。下文旧里程碑和第 8 节提示词仅供追溯原工程任务。
+
 > **隔离声明**：本目录 [`code-handoff/`](.) 专用于**代码工程交接**，与仓库原有的项目策划介绍（[`README.md`](../README.md)、[`ROADMAP.md`](../ROADMAP.md)、[`docs/`](../docs/)）及早期策划/起步交接（`main` 分支 [`4178511`](../HANDOFF.md)、[`HANDOFF.md`](../HANDOFF.md)、[`AGENTS.md`](../AGENTS.md)）在以下两个层面**完全隔离**：
 > 1. **Git 分支隔离**：全部代码与工程文书均位于开发分支 **`dev/solo`**（同步至 `origin/dev/solo`），**`main` 分支严禁触碰、严禁合入、严禁推送**（始终保持 `4178511adb117af667b5a74f182496dce72e2c64`）。
 > 2. **文件目录隔离**：不修改 `README.md`、`HANDOFF.md`、`AGENTS.md`、`ROADMAP.md` 与 `docs/` 下任何策划正文，仅在独立目录 `code-handoff/` 维护工程交接信息。
@@ -48,7 +50,7 @@ $env:GRADLE_OPTS = '-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7897 -Dhttps.pro
   - **零 MC/Forge 依赖纯规则层**：`51` 个文件（`api/ShanheConstants.java` + `rules/**/*.java` `50` 个）
   - **游戏接入与实体/表现层**：`92` 个文件（根入口 `ShanheMod`、`api/ShanheIds`、`content/`、`platform/`、`client/`）
 - **自动化测试（`src/test/java`）**：`26` 个测试类，共 `71` 个 JUnit 5 用例
-- **注册表规模**：`49` 个方块（`ShanheBlocks`）、`92` 个直接注册物品（`ShanheItems`）、`24` 个 `BlockEntityType`（`ShanheBlockEntities`）
+- **注册表规模**：`48` 个方块（`ShanheBlocks`）、`91` 个直接注册物品（`ShanheItems`）、`23` 个 `BlockEntityType`（`ShanheBlockEntities`）。按实际注册声明核对，不计事件总线挂接调用。
 - **资源与数据包（`src/main/resources`）**：
   - 客户端资产：`48` 个 `blockstates/*.json`、`78` 个 `models/block/*.json`、`100` 个 `models/item/*.json`、`138` 张 `textures/**/*.png`、中英文语言文件（`en_us.json` / `zh_cn.json`）
   - 服务端数据包：`58` 个配方（`recipes/`）、`49` 个战利品表（`loot_tables/`）、`12` 个世界生成定义（`worldgen/`）、`5` 个群系注入（`forge/biome_modifier/`）、`1` 个二进制结构（`structures/qingxi_herb_cottage.nbt`）、`3` 个方块挖掘标签（`minecraft/tags/blocks/mineable/{axe,pickaxe,shovel}.json`）
@@ -121,7 +123,7 @@ $env:GRADLE_OPTS = '-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7897 -Dhttps.pro
    - 实跑结果：`PURE_JAVAC_OK count=51`，exit code `0`
 2. **Gradle Build & Reobf Packaging**：**PASSED**
    - 命令：`.\gradlew.bat clean compileJava build test prepareServerRun --rerun-tasks --no-daemon --console=plain`
-   - 实跑结果：`BUILD SUCCESSFUL in 23s`，产物 [`build/libs/shanhe-0.1.0-alpha.jar`](../build/libs/shanhe-0.1.0-alpha.jar)（`669,691` 字节）
+   - 实跑结果：`BUILD SUCCESSFUL in 23s`，产物 `build/libs/shanhe-0.1.0-alpha.jar`（本地生成，`669,691` 字节）
 3. **Automated Test Execution（JUnit 5 全量测试）**：**PASSED**
    - 实跑结果：`71 passed, 0 failed, 0 skipped`（覆盖 `src/test/java` 全部 `26` 个测试类）
 4. **Dedicated Server Boot & Clean Stop**：**PASSED**
@@ -170,7 +172,7 @@ $pureFiles = @('src\main\java\io\github\xize122\shanhe\api\ShanheConstants.java'
 ## 7. 后续待做路线（P2+）
 
 - **P2（优先完成客户端与实景闭环验收）**：
-  1. 在图形桌面环境运行 `.\gradlew.bat runClient --no-daemon`，逐项验收门禁 5：`49` 个方块的贴图与 `17+4` 个立体模型渲染、剑/灵石/鲜药模型谓词切换、`ShanheHudOverlay` 顶部修为条显示、退出重登客户端状态同步；
+  1. 在图形桌面环境运行 `.\gradlew.bat runClient --no-daemon`，逐项验收门禁 5：`48` 个方块的贴图与 `17+4` 个立体模型渲染、剑/灵石/鲜药模型谓词切换、`ShanheHudOverlay` 顶部修为条显示、退出重登客户端状态同步；
   2. 生存模式验证工作台/熔炉配方链路、三阶八卦丹坛与玄火百炼台实景搭建与退热/原子输出、`/locate feature shanhe:spirit_vein_geode` 与 `/locate structure shanhe:qingxi_herb_cottage` 实景生成及考古毛刷掉落；
   3. 补充面向 `ServerLevel` / `BlockEntity` 的服务端 GameTest 集成测试。
 - **P3（高阶与生态扩展，按 `docs/*.md` 推进）**：
@@ -181,7 +183,9 @@ $pureFiles = @('src\main\java\io\github\xize122\shanhe\api\ShanheConstants.java'
 
 ---
 
-## 8. 下一位 AI 接力提示词（可直接复制发送）
+## 8. 旧工程接力提示词（原 P2 联调任务）
+
+当前美术任务使用[美术交接第 6 节](art/HANDOVER.md)，以下仅保留作原代码验收参考。
 
 ```text
 请接手 https://github.com/Xize-122/shanhe 的代码开发（仅处理代码分支 dev/solo，切勿触碰 main@4178511 及 README.md/HANDOFF.md/AGENTS.md/ROADMAP.md/docs/ 原策划介绍文档）。
