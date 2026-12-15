@@ -138,32 +138,49 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean hasCampfireBottomHeat() {
+    public AlchemyFurnaceRule.BottomHeatSource detectBottomHeatSource() {
         if (level == null) {
-            return false;
+            return AlchemyFurnaceRule.BottomHeatSource.NONE;
         }
-        BlockState below = level.getBlockState(worldPosition.below());
-        if (below.is(Blocks.CAMPFIRE) && below.hasProperty(CampfireBlock.LIT) && below.getValue(CampfireBlock.LIT)) {
-            return true;
+        AlchemyFurnaceRule.BottomHeatSource direct = classifyHeatBlock(level.getBlockState(worldPosition.below()));
+        if (direct != AlchemyFurnaceRule.BottomHeatSource.NONE) {
+            return direct;
         }
-        // Check horizontal neighbors at same level or Y-1 layer for copper_heat_boot feeding campfire heat
+        // Check horizontal neighbors at same level or Y-1 layer for copper_heat_boot feeding campfire/soul campfire/lava heat
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos sideBoot = worldPosition.relative(dir);
             if (isCopperHeatBootKey(level.getBlockState(sideBoot))) {
-                BlockState bootBelow = level.getBlockState(sideBoot.below());
-                if (bootBelow.is(Blocks.CAMPFIRE) && bootBelow.hasProperty(CampfireBlock.LIT) && bootBelow.getValue(CampfireBlock.LIT)) {
-                    return true;
+                AlchemyFurnaceRule.BottomHeatSource sideHeat = classifyHeatBlock(level.getBlockState(sideBoot.below()));
+                if (sideHeat != AlchemyFurnaceRule.BottomHeatSource.NONE) {
+                    return sideHeat;
                 }
             }
             BlockPos lowerBoot = worldPosition.below().relative(dir);
             if (isCopperHeatBootKey(level.getBlockState(lowerBoot))) {
-                BlockState outerFire = level.getBlockState(lowerBoot.relative(dir));
-                if (outerFire.is(Blocks.CAMPFIRE) && outerFire.hasProperty(CampfireBlock.LIT) && outerFire.getValue(CampfireBlock.LIT)) {
-                    return true;
+                AlchemyFurnaceRule.BottomHeatSource outerHeat = classifyHeatBlock(level.getBlockState(lowerBoot.relative(dir)));
+                if (outerHeat != AlchemyFurnaceRule.BottomHeatSource.NONE) {
+                    return outerHeat;
                 }
             }
         }
-        return false;
+        return AlchemyFurnaceRule.BottomHeatSource.NONE;
+    }
+
+    public boolean hasCampfireBottomHeat() {
+        return detectBottomHeatSource() != AlchemyFurnaceRule.BottomHeatSource.NONE;
+    }
+
+    private static AlchemyFurnaceRule.BottomHeatSource classifyHeatBlock(BlockState state) {
+        if (state.is(Blocks.CAMPFIRE) && state.hasProperty(CampfireBlock.LIT) && state.getValue(CampfireBlock.LIT)) {
+            return AlchemyFurnaceRule.BottomHeatSource.CAMPFIRE;
+        }
+        if (state.is(Blocks.SOUL_CAMPFIRE) && state.hasProperty(CampfireBlock.LIT) && state.getValue(CampfireBlock.LIT)) {
+            return AlchemyFurnaceRule.BottomHeatSource.SOUL_CAMPFIRE;
+        }
+        if (state.is(Blocks.LAVA)) {
+            return AlchemyFurnaceRule.BottomHeatSource.LAVA;
+        }
+        return AlchemyFurnaceRule.BottomHeatSource.NONE;
     }
 
     private static boolean isCopperHeatBootKey(BlockState state) {
@@ -192,10 +209,12 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     }
 
     /**
-     * Pulls 1 unit of fuel from SLOT_FUEL into remainingHeat if needed.
+     * Pulls 1 unit of fuel from SLOT_FUEL into remainingHeat if needed (supports resuming from WARM_HOLD).
      */
     public void consumeQueuedFuelIfNeeded() {
-        if (rule.state() != AlchemyFurnaceRule.State.BREWING || rule.activeRecipe() == null) {
+        if ((rule.state() != AlchemyFurnaceRule.State.BREWING && rule.state() != AlchemyFurnaceRule.State.WARM_HOLD)
+                || rule.activeRecipe() == null
+                || isSideWarmHoldSignaled()) {
             return;
         }
         int need = rule.activeRecipe().heatPerRound() + (rule.needRewarmFee() ? 2 : 0);
@@ -679,6 +698,8 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         tag.putBoolean("active_honey", s.activeUsedHoneyBottle());
         tag.putBoolean("out_degraded", rule.outputDegraded());
         tag.putInt("extra_grace", rule.extraOverheatGrace());
+        tag.putInt("cold_loss", rule.coldLossRounds());
+        tag.putInt("idle_cool", rule.idleCoolCounter());
         tag.putLong("output_batch_seq", outputBatchSeq);
 
         FurnaceAccessPolicy.Snapshot ps = accessPolicy.toSnapshot();
@@ -740,6 +761,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         ));
         this.rule.restoreDegradedFlag(tag.getBoolean("out_degraded"));
         this.rule.setExtraOverheatGrace(tag.getInt("extra_grace"));
+        this.rule.restoreThermalCounters(tag.getInt("cold_loss"), tag.getInt("idle_cool"));
         this.outputBatchSeq = tag.getLong("output_batch_seq");
 
         Map<String, EnumSet<FurnaceAccessPolicy.Permission>> grants = new HashMap<>();

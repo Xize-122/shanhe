@@ -9,6 +9,17 @@ import io.github.xize122.shanhe.rules.spell.SpiritRootAffinityRule;
  * Separates personal qi, long-term true yuan, progress remainder, induction residual, and settle ticks.
  */
 public final class CultivationLedger {
+    public enum FocusMode {
+        YUAN_FIRST,
+        QI_FIRST
+    }
+
+    public record DirectRecoveryResult(
+            int debtRepaid,
+            int personalQiGained,
+            int overflow
+    ) {}
+
     public record RoundOutcome(
             int externalQiConsumed,
             int residualQiConsumed,
@@ -33,6 +44,8 @@ public final class CultivationLedger {
     private int spiritRootCount = 3;
     private boolean spiritRootInitialized = false;
     private int demonicDebt = 0;
+    private FocusMode focusMode = FocusMode.YUAN_FIRST;
+    private int recoveryQuietWaitRounds = 0;
 
     public boolean completeFirstInduction(int grantedResidualQi) {
         if (hasCompletedInduction || realm != Realm.MORTAL) {
@@ -69,11 +82,56 @@ public final class CultivationLedger {
             return 0;
         }
         boolean canProgressYuan = !isAtSegmentBottleneck();
-        boolean canRecoverPersonal = personalQi < realm.maxPersonalQi();
-        if (!canProgressYuan && !canRecoverPersonal) {
+        boolean canRecoverNow = needsPersonalRecovery() && recoveryQuietWaitRounds == 0;
+        if (!canProgressYuan && !canRecoverNow) {
             return 0;
         }
-        return ShanheConstants.EARTH_QI_NORMAL_OUTPUT_PER_ROUND;
+        int yuanWant = canProgressYuan ? ShanheConstants.EARTH_QI_NORMAL_OUTPUT_PER_ROUND : 0;
+        int qiWant = canRecoverNow ? Math.min(realm.meditationQiRecoveryPerRound(), remainingRecoveryNeed()) : 0;
+        return Math.max(yuanWant, qiWant);
+    }
+
+    public int requestedExternalQiForStanding() {
+        if (realm == Realm.MORTAL || meditating || recoveryQuietWaitRounds > 0 || !needsPersonalRecovery()) {
+            return 0;
+        }
+        return Math.min(realm.standingQiRecoveryPerRound(), remainingRecoveryNeed());
+    }
+
+    public boolean needsPersonalRecovery() {
+        return realm != Realm.MORTAL && (personalQi < realm.maxPersonalQi() || demonicDebt > 0);
+    }
+
+    public int remainingRecoveryNeed() {
+        if (realm == Realm.MORTAL) {
+            return 0;
+        }
+        return Math.max(0, demonicDebt) + Math.max(0, realm.maxPersonalQi() - personalQi);
+    }
+
+    public DirectRecoveryResult applyDirectQiRecovery(int amount) {
+        int clamped = Math.max(0, amount);
+        if (realm == Realm.MORTAL || clamped == 0) {
+            return new DirectRecoveryResult(0, 0, clamped);
+        }
+        int debtPaid = Math.min(demonicDebt, clamped);
+        demonicDebt -= debtPaid;
+        int rem = clamped - debtPaid;
+        int qiGain = Math.min(rem, Math.max(0, realm.maxPersonalQi() - personalQi));
+        personalQi += qiGain;
+        return new DirectRecoveryResult(debtPaid, qiGain, rem - qiGain);
+    }
+
+    public DirectRecoveryResult stepStandingRecoveryRound(int externalQiAvailable) {
+        if (realm == Realm.MORTAL) {
+            return new DirectRecoveryResult(0, 0, 0);
+        }
+        if (recoveryQuietWaitRounds > 0) {
+            recoveryQuietWaitRounds--;
+            return new DirectRecoveryResult(0, 0, 0);
+        }
+        int cap = Math.min(Math.max(0, externalQiAvailable), realm.standingQiRecoveryPerRound());
+        return applyDirectQiRecovery(cap);
     }
 
     /**
@@ -85,12 +143,29 @@ public final class CultivationLedger {
             return new RoundOutcome(0, 0, 0, 0, false);
         }
 
+        boolean recoveryAllowedThisRound = (recoveryQuietWaitRounds == 0);
+        if (recoveryQuietWaitRounds > 0) {
+            recoveryQuietWaitRounds--;
+        }
+
         int externalUsed = 0;
         int residualUsed = 0;
         int personalGained = 0;
+        int recCap = onMeditationMat ? realm.meditationQiRecoveryPerRound() : realm.standingQiRecoveryPerRound();
+
+        if (focusMode == FocusMode.QI_FIRST && meditating && recoveryAllowedThisRound && needsPersonalRecovery() && externalQiAvailable > 0) {
+            int wantRecovery = Math.min(externalQiAvailable, Math.min(recCap, remainingRecoveryNeed()));
+            if (wantRecovery > 0) {
+                DirectRecoveryResult rec = applyDirectQiRecovery(wantRecovery);
+                int spentForRecovery = rec.debtRepaid() + rec.personalQiGained();
+                externalUsed += spentForRecovery;
+                personalGained += rec.personalQiGained();
+            }
+        }
 
         int costPerYuan = realm.qiPerYuan();
         int maxYuanPerCycle = onMeditationMat ? 2 : 1;
+        int availForYuan = Math.max(0, externalQiAvailable - externalUsed);
 
         if (!isAtSegmentBottleneck() && costPerYuan > 0) {
             // Maximum total qi that could ever be refined inside this 1,200-tick cycle,
@@ -102,14 +177,15 @@ public final class CultivationLedger {
             int neededToCap = Math.max(0, maxUsefulProgressTotal - progressRemainder);
 
             if (neededToCap > 0) {
-                if (externalQiAvailable > 0) {
-                    externalUsed = Math.min(externalQiAvailable, neededToCap);
+                if (availForYuan > 0) {
+                    int usedForYuan = Math.min(availForYuan, neededToCap);
+                    externalUsed += usedForYuan;
                     int refinedGain = spiritRootInitialized
-                            ? Math.max(1, SpiritRootAffinityRule.applyPersonalRefinement(externalUsed, spiritRootCount))
-                            : externalUsed;
+                            ? Math.max(1, SpiritRootAffinityRule.applyPersonalRefinement(usedForYuan, spiritRootCount))
+                            : usedForYuan;
                     int appliedGain = Math.min(refinedGain, neededToCap);
                     progressRemainder += appliedGain;
-                    cycleExternalRefinedQi += externalUsed;
+                    cycleExternalRefinedQi += usedForYuan;
                     neededToCap -= appliedGain;
                 }
                 if (neededToCap > 0 && inductionResidualQi > 0) {
@@ -121,12 +197,16 @@ public final class CultivationLedger {
             }
         }
 
-        // Remaining external qi from this round can replenish personal qi while meditating
+        // Remaining external qi from this round can replenish personal qi (or repay debt 1:1) while meditating
         int leftoverExternal = Math.max(0, externalQiAvailable - externalUsed);
-        if (meditating && leftoverExternal > 0 && personalQi < realm.maxPersonalQi()) {
-            personalGained = Math.min(leftoverExternal, realm.maxPersonalQi() - personalQi);
-            personalQi += personalGained;
-            externalUsed += personalGained;
+        if (meditating && recoveryAllowedThisRound && leftoverExternal > 0 && needsPersonalRecovery()) {
+            int wantRecovery = Math.min(leftoverExternal, Math.min(recCap, remainingRecoveryNeed()));
+            if (wantRecovery > 0) {
+                DirectRecoveryResult rec = applyDirectQiRecovery(wantRecovery);
+                int spentForRecovery = rec.debtRepaid() + rec.personalQiGained();
+                externalUsed += spentForRecovery;
+                personalGained += rec.personalQiGained();
+            }
         }
 
         settleTickAccumulator += ShanheConstants.TICKS_PER_ROUND;
@@ -175,6 +255,8 @@ public final class CultivationLedger {
         copy.spiritRootCount = this.spiritRootCount;
         copy.spiritRootInitialized = this.spiritRootInitialized;
         copy.demonicDebt = this.demonicDebt;
+        copy.focusMode = this.focusMode;
+        copy.recoveryQuietWaitRounds = isWasDeath ? 2 : this.recoveryQuietWaitRounds;
         copy.personalQi = isWasDeath ? 0 : this.personalQi;
         return copy;
     }
@@ -362,5 +444,18 @@ public final class CultivationLedger {
     }
     public void repayDemonicDebt(int payment) {
         this.demonicDebt = DemonicDebtRule.repayDebt(this.demonicDebt, payment);
+    }
+
+    public FocusMode focusMode() { return focusMode; }
+    public void setFocusMode(FocusMode focusMode) {
+        this.focusMode = focusMode == null ? FocusMode.YUAN_FIRST : focusMode;
+    }
+
+    public int recoveryQuietWaitRounds() { return recoveryQuietWaitRounds; }
+    public void setRecoveryQuietWaitRounds(int rounds) {
+        this.recoveryQuietWaitRounds = Math.max(0, Math.min(2, rounds));
+    }
+    public void interruptQiRecovery() {
+        this.recoveryQuietWaitRounds = 2;
     }
 }

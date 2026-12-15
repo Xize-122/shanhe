@@ -11,7 +11,7 @@
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ 层 1：纯规则层（零 MC / 零 Forge / 零客户端依赖，必须能单独 javac 编译）        │
-│ 位置：api/ShanheConstants.java + rules/**/*.java（当前共 52 个 .java 文件）   │
+│ 位置：api/ShanheConstants.java + rules/**/*.java（当前共 55 个 .java 文件）   │
 │ 职责：所有数值、境界/配方定义、守恒状态机、EarthQiDistributor、RoundQiSettlementRule│
 ├─────────────────────────────────────────────────────────────────────────┤
 │ 层 2：服务端权威层（方块 / 实体 / Capability / SavedData / 事件 / 网络 / 指令） │
@@ -62,10 +62,10 @@
 | 已经写进代码并通过测试/专服验证（可直接改用） | 目前**仅存在于 `docs/*.md` 与美术分册**（代码里**还没有**！） |
 | --- | --- |
 | 11 阶境界枚举与真元/灵气/煞债账本（`CultivationLedger` + `CultivationProvider`） | 元婴–飞升期突破仪式与天劫实机事件（9 重雷劫 / 红尘心魔劫 / 山河天劫） |
-| `48` 个核心方块（含三阶丹炉/器台、六艺台、矿石、晶洞母晶）与 `23` 种 BlockEntity | `188` 门法术实机释放管线与第 3 轨模块化自创法术载体实体 |
-| 炼丹、炼器、灵草、初阶阵法中继/护山阵眼/阵枢、传送台、藏经架、引雷柱、星光镜与浑天仪、傀儡收割、剑与《剪秋》/剑架、残胚重铸、`RoundQiSettlementRule` | `24` 种灵兽与妖兽实体、`9` 类正魔散修人形生态、`8` 大阶段 BOSS 实体与 AI、客户端动画渲染器 |
+| `48` 个核心方块（含三阶丹炉/器台、六艺台、矿石、晶洞母晶）与 `23` 种 BlockEntity | 其余 `180` 门法术实机释放管线与第 3 轨模块化自创法术载体实体 |
+| 炼丹（含分段温区与营火/灵魂营火/熔岩热源）、炼器、灵草、初阶阵法中继/护山阵眼/阵枢、传送台与傀儡权限、藏经架、引雷柱、星光镜与浑天仪、剑与《剪秋》（含金丹 4 株）/剑架托付巡田、残胚重铸、全境站立/打坐回灵与 1:1 煞债清偿、8 派首术实装（`/shanhe cast`）、`RoundQiSettlementRule` | `24` 种灵兽与妖兽实体、`9` 类正魔散修人形生态、`8` 大阶段 BOSS 实体与 AI、客户端动画渲染器 |
 | `spirit_ore` / `spirit_gold_ore` / `star_iron_ore` / `spirit_vein_geode` / `qingxi_herb_cottage.nbt` 世界生成 | 《倒溪》秘境与太虚灵界实际 Minecraft `DimensionType` / 浮岛地形 |
-| `/shanhe status`、`/shanhe furnace ...`、`ShanheHudOverlay`、Batch A 重绘 26 张贴图与模型 | `65` 件佩饰的 2 格饰品位系统、JEI / Patchouli 联动指南 |
+| `/shanhe status` / `focus` / `cast` / `furnace` / `sword_rack` / `pad` / `puppet`、`ShanheHudOverlay`、Batch A 重绘 26 张贴图与模型 | `65` 件佩饰的 2 格饰品位系统、JEI / Patchouli 联动指南 |
 
 > **规则**：遇到右侧“还没有”的功能却要做相关表现或任务时，**禁止假装已有事件已经触发！** 要么在纯规则 + 服务端层先实现真实事件再对接表现，要么先输出离线设定/分镜并在交接里白纸黑字列出缺口文件名与行号。
 

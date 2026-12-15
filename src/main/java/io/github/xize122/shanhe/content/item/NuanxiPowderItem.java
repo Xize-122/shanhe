@@ -3,6 +3,8 @@ package io.github.xize122.shanhe.content.item;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
+import io.github.xize122.shanhe.rules.qi.CultivationLedger;
+import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,14 +29,26 @@ public final class NuanxiPowderItem extends Item {
                     sp.displayClientMessage(Component.translatable("message.shanhe.nuanxi_powder.mortal"), true);
                     return;
                 }
-                int before = cap.ledger().personalQi();
-                int restored = Math.min(12, cap.ledger().realm().maxPersonalQi() - before);
-                cap.ledger().setPersonalQi(before + restored);
+                if (cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS) {
+                    sp.displayClientMessage(Component.translatable("message.shanhe.pill.blocked_breakthrough"), true);
+                    return;
+                }
+                if (!cap.ledger().needsPersonalRecovery()) {
+                    sp.displayClientMessage(Component.translatable("message.shanhe.pill.full_and_no_debt"), true);
+                    return;
+                }
+                CultivationLedger.DirectRecoveryResult res = cap.ledger().applyDirectQiRecovery(12);
                 if (!sp.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
                 ShanheNetwork.sendToPlayer(sp, new SyncCultivationPacket(cap.ledger().toSnapshot()));
-                sp.displayClientMessage(Component.translatable("message.shanhe.nuanxi_powder.used", restored), true);
+                if (res.debtRepaid() > 0) {
+                    sp.displayClientMessage(Component.translatable("message.shanhe.pill.repaid_and_used",
+                            res.debtRepaid(), res.personalQiGained()), true);
+                } else {
+                    sp.displayClientMessage(Component.translatable("message.shanhe.nuanxi_powder.used",
+                            res.personalQiGained()), true);
+                }
             });
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

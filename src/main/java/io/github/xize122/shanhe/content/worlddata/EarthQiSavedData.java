@@ -42,6 +42,7 @@ public final class EarthQiSavedData extends SavedData {
     private final Set<BlockPos> activeFormationHubs = new HashSet<>();
     private final Set<BlockPos> activeObservatories = new HashSet<>();
     private final Set<BlockPos> activePuppetBenches = new HashSet<>();
+    private final Set<BlockPos> activeSwordRacks = new HashSet<>();
     private final Map<BlockPos, BlockPos> sancaiKeyBlockOwners = new HashMap<>();
     private final Map<BlockPos, Set<BlockPos>> sancaiOwnedByFurnace = new HashMap<>();
     private long currentRound = 0L;
@@ -206,6 +207,10 @@ public final class EarthQiSavedData extends SavedData {
     public void registerPuppetBench(BlockPos pos) { activePuppetBenches.add(pos.immutable()); }
     public void unregisterPuppetBench(BlockPos pos) { activePuppetBenches.remove(pos); }
     public Set<BlockPos> activePuppetBenchesSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activePuppetBenches)); }
+
+    public void registerSwordRack(BlockPos pos) { activeSwordRacks.add(pos.immutable()); }
+    public void unregisterSwordRack(BlockPos pos) { activeSwordRacks.remove(pos); }
+    public Set<BlockPos> activeSwordRacksSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeSwordRacks)); }
 
     public boolean isKeyBlockOwnedByOther(BlockPos keyBlock, BlockPos requesterFurnace) {
         BlockPos owner = sancaiKeyBlockOwners.get(keyBlock);

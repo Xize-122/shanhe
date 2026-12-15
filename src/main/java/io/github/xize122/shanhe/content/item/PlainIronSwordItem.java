@@ -1,22 +1,21 @@
 package io.github.xize122.shanhe.content.item;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
-import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
+import io.github.xize122.shanhe.content.spell.ShanheSpellCaster;
 import io.github.xize122.shanhe.content.worlddata.UniqueArtifactSavedData;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
-import io.github.xize122.shanhe.platform.registry.ShanheSounds;
+import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
-import io.github.xize122.shanhe.rules.sword.JianqiuCutRule;
+import io.github.xize122.shanhe.rules.spell.RobeUpkeepRule;
+import io.github.xize122.shanhe.rules.spell.SpellCastRule;
+import io.github.xize122.shanhe.rules.spell.SpellCostRule;
 import io.github.xize122.shanhe.rules.sword.UniqueArtifactLedger;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -25,12 +24,8 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 
 public final class PlainIronSwordItem extends SwordItem {
@@ -114,56 +109,34 @@ public final class PlainIronSwordItem extends SwordItem {
 
         sp.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
             Realm realm = cap.ledger().realm();
-            int qi = cap.ledger().personalQi();
-            if (realm == Realm.MORTAL) {
-                sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.need_realm"), true);
-                return;
-            }
-            if (qi < ShanheConstants.JIANQIU_QI_COST) {
-                sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.low_qi", qi, ShanheConstants.JIANQIU_QI_COST), true);
-                return;
-            }
+            int qiBefore = cap.ledger().personalQi();
+            boolean inBreakthrough = cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS;
+            RobeUpkeepRule.RobeTier robeTier = ShanheSpellCaster.detectRobeTier(sp);
 
-            Direction facing = sp.getDirection();
-            BlockPos origin = sp.blockPosition();
-            List<BlockPos> targets = new ArrayList<>();
-            List<JianqiuCutRule.StepCell> cells = new ArrayList<>();
-            for (int step = 1; step <= ShanheConstants.JIANQIU_RANGE_QI_CONDENSATION; step++) {
-                BlockPos p = origin.relative(facing, step);
-                targets.add(p);
-                BlockState st = sl.getBlockState(p);
-                boolean isCrop = st.getBlock() instanceof CropBlock;
-                boolean blocked = !isCrop && !st.getCollisionShape(sl, p).isEmpty();
-                boolean mature = (st.getBlock() instanceof SpiritCropBlock sc && sc.isMaxAge(st))
-                        || (st.getBlock() instanceof CropBlock vc && vc.isMaxAge(st));
-                cells.add(new JianqiuCutRule.StepCell(blocked, mature, false));
-            }
-
-            JianqiuCutRule.CutOutcome outcome = JianqiuCutRule.evaluate(realm, qi, cells);
-            if (!outcome.executed()) {
-                return;
-            }
-
-            cap.ledger().setPersonalQi(qi - outcome.qiSpent());
-            ShanheNetwork.sendToPlayer(sp, new SyncCultivationPacket(cap.ledger().toSnapshot()));
-            sl.playSound(null, origin, ShanheSounds.SWORD_JIANQIU.get(), SoundSource.PLAYERS, 0.8f, 1.1f);
-
-            if (outcome.harvestedStepIndex() >= 0) {
-                BlockPos cropPos = targets.get(outcome.harvestedStepIndex());
-                BlockState cropState = sl.getBlockState(cropPos);
-                if (cropState.getBlock() instanceof SpiritCropBlock sc && sc.isMaxAge(cropState)) {
-                    Block.popResource(sl, cropPos, sc.createHarvestDrop());
-                    sl.setBlock(cropPos, sc.getStateForAge(0), 2);
-                } else if (cropState.getBlock() instanceof CropBlock vc && vc.isMaxAge(cropState)) {
-                    Block.dropResources(cropState, sl, cropPos, null, sp, stack);
-                    sl.setBlock(cropPos, vc.getStateForAge(0), 2);
+            SpellCastRule.CastOutcome cast = SpellCastRule.attemptCast(
+                    cap.ledger(),
+                    SpellCostRule.CoreSpell.SWORD_JIANQIU,
+                    robeTier,
+                    inBreakthrough,
+                    false,
+                    new SpellCostRule.ChargeContext()
+            );
+            if (!cast.succeeded()) {
+                switch (cast.failure()) {
+                    case MORTAL_OR_REALM_TOO_LOW ->
+                            sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.need_realm"), true);
+                    case ACTIVE_BREAKTHROUGH_LOCKED ->
+                            sp.displayClientMessage(Component.translatable("message.shanhe.spell.blocked_breakthrough"), true);
+                    default ->
+                            sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.low_qi", qiBefore, cast.totalCost()), true);
                 }
-                sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.harvested", outcome.qiSpent()), true);
-            } else if (outcome.stoppedByObstacle()) {
-                sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.blocked", outcome.qiSpent()), true);
-            } else {
-                sp.displayClientMessage(Component.translatable("message.shanhe.jianqiu.empty", outcome.qiSpent()), true);
+                return;
             }
+
+            ShanheNetwork.sendToPlayer(sp, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+            ShanheSpellCaster.runJianqiuSweep(
+                    sp, sl, stack, realm, Math.max(ShanheConstants.JIANQIU_QI_COST, qiBefore), cast.totalCost()
+            );
         });
 
         return InteractionResultHolder.sidedSuccess(stack, false);

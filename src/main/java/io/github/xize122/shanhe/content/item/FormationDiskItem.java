@@ -171,6 +171,11 @@ public final class FormationDiskItem extends Item {
                     tag.remove("selected_pad_pos");
                     player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.cleared"), true);
                 } else if (level.getBlockEntity(otherPos) instanceof TeleportPadBlockEntity otherPad) {
+                    String actorId = player.getUUID().toString();
+                    if (!pad.access().canManage(actorId) || !otherPad.access().canManage(actorId)) {
+                        player.displayClientMessage(Component.translatable("message.shanhe.teleport_pad.no_permission"), true);
+                        return InteractionResult.CONSUME;
+                    }
                     pad.setTarget(otherPos);
                     otherPad.setTarget(pos);
                     tag.remove("selected_pad_pos");

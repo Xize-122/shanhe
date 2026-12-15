@@ -61,6 +61,16 @@ public enum AlchemyRecipeDef {
     public boolean requiresTwoFullStones() { return requiresTwoFullStones; }
     public int outputCount() { return outputCount; }
 
+    public int stageTargetTemp(int roundProgress) {
+        return switch (this) {
+            case NUANXI_POWDER -> 6;
+            case HUILING_POWDER -> roundProgress < 20 ? 6 : (roundProgress < 40 ? 9 : 6);
+            case FOUNDATION_AUX_PILL -> roundProgress < 15 ? 6 : (roundProgress < 30 ? 9 : 6);
+            case NINGYING_DEW -> roundProgress < 20 ? 9 : (roundProgress < 45 ? 12 : 9);
+            case QUENCH_BODY_ELIXIR -> roundProgress < 16 ? 9 : (roundProgress < 36 ? 12 : 9);
+        };
+    }
+
     public static AlchemyRecipeDef fromId(String id) {
         for (AlchemyRecipeDef def : values()) {
             if (def.id.equals(id)) {

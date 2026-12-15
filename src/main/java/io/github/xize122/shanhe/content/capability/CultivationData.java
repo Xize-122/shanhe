@@ -59,6 +59,8 @@ public final class CultivationData implements ICultivationData {
         tag.putInt("spirit_root_count", ledger.spiritRootCount());
         tag.putBoolean("spirit_root_initialized", ledger.spiritRootInitialized());
         tag.putInt("demonic_debt", ledger.demonicDebt());
+        tag.putInt("recovery_quiet_wait", ledger.recoveryQuietWaitRounds());
+        tag.putString("focus_mode", ledger.focusMode().name());
         if (meditationAnchor != null) {
             tag.putLong("meditation_anchor", meditationAnchor.asLong());
         }
@@ -87,6 +89,14 @@ public final class CultivationData implements ICultivationData {
                 tag.getBoolean("spirit_root_initialized"),
                 tag.getInt("demonic_debt")
         );
+        if (tag.contains("recovery_quiet_wait")) {
+            ledger.setRecoveryQuietWaitRounds(tag.getInt("recovery_quiet_wait"));
+        }
+        if (tag.contains("focus_mode")) {
+            try {
+                ledger.setFocusMode(CultivationLedger.FocusMode.valueOf(tag.getString("focus_mode")));
+            } catch (IllegalArgumentException ignored) {}
+        }
         this.meditationAnchor = tag.contains("meditation_anchor") ? BlockPos.of(tag.getLong("meditation_anchor")) : null;
     }
 

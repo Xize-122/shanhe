@@ -22,6 +22,7 @@ import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SwordRackBlockEntity;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.content.capability.ICultivationData;
 import io.github.xize122.shanhe.content.item.CrudeCoreEmbryoItem;
@@ -45,6 +46,8 @@ import io.github.xize122.shanhe.rules.qi.QiPillarRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
 import io.github.xize122.shanhe.rules.qi.RoundQiSettlementRule;
 import io.github.xize122.shanhe.rules.qi.VeinAndValveRule;
+import io.github.xize122.shanhe.rules.spell.DemonicDebtRule;
+import io.github.xize122.shanhe.rules.sword.SwordPatrolSessionRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +60,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmBlock;
@@ -66,6 +70,8 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -161,6 +167,7 @@ public final class ShanheWorldEvents {
                 if (!cap.ledger().spiritRootInitialized()) {
                     int roots = 1 + Math.floorMod(player.getUUID().hashCode(), 5);
                     cap.ledger().setSpiritRootCount(roots);
+                    cap.ledger().setFocusMode(CultivationLedger.FocusMode.QI_FIRST);
                 }
                 applyRealmHealthModifier(player, cap.ledger().realm());
             });
@@ -204,6 +211,32 @@ public final class ShanheWorldEvents {
                 cap.ledger().setMeditating(false);
                 cap.setMeditationAnchor(null);
                 cap.resetGoldenCoreChallenge();
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingHurt(LivingHurtEvent event) {
+        if (!event.getEntity().level().isClientSide
+                && event.getEntity() instanceof ServerPlayer player
+                && event.getAmount() > 0.0f) {
+            player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> cap.ledger().interruptQiRecovery());
+            syncPlayer(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
+        if (!event.getEntity().level().isClientSide
+                && event.getEntity() instanceof ServerPlayer player
+                && event.getItem().is(Items.MILK_BUCKET)) {
+            player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                if (cap.ledger().demonicDebt() > 0 && !DemonicDebtRule.tryClearWithMilk()) {
+                    player.displayClientMessage(
+                            Component.translatable("message.shanhe.demonic_debt.milk_ineffective", cap.ledger().demonicDebt()),
+                            true
+                    );
+                }
             });
         }
     }
@@ -316,12 +349,27 @@ public final class ShanheWorldEvents {
         }
 
         Map<Long, List<ServerPlayer>> playersByChunk = new HashMap<>();
+        Map<Long, List<ServerPlayer>> standingPlayersByChunk = new HashMap<>();
         for (ServerPlayer player : serverLevel.players()) {
             player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
                 if (cap.ledger().breakthroughCooldownRounds() > 0) {
                     cap.ledger().tickBreakthroughCooldown();
                 }
+                boolean inBreakthrough = cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS;
+                boolean sprintingOrFlying = player.isSprinting() || player.isFallFlying() || player.getAbilities().flying;
+                if (cap.ledger().realm() != Realm.MORTAL && (inBreakthrough || sprintingOrFlying)) {
+                    cap.ledger().interruptQiRecovery();
+                }
                 if (!cap.ledger().meditating()) {
+                    if (cap.ledger().realm() != Realm.MORTAL && !inBreakthrough && !sprintingOrFlying) {
+                        if (cap.ledger().recoveryQuietWaitRounds() > 0) {
+                            cap.ledger().stepStandingRecoveryRound(0);
+                            ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+                        } else if (cap.ledger().needsPersonalRecovery()) {
+                            long chunkKey = player.chunkPosition().toLong();
+                            standingPlayersByChunk.computeIfAbsent(chunkKey, k -> new ArrayList<>()).add(player);
+                        }
+                    }
                     return;
                 }
                 BlockPos anchor = cap.meditationAnchor();
@@ -425,6 +473,9 @@ public final class ShanheWorldEvents {
         for (Long key : playersByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
+        for (Long key : standingPlayersByChunk.keySet()) {
+            activeChunks.put(key, Boolean.TRUE);
+        }
         for (Long key : pillarsByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
@@ -484,6 +535,16 @@ public final class ShanheWorldEvents {
                         if (need > 0) {
                             demands.add(new EarthQiDistributor.ConsumerDemand("P:" + player.getUUID(), need));
                         }
+                    }
+                });
+            }
+
+            List<ServerPlayer> standingPlayers = standingPlayersByChunk.getOrDefault(chunkKey, List.of());
+            for (ServerPlayer player : standingPlayers) {
+                player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                    int need = cap.ledger().requestedExternalQiForStanding();
+                    if (need > 0) {
+                        demands.add(new EarthQiDistributor.ConsumerDemand("PR:" + player.getUUID(), need));
                     }
                 });
             }
@@ -667,7 +728,7 @@ public final class ShanheWorldEvents {
 
             for (AlchemyFurnaceBlockEntity furnace : furnaces) {
                 int grant = grants.getOrDefault("AF:" + furnace.getBlockPos().asLong(), 0);
-                furnace.rule().stepRound(grant, furnace.hasCampfireBottomHeat(), furnace.isSideWarmHoldSignaled());
+                furnace.rule().stepRound(grant, furnace.detectBottomHeatSource(), furnace.isSideWarmHoldSignaled());
                 furnace.syncBlockState();
                 furnace.setChanged();
             }
@@ -717,6 +778,16 @@ public final class ShanheWorldEvents {
                         );
                     }
                     ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+                });
+            }
+
+            for (ServerPlayer player : standingPlayers) {
+                player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                    int grant = grants.getOrDefault("PR:" + player.getUUID(), 0);
+                    CultivationLedger.DirectRecoveryResult rec = cap.ledger().stepStandingRecoveryRound(grant);
+                    if (rec.debtRepaid() > 0 || rec.personalQiGained() > 0) {
+                        ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+                    }
                 });
             }
 
@@ -850,6 +921,42 @@ public final class ShanheWorldEvents {
             }
         }
 
+        // Tick Sword Racks: step patrolling swords or passively charge resting sword buffers (max 64)
+        for (BlockPos srPos : data.activeSwordRacksSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(srPos)) continue;
+            if (serverLevel.getBlockEntity(srPos) instanceof SwordRackBlockEntity rack && !rack.isRemoved()) {
+                if (rack.session().sessionState() == SwordPatrolSessionRule.SessionState.PATROLLING) {
+                    rack.stepPatrolRound(serverLevel);
+                } else if (rack.rule().hasSword() && !rack.rule().outOnPatrol()
+                        && rack.rule().qiBuffer() < ShanheConstants.SWORD_RACK_QI_BUFFER_CAP) {
+                    int added = 0;
+                    for (QiPillarBlockEntity p : activePillars) {
+                        if (p.getBlockPos().distManhattan(srPos) <= 4 && p.rule().storage() > 0) {
+                            int room = ShanheConstants.SWORD_RACK_QI_BUFFER_CAP - rack.rule().qiBuffer();
+                            int d = p.rule().discharge(Math.min(4, room), roundIndex);
+                            if (d > 0) {
+                                added = rack.rule().chargeExternalQi(d);
+                                p.syncSignal();
+                                break;
+                            }
+                        }
+                    }
+                    if (added == 0) {
+                        EarthQiColumnRule srCol = data.getOrCreateColumn(new ChunkPos(srPos));
+                        srCol.beginRound(roundIndex);
+                        int room = ShanheConstants.SWORD_RACK_QI_BUFFER_CAP - rack.rule().qiBuffer();
+                        int pulled = srCol.drawNormal(Math.min(2, room));
+                        if (pulled > 0) {
+                            added = rack.rule().chargeExternalQi(pulled);
+                        }
+                    }
+                    if (added > 0) {
+                        rack.setChanged();
+                    }
+                }
+            }
+        }
+
         // Step active Artificial Crystallizers (draws 5/round ONLY from adjacent QiPillar or attached unstepped FlowValve)
         for (BlockPos cPos : data.activeCrystallizersSnapshot()) {
             if (!serverLevel.shouldTickBlocksAt(cPos)) continue;
@@ -951,7 +1058,7 @@ public final class ShanheWorldEvents {
 
     private static BlockPos parseConsumerBlockPos(String consumerId) {
         int colon = consumerId.indexOf(':');
-        if (colon <= 0 || consumerId.startsWith("P:") || consumerId.startsWith("GC:")) {
+        if (colon <= 0 || consumerId.startsWith("P:") || consumerId.startsWith("PR:") || consumerId.startsWith("GC:")) {
             return null;
         }
         try {

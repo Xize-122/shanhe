@@ -16,7 +16,8 @@ public final class UniqueArtifactLedger {
         ON_RACK(1),
         IN_FLIGHT(2),
         ENTRUSTED(3),
-        TOMB(4);
+        TOMB(4),
+        FROZEN_AUDIT(5);
 
         private final int code;
 

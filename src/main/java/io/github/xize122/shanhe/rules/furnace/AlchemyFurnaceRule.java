@@ -32,6 +32,23 @@ public final class AlchemyFurnaceRule {
         WASTE_DREGS
     }
 
+    public enum BottomHeatSource {
+        NONE(0),
+        CAMPFIRE(3),
+        SOUL_CAMPFIRE(4),
+        LAVA(9);
+
+        private final int baseTemp;
+
+        BottomHeatSource(int baseTemp) {
+            this.baseTemp = baseTemp;
+        }
+
+        public int baseTemp() {
+            return baseTemp;
+        }
+    }
+
     public record Snapshot(
             State state,
             String activeRecipeId,
@@ -109,6 +126,9 @@ public final class AlchemyFurnaceRule {
     private boolean outputReadyDregs = false;
     private boolean outputDegraded = false;
     private boolean activeUsedHoneyBottle = false;
+    private int coldLossRounds = 0;
+    private int idleCoolCounter = 0;
+    private int lavaParity = 0;
 
     public int maxSupportedTemp() {
         return switch (furnaceTier) {
@@ -207,17 +227,43 @@ public final class AlchemyFurnaceRule {
     }
 
     public void stepRound(int qiGranted, boolean hasCampfireBottomHeat, boolean sideWarmHoldSignal) {
+        stepRound(qiGranted, hasCampfireBottomHeat ? BottomHeatSource.CAMPFIRE : BottomHeatSource.NONE, sideWarmHoldSignal);
+    }
+
+    public void stepRound(int qiGranted, BottomHeatSource bottomHeat, boolean sideWarmHoldSignal) {
+        BottomHeatSource heatSrc = bottomHeat == null ? BottomHeatSource.NONE : bottomHeat;
         if (state == State.IDLE || state == State.OUTPUT_CLOGGED || activeRecipe == null) {
-            if (!hasCampfireBottomHeat && remainingHeat <= 0) {
-                currentTemp = 0;
-            } else if (hasCampfireBottomHeat) {
-                currentTemp = Math.min(3, damperTargetTemp);
+            coldLossRounds = 0;
+            switch (heatSrc) {
+                case CAMPFIRE -> {
+                    idleCoolCounter = 0;
+                    currentTemp = Math.min(3, damperTargetTemp);
+                }
+                case SOUL_CAMPFIRE -> {
+                    idleCoolCounter = 0;
+                    currentTemp = Math.min(4, damperTargetTemp);
+                }
+                case LAVA -> {
+                    idleCoolCounter = 0;
+                    currentTemp = Math.min(ShanheConstants.FURNACE_TEMP_MAX, 8 + (lavaParity++ % 3));
+                }
+                case NONE -> {
+                    if (currentTemp > 0) {
+                        idleCoolCounter++;
+                        if (idleCoolCounter >= 2) {
+                            idleCoolCounter = 0;
+                            currentTemp = Math.max(0, currentTemp - 1);
+                        }
+                    } else {
+                        idleCoolCounter = 0;
+                    }
+                }
             }
             return;
         }
 
         if (activeRecipe.requiredTemp() > maxSupportedTemp()) {
-            enterOrStepWarmHold(hasCampfireBottomHeat);
+            enterOrStepWarmHold(heatSrc);
             return;
         }
 
@@ -227,17 +273,28 @@ public final class AlchemyFurnaceRule {
         boolean enoughHeat = remainingHeat >= totalHeatNeeded;
 
         if (sideWarmHoldSignal || !enoughQi || !enoughHeat) {
-            enterOrStepWarmHold(hasCampfireBottomHeat);
+            enterOrStepWarmHold(heatSrc);
             return;
         }
 
         remainingHeat -= totalHeatNeeded;
         needRewarmFee = false;
+        coldLossRounds = 0;
+        idleCoolCounter = 0;
         state = State.BREWING;
         if (damperTargetTemp < activeRecipe.requiredTemp()) {
             damperTargetTemp = Math.min(maxSupportedTemp(), activeRecipe.requiredTemp());
         }
-        currentTemp = Math.min(maxSupportedTemp(), damperTargetTemp);
+        int stageTarget = activeRecipe.stageTargetTemp(roundProgress);
+        if (damperTargetTemp > activeRecipe.requiredTemp()) {
+            currentTemp = Math.min(maxSupportedTemp(), damperTargetTemp);
+        } else {
+            currentTemp = Math.min(maxSupportedTemp(), stageTarget);
+        }
+        if (heatSrc == BottomHeatSource.LAVA) {
+            int lavaTemp = 8 + (lavaParity++ % 3);
+            currentTemp = Math.min(ShanheConstants.FURNACE_TEMP_MAX, Math.max(currentTemp, lavaTemp));
+        }
 
         boolean overheated = currentTemp >= ShanheConstants.FURNACE_TEMP_MAX
                 || currentTemp > activeRecipe.requiredTemp() + 2;
@@ -245,13 +302,12 @@ public final class AlchemyFurnaceRule {
             overheatRounds++;
             if (overheatRounds >= ShanheConstants.OVERHEAT_RUIN_ROUNDS + extraOverheatGrace) {
                 ruinToDregs();
-                return;
             }
-        } else {
-            overheatRounds = 0;
+            return;
         }
+        overheatRounds = 0;
 
-        if (currentTemp >= activeRecipe.requiredTemp()) {
+        if (currentTemp >= stageTarget) {
             roundProgress++;
             if (roundProgress >= activeRecipe.totalRounds()) {
                 completeBatch();
@@ -259,14 +315,24 @@ public final class AlchemyFurnaceRule {
         }
     }
 
-    private void enterOrStepWarmHold(boolean hasCampfireBottomHeat) {
-        if (!hasCampfireBottomHeat) {
-            ruinToDregs();
+    private void enterOrStepWarmHold(BottomHeatSource bottomHeat) {
+        if (bottomHeat == BottomHeatSource.NONE) {
+            coldLossRounds++;
+            currentTemp = Math.max(0, currentTemp - 1);
+            if (coldLossRounds >= ShanheConstants.OVERHEAT_RUIN_ROUNDS) {
+                forceFinishEarly();
+                return;
+            }
+            state = State.WARM_HOLD;
+            needRewarmFee = true;
             return;
         }
+        coldLossRounds = 0;
         state = State.WARM_HOLD;
         needRewarmFee = true;
-        currentTemp = 3;
+        currentTemp = (bottomHeat == BottomHeatSource.LAVA)
+                ? Math.min(ShanheConstants.FURNACE_TEMP_MAX, 8 + (lavaParity++ % 3))
+                : 3;
         warmHoldUsedRounds++;
         if (warmHoldUsedRounds > ShanheConstants.WARM_HOLD_MAX_ROUNDS) {
             ruinToDregs();
@@ -295,6 +361,7 @@ public final class AlchemyFurnaceRule {
         this.state = State.OUTPUT_CLOGGED;
         this.roundProgress = 0;
         this.overheatRounds = 0;
+        this.coldLossRounds = 0;
         this.needRewarmFee = false;
         this.experienceCount++;
     }
@@ -310,6 +377,7 @@ public final class AlchemyFurnaceRule {
         this.state = State.OUTPUT_CLOGGED;
         this.roundProgress = 0;
         this.overheatRounds = 0;
+        this.coldLossRounds = 0;
         this.needRewarmFee = false;
     }
 
@@ -439,6 +507,7 @@ public final class AlchemyFurnaceRule {
         this.roundProgress = 0;
         this.warmHoldUsedRounds = 0;
         this.overheatRounds = 0;
+        this.coldLossRounds = 0;
         this.needRewarmFee = false;
         return inProgress;
     }
@@ -452,7 +521,7 @@ public final class AlchemyFurnaceRule {
             }
             case 1 -> currentTemp;
             case 2 -> {
-                if (state == State.OUTPUT_CLOGGED || overheatRounds > 0) yield 15;
+                if (state == State.OUTPUT_CLOGGED || overheatRounds > 0 || coldLossRounds > 0) yield 15;
                 if (state == State.WARM_HOLD) yield 6;
                 if (state == State.BREWING) yield 12;
                 yield 0;
@@ -478,6 +547,13 @@ public final class AlchemyFurnaceRule {
     public int outputBottleCount() { return outputBottleCount; }
     public int outputEmptyShellCount() { return outputEmptyShellCount; }
     public boolean outputReadyDregs() { return outputReadyDregs; }
+    public int coldLossRounds() { return coldLossRounds; }
+    public int idleCoolCounter() { return idleCoolCounter; }
+
+    public void restoreThermalCounters(int coldLossRounds, int idleCoolCounter) {
+        this.coldLossRounds = Math.max(0, coldLossRounds);
+        this.idleCoolCounter = Math.max(0, idleCoolCounter);
+    }
 
     public Snapshot toSnapshot() {
         return new Snapshot(
