@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/ningying_dew"
+                 },
+    "parent":  "minecraft:item/generated"
+}

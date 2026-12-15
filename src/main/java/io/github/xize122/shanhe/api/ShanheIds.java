@@ -83,5 +83,11 @@ public final class ShanheIds {
     public static final String FORGING_ANVIL = "forging_anvil";
     public static final String SPRING_QUENCH_TROUGH = "spring_quench_trough";
 
+    // M12: Tier-3 Multiblocks & Martial Fire Materials
+    public static final String NINGYING_DEW = "ningying_dew";
+    public static final String QUENCH_BODY_ELIXIR = "quench_body_elixir";
+    public static final String RAW_SPIRIT_GOLD_ORE = "raw_spirit_gold_ore";
+    public static final String RAW_STAR_IRON_ORE = "raw_star_iron_ore";
+
     private ShanheIds() {}
 }

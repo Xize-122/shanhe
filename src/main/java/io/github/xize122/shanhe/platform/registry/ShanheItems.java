@@ -326,6 +326,26 @@ public final class ShanheItems {
             () -> new BlockItem(ShanheBlocks.SPRING_QUENCH_TROUGH.get(), new Item.Properties().stacksTo(16))
     );
 
+    public static final RegistryObject<Item> NINGYING_DEW = ITEMS.register(
+            ShanheIds.NINGYING_DEW,
+            () -> new SpiritPillItem(new Item.Properties().stacksTo(16), 48, ShanheIds.NINGYING_DEW)
+    );
+
+    public static final RegistryObject<Item> QUENCH_BODY_ELIXIR = ITEMS.register(
+            ShanheIds.QUENCH_BODY_ELIXIR,
+            () -> new SpiritPillItem(new Item.Properties().stacksTo(16), 40, ShanheIds.QUENCH_BODY_ELIXIR)
+    );
+
+    public static final RegistryObject<Item> RAW_SPIRIT_GOLD_ORE = ITEMS.register(
+            ShanheIds.RAW_SPIRIT_GOLD_ORE,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> RAW_STAR_IRON_ORE = ITEMS.register(
+            ShanheIds.RAW_STAR_IRON_ORE,
+            () -> new Item(new Item.Properties())
+    );
+
     private ShanheItems() {}
 
     public static void register(IEventBus modBus) {

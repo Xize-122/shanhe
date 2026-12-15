@@ -181,5 +181,13 @@
   "message.shanhe.forging_anvil.repaired": "Reforged on Spirit Forging Anvil: preserved enchantments and RepairCost",
   "message.shanhe.forging_anvil.hint": "Use a damaged sword embryo with matching ingots on the Spirit Forging Anvil",
   "message.shanhe.quench_trough.quenched": "Cold quenched in Spirit Spring Trough!",
-  "message.shanhe.alchemy_furnace.no_permission": "Permission denied by public furnace access policy"
+  "message.shanhe.alchemy_furnace.no_permission": "Permission denied by public furnace access policy",
+  "item.shanhe.ningying_dew": "Core-Shatter Infant Dew",
+  "item.shanhe.quench_body_elixir": "Body-Quenching Elixir",
+  "item.shanhe.raw_spirit_gold_ore": "Raw Spirit Gold Ore",
+  "item.shanhe.raw_star_iron_ore": "Raw Star Iron Ore",
+  "message.shanhe.forging_furnace.started_spirit_gold": "Smelting Spirit Gold Ingot at Temp 11 (12 rounds)",
+  "message.shanhe.forging_furnace.started_star_iron": "Smelting Star Iron Ingot at Martial Fire Temp 12 (8 rounds)",
+  "message.shanhe.forging_furnace.started_gold_alloy": "Alloying Spirit Gold Ingot at Martial Fire Temp 13 (10 rounds)",
+  "message.shanhe.xuanhuo_forge.tier": "Forging Platform validated: Tier %s (max temp %s)"
 }

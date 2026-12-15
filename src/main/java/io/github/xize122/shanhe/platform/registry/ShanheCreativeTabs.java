@@ -79,6 +79,10 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.SPIRIT_COPPER_WIRE.get());
                 output.accept(ShanheItems.FORGING_ANVIL.get());
                 output.accept(ShanheItems.SPRING_QUENCH_TROUGH.get());
+                output.accept(ShanheItems.NINGYING_DEW.get());
+                output.accept(ShanheItems.QUENCH_BODY_ELIXIR.get());
+                output.accept(ShanheItems.RAW_SPIRIT_GOLD_ORE.get());
+                output.accept(ShanheItems.RAW_STAR_IRON_ORE.get());
             })
             .build());
 

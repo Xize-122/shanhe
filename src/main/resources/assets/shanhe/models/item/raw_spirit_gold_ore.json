@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/raw_spirit_gold_ore"
+                 },
+    "parent":  "minecraft:item/generated"
+}

@@ -3,7 +3,10 @@ package io.github.xize122.shanhe.rules.furnace;
 public enum ForgingRecipeDef {
     SPIRIT_COPPER_INGOT("spirit_copper_ingot", 9, 4, 2, 1),
     HOT_IRON_SWORD_BLANK("hot_iron_sword_blank", 9, 12, 2, 1),
-    CRUDE_CORE_EMBRYO("crude_core_embryo", 9, 10, 2, 1);
+    CRUDE_CORE_EMBRYO("crude_core_embryo", 9, 10, 2, 1),
+    SPIRIT_GOLD_INGOT("spirit_gold_ingot", 11, 12, 3, 1),
+    STAR_IRON_INGOT("star_iron_ingot", 12, 8, 3, 1),
+    SPIRIT_GOLD_ALLOY("spirit_gold_alloy", 13, 10, 3, 1);
 
     private final String id;
     private final int requiredTemp;

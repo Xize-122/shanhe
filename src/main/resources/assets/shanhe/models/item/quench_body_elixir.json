@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/quench_body_elixir"
+                 },
+    "parent":  "minecraft:item/generated"
+}

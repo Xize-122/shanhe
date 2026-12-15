@@ -181,5 +181,13 @@
   "message.shanhe.forging_anvil.repaired": "锻灵台重锻完毕：已保留原附魔与铁砧工作惩罚",
   "message.shanhe.forging_anvil.hint": "持受损法器/灵器残胚配对应灵材右键锻灵台即可修复",
   "message.shanhe.quench_trough.quenched": "灵泉淬槽冷淬成型！",
-  "message.shanhe.alchemy_furnace.no_permission": "公炉权限不足：未获得此项操作授权"
+  "message.shanhe.alchemy_furnace.no_permission": "公炉权限不足：未获得此项操作授权",
+  "item.shanhe.ningying_dew": "凝婴露",
+  "item.shanhe.quench_body_elixir": "淬体灵药",
+  "item.shanhe.raw_spirit_gold_ore": "粗耐热灵金矿",
+  "item.shanhe.raw_star_iron_ore": "粗星铁矿",
+  "message.shanhe.forging_furnace.started_spirit_gold": "炼器炉 11 档首炼耐热灵金锭（12 轮）",
+  "message.shanhe.forging_furnace.started_star_iron": "玄火炉 12 档武火冶炼星铁锭（8 轮）",
+  "message.shanhe.forging_furnace.started_gold_alloy": "玄火炉 13 档合金锻制耐热灵金锭（10 轮）",
+  "message.shanhe.xuanhuo_forge.tier": "炼器炉坛验形：%s 阶（承温上限 %s 档）"
 }

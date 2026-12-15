@@ -3,14 +3,17 @@ package io.github.xize122.shanhe.content.block;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlocks;
+import io.github.xize122.shanhe.rules.formation.BaguaAltarRule;
 import io.github.xize122.shanhe.rules.formation.SancaiStoveRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -123,6 +126,82 @@ public final class SancaiStoveValidator {
         );
 
         if (result.valid()) {
+            // Also check outer 5x5x3 Bagua Alchemy Altar upgrade
+            Set<BlockPos> baguaKeys = new HashSet<>(candidateKeys);
+            int goldBases = 0;
+            for (int[] c : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
+                BlockPos gp = baseCenter.offset(c[0], 0, c[1]);
+                if (level.getBlockState(gp).is(ShanheBlocks.SPIRIT_GOLD_BASE.get())) {
+                    goldBases++;
+                    baguaKeys.add(gp.immutable());
+                }
+            }
+            int outerBricks = 0;
+            for (int[] c : new int[][]{{-2, -1}, {-2, 1}, {2, -1}, {2, 1}, {-1, -2}, {1, -2}, {-1, 2}, {1, 2}}) {
+                BlockPos ep = baseCenter.offset(c[0], 0, c[1]);
+                BlockState st = level.getBlockState(ep);
+                if (st.is(BlockTags.STONE_BRICKS) || st.is(Blocks.DEEPSLATE_BRICKS) || st.is(Blocks.POLISHED_BLACKSTONE_BRICKS)) {
+                    outerBricks++;
+                    baguaKeys.add(ep.immutable());
+                }
+            }
+            int wires = 0;
+            for (int[] c : new int[][]{{-2, -1}, {-2, 1}, {2, -1}, {2, 1}, {-1, -2}, {1, -2}, {-1, 2}, {1, 2}}) {
+                BlockPos wp = furnacePos.offset(c[0], 0, c[1]);
+                if (level.getBlockState(wp).is(ShanheBlocks.SPIRIT_COPPER_WIRE.get())) {
+                    wires++;
+                    baguaKeys.add(wp.immutable());
+                }
+            }
+            int upperBricks = 0;
+            for (int[] c : CORNERS) {
+                BlockPos ub = furnacePos.offset(c[0], 1, c[1]);
+                if (level.getBlockState(ub).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
+                    upperBricks++;
+                    baguaKeys.add(ub.immutable());
+                }
+            }
+            int upperFlues = 0;
+            for (Direction d : CARDINALS) {
+                BlockPos uf = furnacePos.above().relative(d);
+                if (isFlue(level.getBlockState(uf))) {
+                    upperFlues++;
+                    baguaKeys.add(uf.immutable());
+                }
+            }
+
+            boolean outerOwnedByOther = false;
+            for (BlockPos k : baguaKeys) {
+                if (data.isKeyBlockOwnedByOther(k, furnacePos)) {
+                    outerOwnedByOther = true;
+                    break;
+                }
+            }
+
+            Set<BaguaAltarRule.WingType> wings = EnumSet.noneOf(BaguaAltarRule.WingType.class);
+            for (int[] wc : new int[][]{{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
+                BlockPos wPos = furnacePos.offset(wc[0], 0, wc[1]);
+                BlockState wst = level.getBlockState(wPos);
+                if (wst.is(ShanheBlocks.COPPER_HEAT_BOOT.get()) || wst.is(ShanheBlocks.SPIRIT_FLUE.get())) {
+                    wings.add(BaguaAltarRule.WingType.REHEAT_WING);
+                } else if (wst.is(ShanheBlocks.SPRING_QUENCH_TROUGH.get())) {
+                    wings.add(BaguaAltarRule.WingType.FROST_DEW_WING);
+                } else if (wst.is(ShanheBlocks.FLOW_VALVE.get())) {
+                    wings.add(BaguaAltarRule.WingType.REDSTONE_VALVE_WING);
+                }
+            }
+
+            BaguaAltarRule.ValidationResult bagua = BaguaAltarRule.evaluate(
+                    result, goldBases, outerBricks, wires, upperBricks, upperFlues, outerOwnedByOther, wings
+            );
+            if (bagua.validTier3()) {
+                data.bindSancaiStove(furnacePos, baguaKeys);
+                furnace.rule().setFurnaceTier(3);
+                furnace.rule().setExtraOverheatGrace(bagua.overheatGraceBonus());
+                furnace.syncBlockState();
+                furnace.setChanged();
+                return new SancaiStoveRule.ValidationResult(true, SancaiStoveRule.FailureReason.NONE, result.layoutMode(), result.fluePattern(), 3);
+            }
             data.bindSancaiStove(furnacePos, candidateKeys);
             furnace.rule().setFurnaceTier(result.resultingTier());
         } else {
@@ -143,6 +222,16 @@ public final class SancaiStoveValidator {
         boolean isOwnedKey = furnacePos.equals(owner);
         boolean isRelevantCampfire = isCampfire(level.getBlockState(brokenPos));
         if (!isOwnedKey && !isRelevantCampfire) {
+            return;
+        }
+        // Smooth tier-by-tier downgrade: breaking an outer Tier-3 block drops 3 -> 2 if inner Sancai sits within dist <= 1
+        boolean isOuterRingBlock = Math.abs(brokenPos.getX() - furnacePos.getX()) >= 2
+                || Math.abs(brokenPos.getZ() - furnacePos.getZ()) >= 2
+                || brokenPos.getY() > furnacePos.getY();
+        if (furnace.rule().furnaceTier() >= 3 && isOuterRingBlock) {
+            furnace.rule().setFurnaceTier(2);
+            furnace.syncBlockState();
+            furnace.setChanged();
             return;
         }
         data.unbindSancaiStove(furnacePos);

@@ -3,6 +3,7 @@ package io.github.xize122.shanhe.platform.event;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
+import io.github.xize122.shanhe.content.block.XuanhuoForgeValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ArtificialCrystallizerBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.DualReleasePedestalBlockEntity;
@@ -156,6 +157,18 @@ public final class ShanheWorldEvents {
                     && !furnace.isRemoved()
                     && furnace.rule().furnaceTier() > 1) {
                 SancaiStoveValidator.revalidateAfterStructureChange(level, brokenPos, furnace);
+            }
+        }
+        for (BlockPos forgePos : data.activeForgingFurnacesSnapshot()) {
+            int dx = Math.abs(forgePos.getX() - brokenPos.getX());
+            int dz = Math.abs(forgePos.getZ() - brokenPos.getZ());
+            int dy = Math.abs(forgePos.getY() - brokenPos.getY());
+            if (dx <= 2 && dz <= 2 && dy <= 1
+                    && level.shouldTickBlocksAt(forgePos)
+                    && level.getBlockEntity(forgePos) instanceof ForgingFurnaceBlockEntity forge
+                    && !forge.isRemoved()
+                    && forge.rule().furnaceTier() > 1) {
+                XuanhuoForgeValidator.revalidateAfterChange(level, forge);
             }
         }
     }

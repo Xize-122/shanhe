@@ -38,7 +38,17 @@ public final class ForgingFurnaceRule {
     private boolean outputReady = false;
 
     public int maxSupportedTemp() {
-        return furnaceTier <= 1 ? ShanheConstants.FORGING_TIER1_MAX_TEMP : ShanheConstants.FURNACE_TEMP_MAX;
+        return furnaceTier >= 3 ? ShanheConstants.FURNACE_TEMP_MAX : ShanheConstants.FORGING_TIER1_MAX_TEMP;
+    }
+
+    public void setFurnaceTier(int tier) {
+        this.furnaceTier = Math.max(1, Math.min(3, tier));
+        if (this.targetTemp > maxSupportedTemp()) {
+            this.targetTemp = maxSupportedTemp();
+        }
+        if (state == State.FORGING && activeRecipe != null && activeRecipe.requiredTemp() > maxSupportedTemp()) {
+            state = State.COOLING_HOLD;
+        }
     }
 
     public void addFuel(int heatUnits) {
@@ -79,7 +89,9 @@ public final class ForgingFurnaceRule {
             if (remainingHeat <= 0) currentTemp = 0;
             return;
         }
-        if (qiGranted < activeRecipe.qiPerRound() || remainingHeat < activeRecipe.heatPerRound()) {
+        if (activeRecipe.requiredTemp() > maxSupportedTemp()
+                || qiGranted < activeRecipe.qiPerRound()
+                || remainingHeat < activeRecipe.heatPerRound()) {
             state = State.COOLING_HOLD;
             return;
         }

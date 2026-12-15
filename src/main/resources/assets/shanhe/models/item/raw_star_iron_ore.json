@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/raw_star_iron_ore"
+                 },
+    "parent":  "minecraft:item/generated"
+}

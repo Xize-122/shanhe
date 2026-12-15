@@ -1,11 +1,14 @@
 package io.github.xize122.shanhe.content.item;
 
 import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
+import io.github.xize122.shanhe.content.block.XuanhuoForgeValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
 import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
 import io.github.xize122.shanhe.rules.formation.SancaiStoveRule;
+import io.github.xize122.shanhe.rules.formation.XuanhuoForgeRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -62,6 +65,16 @@ public final class FormationDiskItem extends Item {
                         Component.translatable("message.shanhe.sancai_stove.failed." + res.reason().name().toLowerCase(Locale.ROOT)),
                         true
                 );
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (be instanceof ForgingFurnaceBlockEntity forging && level instanceof ServerLevel sl) {
+            XuanhuoForgeRule.ValidationResult res = XuanhuoForgeValidator.validateAndApply(sl, pos, forging);
+            if (res.sharedBlockConflict()) {
+                player.displayClientMessage(Component.translatable("message.shanhe.sancai_stove.failed.shared_block_conflict"), true);
+            } else {
+                player.displayClientMessage(Component.translatable("message.shanhe.xuanhuo_forge.tier", res.resultingTier(), forging.rule().maxSupportedTemp()), true);
             }
             return InteractionResult.CONSUME;
         }

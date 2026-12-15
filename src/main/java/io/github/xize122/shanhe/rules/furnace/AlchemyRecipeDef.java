@@ -3,7 +3,9 @@ package io.github.xize122.shanhe.rules.furnace;
 public enum AlchemyRecipeDef {
     NUANXI_POWDER("nuanxi_powder", 6, 30, 2, 1, 3, 2, 0, true, false, false, 1),
     HUILING_POWDER("huiling_powder", 9, 54, 3, 1, 0, 1, 2, false, false, false, 2),
-    FOUNDATION_AUX_PILL("foundation_aux_pill", 9, 40, 3, 1, 3, 2, 4, true, true, true, 1);
+    FOUNDATION_AUX_PILL("foundation_aux_pill", 9, 40, 3, 1, 3, 2, 4, true, true, true, 1),
+    NINGYING_DEW("ningying_dew", 12, 60, 4, 1, 2, 4, 4, true, true, false, 1),
+    QUENCH_BODY_ELIXIR("quench_body_elixir", 12, 48, 4, 1, 4, 0, 4, true, true, false, 1);
 
     private final String id;
     private final int requiredTemp;

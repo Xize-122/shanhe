@@ -90,7 +90,9 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
             }
         }
         if (level instanceof ServerLevel sl) {
-            EarthQiSavedData.get(sl).unregisterForgingFurnace(worldPosition);
+            EarthQiSavedData data = EarthQiSavedData.get(sl);
+            data.unbindSancaiStove(worldPosition);
+            data.unregisterForgingFurnace(worldPosition);
         }
     }
 
@@ -173,7 +175,30 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         ItemStack catalyst = inputs.getStackInSlot(SLOT_CATALYST);
         ItemStack wood = inputs.getStackInSlot(SLOT_WOOD);
 
-        if (main.is(Items.COPPER_INGOT) && main.getCount() >= 2
+        if (main.is(Items.GOLD_INGOT) && aux.is(ShanheItems.SPIRIT_COPPER_INGOT.get()) && catalyst.is(Items.BLAZE_POWDER) && catalyst.getCount() >= 2) {
+            if (rule.startBatch(ForgingRecipeDef.SPIRIT_GOLD_ALLOY, isBackRedstoneLocked())) {
+                inputs.extractItem(SLOT_MAIN, 1, false);
+                inputs.extractItem(SLOT_AUX, 1, false);
+                inputs.extractItem(SLOT_CATALYST, 2, false);
+                consumeQueuedFuelIfNeeded();
+                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_gold_alloy"), true);
+                return true;
+            }
+        } else if (main.is(ShanheItems.RAW_STAR_IRON_ORE.get())) {
+            if (rule.startBatch(ForgingRecipeDef.STAR_IRON_INGOT, isBackRedstoneLocked())) {
+                inputs.extractItem(SLOT_MAIN, 1, false);
+                consumeQueuedFuelIfNeeded();
+                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_star_iron"), true);
+                return true;
+            }
+        } else if (main.is(ShanheItems.RAW_SPIRIT_GOLD_ORE.get())) {
+            if (rule.startBatch(ForgingRecipeDef.SPIRIT_GOLD_INGOT, isBackRedstoneLocked())) {
+                inputs.extractItem(SLOT_MAIN, 1, false);
+                consumeQueuedFuelIfNeeded();
+                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_spirit_gold"), true);
+                return true;
+            }
+        } else if (main.is(Items.COPPER_INGOT) && main.getCount() >= 2
                 && aux.is(ShanheItems.SPIRIT_COPPER_INGOT.get())
                 && catalyst.is(Items.AMETHYST_SHARD)
                 && wood.is(Items.OAK_LOG)) {
@@ -208,9 +233,11 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     }
 
     private static int classifySlot(ItemStack stack) {
-        if (stack.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get()) || stack.is(Items.IRON_INGOT) || stack.is(Items.COPPER_INGOT)) return SLOT_MAIN;
+        if (stack.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get()) || stack.is(Items.IRON_INGOT)
+                || stack.is(Items.COPPER_INGOT) || stack.is(Items.GOLD_INGOT)
+                || stack.is(ShanheItems.RAW_SPIRIT_GOLD_ORE.get()) || stack.is(ShanheItems.RAW_STAR_IRON_ORE.get())) return SLOT_MAIN;
         if (stack.is(ShanheItems.SPIRIT_COPPER_INGOT.get()) || stack.is(ShanheItems.NATURAL_CRYSTAL_SHARD.get())) return SLOT_AUX;
-        if (stack.is(Items.AMETHYST_SHARD)) return SLOT_CATALYST;
+        if (stack.is(Items.AMETHYST_SHARD) || stack.is(Items.BLAZE_POWDER)) return SLOT_CATALYST;
         if (stack.is(Items.OAK_LOG)) return SLOT_WOOD;
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key != null && FuelHeatValues.lookup(key.toString()) != null) return SLOT_FUEL;
@@ -220,6 +247,9 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     private static ItemStack createOutputStack(String recipeId) {
         if (ForgingRecipeDef.SPIRIT_COPPER_INGOT.id().equals(recipeId)) {
             return new ItemStack(ShanheItems.SPIRIT_COPPER_INGOT.get(), 1);
+        }
+        if (ForgingRecipeDef.SPIRIT_GOLD_ALLOY.id().equals(recipeId)) {
+            return new ItemStack(ShanheItems.SPIRIT_GOLD_INGOT.get(), 1);
         }
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("shanhe", recipeId));
         return item == null ? ItemStack.EMPTY : new ItemStack(item, 1);

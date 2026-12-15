@@ -100,6 +100,7 @@ public final class AlchemyFurnaceRule {
     private int roundProgress = 0;
     private int warmHoldUsedRounds = 0;
     private int overheatRounds = 0;
+    private int extraOverheatGrace = 0;
     private boolean needRewarmFee = false;
     private int experienceCount = 0;
     private int outputProductCount = 0;
@@ -119,6 +120,9 @@ public final class AlchemyFurnaceRule {
 
     public void setFurnaceTier(int tier) {
         this.furnaceTier = Math.max(1, Math.min(3, tier));
+        if (this.furnaceTier < 3) {
+            this.extraOverheatGrace = 0;
+        }
         if (this.damperTargetTemp > maxSupportedTemp()) {
             this.damperTargetTemp = maxSupportedTemp();
         }
@@ -126,6 +130,14 @@ public final class AlchemyFurnaceRule {
             state = State.WARM_HOLD;
             needRewarmFee = true;
         }
+    }
+
+    public void setExtraOverheatGrace(int grace) {
+        this.extraOverheatGrace = (this.furnaceTier >= 3 && grace > 0) ? 1 : 0;
+    }
+
+    public int extraOverheatGrace() {
+        return extraOverheatGrace;
     }
 
     public void adjustDamper(int targetTemp) {
@@ -231,7 +243,7 @@ public final class AlchemyFurnaceRule {
                 || currentTemp > activeRecipe.requiredTemp() + 2;
         if (overheated) {
             overheatRounds++;
-            if (overheatRounds >= ShanheConstants.OVERHEAT_RUIN_ROUNDS) {
+            if (overheatRounds >= ShanheConstants.OVERHEAT_RUIN_ROUNDS + extraOverheatGrace) {
                 ruinToDregs();
                 return;
             }

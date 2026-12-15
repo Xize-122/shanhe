@@ -351,6 +351,8 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     public AlchemyRecipeDef detectReadyRecipe() {
         // Check from highest recipe down so specific recipes match first
         for (AlchemyRecipeDef def : new AlchemyRecipeDef[]{
+                AlchemyRecipeDef.NINGYING_DEW,
+                AlchemyRecipeDef.QUENCH_BODY_ELIXIR,
                 AlchemyRecipeDef.FOUNDATION_AUX_PILL,
                 AlchemyRecipeDef.HUILING_POWDER,
                 AlchemyRecipeDef.NUANXI_POWDER
