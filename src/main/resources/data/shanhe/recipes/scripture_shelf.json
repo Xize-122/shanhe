@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["WWW", "JKJ", "WWW"],
+  "key": {
+    "W": { "tag": "minecraft:planks" },
+    "J": { "item": "shanhe:blank_jade_slip" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": { "item": "shanhe:scripture_shelf", "count": 1 }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SWS", "W W", "WWW"],
+  "key": {
+    "S": { "item": "minecraft:string" },
+    "W": { "tag": "minecraft:planks" }
+  },
+  "result": { "item": "shanhe:plain_wood_pouch", "count": 1 }
+}

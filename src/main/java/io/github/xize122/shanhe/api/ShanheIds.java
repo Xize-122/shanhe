@@ -97,5 +97,26 @@ public final class ShanheIds {
     public static final String SPIRIT_ROOT_STONE = "spirit_root_stone";
     public static final String SPIRIT_CHARCOAL = "spirit_charcoal";
 
+    // M14: Complete 43-Block Six-Arts Facilities & Middleware
+    public static final String STARLIGHT_LENS = "starlight_lens";
+    public static final String OBSERVATORY_ARMILLARY = "observatory_armillary";
+    public static final String TALISMAN_DESK = "talisman_desk";
+    public static final String PUPPET_WORKBENCH = "puppet_workbench";
+    public static final String SPIRIT_BEAST_NEST = "spirit_beast_nest";
+    public static final String SCRIPTURE_SHELF = "scripture_shelf";
+    public static final String LIGHTNING_PILLAR = "lightning_pillar";
+    public static final String TELEPORT_PAD = "teleport_pad";
+    public static final String BUDDING_SPIRIT_ROCK = "budding_spirit_rock";
+    public static final String VEIN_CORE = "vein_core";
+    public static final String SPIRIT_CLUSTER = "spirit_cluster";
+    public static final String COARSE_SPIRIT_INK = "coarse_spirit_ink";
+    public static final String PRACTICE_TALISMAN = "practice_talisman";
+    public static final String COPPER_LAMP_CUP = "copper_lamp_cup";
+    public static final String FROST_JADE_CHIP = "frost_jade_chip";
+    public static final String TWIN_TONE_BELL = "twin_tone_bell";
+    public static final String GRAIN_CAKE = "grain_cake";
+    public static final String BEAST_REPELLENT_INCENSE = "beast_repellent_incense";
+    public static final String PLAIN_WOOD_POUCH = "plain_wood_pouch";
+
     private ShanheIds() {}
 }

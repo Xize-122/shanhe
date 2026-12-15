@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" G ", "PAP", " K "],
+  "key": {
+    "G": { "item": "minecraft:glass_pane" },
+    "P": { "item": "shanhe:copper_sheet" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": { "item": "shanhe:starlight_lens", "count": 1 }
+}

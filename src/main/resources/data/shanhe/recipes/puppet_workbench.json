@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["LPL", "WFW", "M M"],
+  "key": {
+    "L": { "item": "shanhe:spirit_copper_ingot" },
+    "P": { "item": "shanhe:copper_sheet" },
+    "W": { "tag": "minecraft:planks" },
+    "F": { "item": "minecraft:crafting_table" },
+    "M": { "tag": "minecraft:logs" }
+  },
+  "result": { "item": "shanhe:puppet_workbench", "count": 1 }
+}

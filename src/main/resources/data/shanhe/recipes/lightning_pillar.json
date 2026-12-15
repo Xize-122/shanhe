@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CRC", "CQC", "SKS"],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "R": { "item": "minecraft:lightning_rod" },
+    "Q": { "item": "shanhe:inert_crystal_core" },
+    "S": { "item": "minecraft:stone_bricks" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": { "item": "shanhe:lightning_pillar", "count": 1 }
+}

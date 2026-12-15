@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "shanhe:natural_crystal_shard" },
+    { "item": "minecraft:ice" }
+  ],
+  "result": { "item": "shanhe:frost_jade_chip", "count": 2 }
+}

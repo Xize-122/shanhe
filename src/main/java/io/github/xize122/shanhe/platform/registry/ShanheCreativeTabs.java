@@ -89,6 +89,25 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.FORMATION_HUB.get());
                 output.accept(ShanheItems.SPIRIT_ROOT_STONE.get());
                 output.accept(ShanheItems.SPIRIT_CHARCOAL.get());
+                output.accept(ShanheItems.STARLIGHT_LENS.get());
+                output.accept(ShanheItems.OBSERVATORY_ARMILLARY.get());
+                output.accept(ShanheItems.TALISMAN_DESK.get());
+                output.accept(ShanheItems.PUPPET_WORKBENCH.get());
+                output.accept(ShanheItems.SPIRIT_BEAST_NEST.get());
+                output.accept(ShanheItems.SCRIPTURE_SHELF.get());
+                output.accept(ShanheItems.LIGHTNING_PILLAR.get());
+                output.accept(ShanheItems.TELEPORT_PAD.get());
+                output.accept(ShanheItems.BUDDING_SPIRIT_ROCK.get());
+                output.accept(ShanheItems.VEIN_CORE.get());
+                output.accept(ShanheItems.SPIRIT_CLUSTER.get());
+                output.accept(ShanheItems.COARSE_SPIRIT_INK.get());
+                output.accept(ShanheItems.PRACTICE_TALISMAN.get());
+                output.accept(ShanheItems.COPPER_LAMP_CUP.get());
+                output.accept(ShanheItems.FROST_JADE_CHIP.get());
+                output.accept(ShanheItems.TWIN_TONE_BELL.get());
+                output.accept(ShanheItems.GRAIN_CAKE.get());
+                output.accept(ShanheItems.BEAST_REPELLENT_INCENSE.get());
+                output.accept(ShanheItems.PLAIN_WOOD_POUCH.get());
             })
             .build());
 

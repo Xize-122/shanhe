@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["C C", " C "],
+  "key": {
+    "C": { "item": "shanhe:copper_sheet" }
+  },
+  "result": { "item": "shanhe:copper_lamp_cup", "count": 1 }
+}

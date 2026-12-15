@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" A ", "PQP", "SKS"],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "P": { "item": "shanhe:copper_sheet" },
+    "Q": { "item": "shanhe:inert_crystal_core" },
+    "S": { "item": "minecraft:stone_bricks" },
+    "K": { "item": "shanhe:engraved_stone_slab" }
+  },
+  "result": { "item": "shanhe:observatory_armillary", "count": 1 }
+}

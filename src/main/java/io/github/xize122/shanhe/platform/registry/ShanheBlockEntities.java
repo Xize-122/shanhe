@@ -11,12 +11,20 @@ import io.github.xize122.shanhe.content.blockentity.FormationHubBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GuardianEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.LightningPillarBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ObservatoryArmillaryBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.PuppetWorkbenchBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ScriptureShelfBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.SpiritBeastNestBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.StarlightLensBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SwordRackBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.TalismanDeskBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.TeleportPadBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -120,6 +128,54 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.FORMATION_HUB,
                     () -> BlockEntityType.Builder.of(FormationHubBlockEntity::new, ShanheBlocks.FORMATION_HUB.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<StarlightLensBlockEntity>> STARLIGHT_LENS =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.STARLIGHT_LENS,
+                    () -> BlockEntityType.Builder.of(StarlightLensBlockEntity::new, ShanheBlocks.STARLIGHT_LENS.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ObservatoryArmillaryBlockEntity>> OBSERVATORY_ARMILLARY =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.OBSERVATORY_ARMILLARY,
+                    () -> BlockEntityType.Builder.of(ObservatoryArmillaryBlockEntity::new, ShanheBlocks.OBSERVATORY_ARMILLARY.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<TalismanDeskBlockEntity>> TALISMAN_DESK =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.TALISMAN_DESK,
+                    () -> BlockEntityType.Builder.of(TalismanDeskBlockEntity::new, ShanheBlocks.TALISMAN_DESK.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<PuppetWorkbenchBlockEntity>> PUPPET_WORKBENCH =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.PUPPET_WORKBENCH,
+                    () -> BlockEntityType.Builder.of(PuppetWorkbenchBlockEntity::new, ShanheBlocks.PUPPET_WORKBENCH.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<SpiritBeastNestBlockEntity>> SPIRIT_BEAST_NEST =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.SPIRIT_BEAST_NEST,
+                    () -> BlockEntityType.Builder.of(SpiritBeastNestBlockEntity::new, ShanheBlocks.SPIRIT_BEAST_NEST.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<ScriptureShelfBlockEntity>> SCRIPTURE_SHELF =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.SCRIPTURE_SHELF,
+                    () -> BlockEntityType.Builder.of(ScriptureShelfBlockEntity::new, ShanheBlocks.SCRIPTURE_SHELF.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<LightningPillarBlockEntity>> LIGHTNING_PILLAR =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.LIGHTNING_PILLAR,
+                    () -> BlockEntityType.Builder.of(LightningPillarBlockEntity::new, ShanheBlocks.LIGHTNING_PILLAR.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<TeleportPadBlockEntity>> TELEPORT_PAD =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.TELEPORT_PAD,
+                    () -> BlockEntityType.Builder.of(TeleportPadBlockEntity::new, ShanheBlocks.TELEPORT_PAD.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

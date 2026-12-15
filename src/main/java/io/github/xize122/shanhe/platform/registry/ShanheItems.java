@@ -376,6 +376,101 @@ public final class ShanheItems {
             () -> new Item(new Item.Properties())
     );
 
+    public static final RegistryObject<Item> STARLIGHT_LENS = ITEMS.register(
+            ShanheIds.STARLIGHT_LENS,
+            () -> new BlockItem(ShanheBlocks.STARLIGHT_LENS.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> OBSERVATORY_ARMILLARY = ITEMS.register(
+            ShanheIds.OBSERVATORY_ARMILLARY,
+            () -> new BlockItem(ShanheBlocks.OBSERVATORY_ARMILLARY.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> TALISMAN_DESK = ITEMS.register(
+            ShanheIds.TALISMAN_DESK,
+            () -> new BlockItem(ShanheBlocks.TALISMAN_DESK.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> PUPPET_WORKBENCH = ITEMS.register(
+            ShanheIds.PUPPET_WORKBENCH,
+            () -> new BlockItem(ShanheBlocks.PUPPET_WORKBENCH.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_BEAST_NEST = ITEMS.register(
+            ShanheIds.SPIRIT_BEAST_NEST,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_BEAST_NEST.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SCRIPTURE_SHELF = ITEMS.register(
+            ShanheIds.SCRIPTURE_SHELF,
+            () -> new BlockItem(ShanheBlocks.SCRIPTURE_SHELF.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> LIGHTNING_PILLAR = ITEMS.register(
+            ShanheIds.LIGHTNING_PILLAR,
+            () -> new BlockItem(ShanheBlocks.LIGHTNING_PILLAR.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> TELEPORT_PAD = ITEMS.register(
+            ShanheIds.TELEPORT_PAD,
+            () -> new BlockItem(ShanheBlocks.TELEPORT_PAD.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> BUDDING_SPIRIT_ROCK = ITEMS.register(
+            ShanheIds.BUDDING_SPIRIT_ROCK,
+            () -> new BlockItem(ShanheBlocks.BUDDING_SPIRIT_ROCK.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> VEIN_CORE = ITEMS.register(
+            ShanheIds.VEIN_CORE,
+            () -> new BlockItem(ShanheBlocks.VEIN_CORE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> SPIRIT_CLUSTER = ITEMS.register(
+            ShanheIds.SPIRIT_CLUSTER,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_CLUSTER.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> COARSE_SPIRIT_INK = ITEMS.register(
+            ShanheIds.COARSE_SPIRIT_INK,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> PRACTICE_TALISMAN = ITEMS.register(
+            ShanheIds.PRACTICE_TALISMAN,
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> COPPER_LAMP_CUP = ITEMS.register(
+            ShanheIds.COPPER_LAMP_CUP,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> FROST_JADE_CHIP = ITEMS.register(
+            ShanheIds.FROST_JADE_CHIP,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> TWIN_TONE_BELL = ITEMS.register(
+            ShanheIds.TWIN_TONE_BELL,
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> GRAIN_CAKE = ITEMS.register(
+            ShanheIds.GRAIN_CAKE,
+            () -> new Item(new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> BEAST_REPELLENT_INCENSE = ITEMS.register(
+            ShanheIds.BEAST_REPELLENT_INCENSE,
+            () -> new Item(new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> PLAIN_WOOD_POUCH = ITEMS.register(
+            ShanheIds.PLAIN_WOOD_POUCH,
+            () -> new Item(new Item.Properties().stacksTo(1))
+    );
+
     private ShanheItems() {}
 
     public static void register(IEventBus modBus) {

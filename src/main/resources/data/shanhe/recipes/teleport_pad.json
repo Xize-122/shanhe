@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["APA", "NKN", "SSS"],
+  "key": {
+    "A": { "item": "minecraft:amethyst_block" },
+    "P": { "item": "minecraft:ender_pearl" },
+    "N": { "item": "shanhe:spirit_gold_ingot" },
+    "K": { "item": "shanhe:engraved_stone_slab" },
+    "S": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "shanhe:teleport_pad", "count": 1 }
+}

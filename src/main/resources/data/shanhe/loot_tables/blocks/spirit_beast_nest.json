@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{ "type": "minecraft:item", "name": "shanhe:spirit_beast_nest" }],
+    "conditions": [{ "condition": "minecraft:survives_explosion" }]
+  }]
+}

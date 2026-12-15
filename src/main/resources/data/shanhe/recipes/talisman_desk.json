@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["RIR", "WWW", "M M"],
+  "key": {
+    "R": { "item": "shanhe:spirit_paper" },
+    "I": { "item": "shanhe:basic_spirit_ink" },
+    "W": { "tag": "minecraft:planks" },
+    "M": { "tag": "minecraft:logs" }
+  },
+  "result": { "item": "shanhe:talisman_desk", "count": 1 }
+}

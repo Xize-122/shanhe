@@ -4,6 +4,7 @@ import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.api.ShanheIds;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
 import io.github.xize122.shanhe.content.block.ArtificialCrystallizerBlock;
+import io.github.xize122.shanhe.content.block.BuddingSpiritRockBlock;
 import io.github.xize122.shanhe.content.block.CopperHeatBootBlock;
 import io.github.xize122.shanhe.content.block.DualReleasePedestalBlock;
 import io.github.xize122.shanhe.content.block.FlowValveBlock;
@@ -13,19 +14,29 @@ import io.github.xize122.shanhe.content.block.FormationHubBlock;
 import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
 import io.github.xize122.shanhe.content.block.GuardianEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
+import io.github.xize122.shanhe.content.block.LightningPillarBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
+import io.github.xize122.shanhe.content.block.ObservatoryArmillaryBlock;
+import io.github.xize122.shanhe.content.block.PuppetWorkbenchBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
 import io.github.xize122.shanhe.content.block.QiPillarBlock;
 import io.github.xize122.shanhe.content.block.ReleasePedestalBlock;
+import io.github.xize122.shanhe.content.block.ScriptureShelfBlock;
 import io.github.xize122.shanhe.content.block.SeedlingBasinBlock;
 import io.github.xize122.shanhe.content.block.SmallFlagBlock;
+import io.github.xize122.shanhe.content.block.SpiritBeastNestBlock;
+import io.github.xize122.shanhe.content.block.SpiritClusterBlock;
 import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
 import io.github.xize122.shanhe.content.block.SpiritFlueBlock;
 import io.github.xize122.shanhe.content.block.SpiritRootStoneBlock;
 import io.github.xize122.shanhe.content.block.SpiritSpringStoneBlock;
 import io.github.xize122.shanhe.content.block.SpringQuenchTroughBlock;
+import io.github.xize122.shanhe.content.block.StarlightLensBlock;
 import io.github.xize122.shanhe.content.block.SwordRackBlock;
+import io.github.xize122.shanhe.content.block.TalismanDeskBlock;
+import io.github.xize122.shanhe.content.block.TeleportPadBlock;
+import io.github.xize122.shanhe.content.block.VeinCoreBlock;
 import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
@@ -187,6 +198,39 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<SpiritRootStoneBlock> SPIRIT_ROOT_STONE =
             BLOCKS.register(ShanheIds.SPIRIT_ROOT_STONE, SpiritRootStoneBlock::new);
+
+    public static final RegistryObject<StarlightLensBlock> STARLIGHT_LENS =
+            BLOCKS.register(ShanheIds.STARLIGHT_LENS, StarlightLensBlock::new);
+
+    public static final RegistryObject<ObservatoryArmillaryBlock> OBSERVATORY_ARMILLARY =
+            BLOCKS.register(ShanheIds.OBSERVATORY_ARMILLARY, ObservatoryArmillaryBlock::new);
+
+    public static final RegistryObject<TalismanDeskBlock> TALISMAN_DESK =
+            BLOCKS.register(ShanheIds.TALISMAN_DESK, TalismanDeskBlock::new);
+
+    public static final RegistryObject<PuppetWorkbenchBlock> PUPPET_WORKBENCH =
+            BLOCKS.register(ShanheIds.PUPPET_WORKBENCH, PuppetWorkbenchBlock::new);
+
+    public static final RegistryObject<SpiritBeastNestBlock> SPIRIT_BEAST_NEST =
+            BLOCKS.register(ShanheIds.SPIRIT_BEAST_NEST, SpiritBeastNestBlock::new);
+
+    public static final RegistryObject<ScriptureShelfBlock> SCRIPTURE_SHELF =
+            BLOCKS.register(ShanheIds.SCRIPTURE_SHELF, ScriptureShelfBlock::new);
+
+    public static final RegistryObject<LightningPillarBlock> LIGHTNING_PILLAR =
+            BLOCKS.register(ShanheIds.LIGHTNING_PILLAR, LightningPillarBlock::new);
+
+    public static final RegistryObject<TeleportPadBlock> TELEPORT_PAD =
+            BLOCKS.register(ShanheIds.TELEPORT_PAD, TeleportPadBlock::new);
+
+    public static final RegistryObject<BuddingSpiritRockBlock> BUDDING_SPIRIT_ROCK =
+            BLOCKS.register(ShanheIds.BUDDING_SPIRIT_ROCK, BuddingSpiritRockBlock::new);
+
+    public static final RegistryObject<VeinCoreBlock> VEIN_CORE =
+            BLOCKS.register(ShanheIds.VEIN_CORE, VeinCoreBlock::new);
+
+    public static final RegistryObject<SpiritClusterBlock> SPIRIT_CLUSTER =
+            BLOCKS.register(ShanheIds.SPIRIT_CLUSTER, SpiritClusterBlock::new);
 
     private ShanheBlocks() {}
 
