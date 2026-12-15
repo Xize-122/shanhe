@@ -1,6 +1,28 @@
 {
-    "textures":  {
-                     "all":  "shanhe:block/spirit_copper_wire"
-                 },
-    "parent":  "minecraft:block/cube_all"
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "tex": "shanhe:block/spirit_copper_wire", "particle": "shanhe:block/spirit_copper_wire" },
+  "elements": [
+    { "from": [2, 0, 6], "to": [4, 3, 10],
+      "faces": {
+        "north": {"uv":[2,4,5,11],"texture":"#tex"}, "south": {"uv":[2,4,5,11],"texture":"#tex"},
+        "east": {"uv":[2,4,5,11],"texture":"#tex"}, "west": {"uv":[2,4,5,11],"texture":"#tex"},
+        "up": {"uv":[2,4,5,11],"texture":"#tex"}, "down": {"uv":[2,4,5,11],"texture":"#tex"}
+      }
+    },
+    { "from": [12, 0, 6], "to": [14, 3, 10],
+      "faces": {
+        "north": {"uv":[11,4,14,11],"texture":"#tex"}, "south": {"uv":[11,4,14,11],"texture":"#tex"},
+        "east": {"uv":[11,4,14,11],"texture":"#tex"}, "west": {"uv":[11,4,14,11],"texture":"#tex"},
+        "up": {"uv":[11,4,14,11],"texture":"#tex"}, "down": {"uv":[11,4,14,11],"texture":"#tex"}
+      }
+    },
+    { "from": [0, 2, 7], "to": [16, 3.5, 9],
+      "faces": {
+        "north": {"uv":[0,6,16,9],"texture":"#tex"}, "south": {"uv":[0,6,16,9],"texture":"#tex"},
+        "east": {"uv":[0,6,2,9],"texture":"#tex"}, "west": {"uv":[0,6,2,9],"texture":"#tex"},
+        "up": {"uv":[0,6,16,9],"texture":"#tex"}, "down": {"uv":[0,6,16,9],"texture":"#tex"}
+      }
+    }
+  ]
 }

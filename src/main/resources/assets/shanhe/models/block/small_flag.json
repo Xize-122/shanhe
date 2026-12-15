@@ -1,12 +1,34 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "pole": "shanhe:block/small_flag_pole",
     "cloth": "shanhe:block/small_flag_cloth",
     "particle": "shanhe:block/small_flag_cloth"
   },
   "elements": [
-    { "from": [7, 0, 7], "to": [9, 16, 9], "faces": { "north": {"texture":"#pole"}, "east": {"texture":"#pole"}, "south": {"texture":"#pole"}, "west": {"texture":"#pole"}, "up": {"texture":"#pole"}, "down": {"texture":"#pole"} } },
-    { "from": [7, 8, 2], "to": [9, 15, 7], "faces": { "north": {"texture":"#cloth"}, "east": {"texture":"#cloth"}, "south": {"texture":"#cloth"}, "west": {"texture":"#cloth"}, "up": {"texture":"#cloth"}, "down": {"texture":"#cloth"} } }
+    {
+      "from": [7, 0, 7], "to": [9, 16, 9],
+      "faces": {
+        "north": {"uv":[4,0,10,16],"texture":"#pole"}, "south": {"uv":[4,0,10,16],"texture":"#pole"},
+        "east":  {"uv":[4,0,10,16],"texture":"#pole"}, "west":  {"uv":[4,0,10,16],"texture":"#pole"},
+        "up":    {"uv":[4,4,10,10],"texture":"#pole"}, "down":  {"uv":[4,4,10,10],"texture":"#pole"}
+      }
+    },
+    {
+      "from": [7.5, 13.5, 2], "to": [8.5, 14.5, 7],
+      "faces": {
+        "north": {"uv":[0,3,4,4],"texture":"#pole"}, "east": {"uv":[0,3,16,4],"texture":"#pole"},
+        "west":  {"uv":[0,3,16,4],"texture":"#pole"}, "up":   {"uv":[0,3,16,4],"texture":"#pole"}, "down": {"uv":[0,3,16,4],"texture":"#pole"}
+      }
+    },
+    {
+      "from": [7.75, 8, 2.5], "to": [8.25, 13.5, 7],
+      "faces": {
+        "north": {"uv":[12,0,16,16],"texture":"#cloth"}, "south": {"uv":[0,0,4,16],"texture":"#cloth"},
+        "east":  {"uv":[0,0,16,16],"texture":"#cloth"}, "west":  {"uv":[0,0,16,16],"texture":"#cloth"},
+        "up":    {"uv":[0,0,16,2],"texture":"#cloth"},  "down":  {"uv":[0,14,16,16],"texture":"#cloth"}
+      }
+    }
   ]
 }

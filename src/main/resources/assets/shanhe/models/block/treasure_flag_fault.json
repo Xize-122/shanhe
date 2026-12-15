@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pole": "shanhe:block/small_flag_pole",
+    "banner": "shanhe:block/treasure_flag_fault",
+    "particle": "shanhe:block/treasure_flag_fault"
+  },
+  "elements": [
+    { "from": [6.5, 0, 6.5], "to": [9.5, 15, 9.5],
+      "faces": {
+        "north": {"uv":[3,0,10,16],"texture":"#pole"}, "south": {"uv":[3,0,10,16],"texture":"#pole"},
+        "east": {"uv":[3,0,10,16],"texture":"#pole"}, "west": {"uv":[3,0,10,16],"texture":"#pole"},
+        "up": {"uv":[4,4,10,10],"texture":"#pole"}, "down": {"uv":[4,4,10,10],"texture":"#pole"}
+      }
+    },
+    { "from": [7.5, 2, 3], "to": [8.5, 11, 7],
+      "rotation": {"origin": [8, 10, 7], "axis": "x", "angle": 45},
+      "faces": {
+        "north": {"uv":[0,0,16,16],"texture":"#banner"}, "south": {"uv":[0,0,16,16],"texture":"#banner"},
+        "east": {"uv":[0,0,16,16],"texture":"#banner"}, "west": {"uv":[0,0,16,16],"texture":"#banner"}
+      }
+    }
+  ]
+}

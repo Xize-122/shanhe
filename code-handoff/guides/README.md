@@ -9,7 +9,7 @@
 
 | 如果用户让你…… | 先打开这 1 份核心傻瓜指南 | 再按需查这几个原始依据 |
 | --- | --- | --- |
-| **画贴图、改 3D 模型、做特效/分镜、调 HUD/音效** | 👉 [**美术傻瓜式设计指导 (`ART_FOOLPROOF_GUIDE.md`)**](ART_FOOLPROOF_GUIDE.md) | [美术总纲](../ART_DIRECTION.md) · [逐件资产表](../art/ASSETS.md) · [Batch B/C 报告](../art/BATCH_C_REPORT.md) |
+| **画贴图、改 3D 模型、做特效/分镜、调 HUD/音效** | 👉 [**美术傻瓜式设计指导 (`ART_FOOLPROOF_GUIDE.md`)**](ART_FOOLPROOF_GUIDE.md) | [美术总纲](../ART_DIRECTION.md) · [逐件资产表](../art/ASSETS.md) · [Batch D 报告](../art/BATCH_D_REPORT.md) · [最终交接](../FINAL_HANDOFF.md) |
 | **写玩法规则、修 Bug、加方块实体、调公式/存档/指令** | 👉 [**玩法与代码傻瓜式指导 (`GAMEPLAY_FOOLPROOF_GUIDE.md`)**](GAMEPLAY_FOOLPROOF_GUIDE.md) | [旧工程交接](../CODE_HANDOFF.md) · [一致性简评](../PLAN_REVIEW.md) · [运行总账](../../DEV_STATUS.md) |
 | **两条线都要改（例如新增设施 + 配贴图模型）** | 两份一起看：**先按玩法指南写纯规则与方块状态，再按美术指南出 16×16 贴图与 3D 模型** | [`ShanheConstants.java`](../../src/main/java/io/github/xize122/shanhe/api/ShanheConstants.java) · [`ShanheClientSetup.java`](../../src/main/java/io/github/xize122/shanhe/client/ShanheClientSetup.java) |
 
@@ -21,9 +21,9 @@
 | --- | --- |
 | **技术版本** | Minecraft Java `1.20.1` + NeoForge `1.20.1-47.1.106` + JDK `17`（`mod_id = shanhe`，包名 `io.github.xize122.shanhe`） |
 | **代码分支** | **`dev/solo`**（详见 `DEV_STATUS.md`）；`main` 仍为原始策划 `4178511adb117af667b5a74f182496dce72e2c64` |
-| **代码规模** | `rules/**` + `ShanheConstants.java` 共 **55** 个零 MC 依赖纯 Java 文件；`85` 个 JUnit 5 测试（30 个测试类） |
-| **美术进度** | 概念定稿 4 张 + **Batch A（点灯）+ Batch B（剪秋）+ Batch C（问天：照溪鹿/九霄雷劫四联/三劫分镜 + 12 组谷中设施/器物 28 张 PNG/8 组实时 BlockState）均已接入（19/48 方块、15/46 物品）**；其余 29 组方块、31 组物品、188 门法术实装渲染、24 生物与三劫编排器仍**待重制/补齐** |
-| **实跑门禁** | 纯规则 `javac`：**PASSED**（`55`）；Gradle 构建：**PASSED**（`783,030` 字节 JAR）；JUnit 测试：**PASSED**（`85/85`）；Dedicated Server：**PASSED**（`Done (2.890s)!`, exit `0`）；**GUI 客户端 `runClient`：NOT_RUN**（无桌面环境） |
+| **代码规模** | `rules/**` + `ShanheConstants.java` 共 **57** 个零 MC 依赖纯 Java 文件；`89` 个 JUnit 5 测试（31 个测试类） |
+| **美术进度** | 概念定稿 4 张 + **Batch A–D 全套在库资产重制完成（48/48 方块、46/46 独立物品共 167 张 16×16 PNG、立体模型 + 青玉 HUD，全部处 `已接入（待实机客户端验证）`）**；Phase 2 待做：21+6 衣冠（原图 429 配额延后）、24 生物/9 修士/8 首领、三劫与 188 法术实装渲染、原创 `.ogg` 音频与 `runClient` 实机验收 |
+| **实跑门禁** | 纯规则 `javac`：**PASSED**（`57`）；Gradle 构建：**PASSED**（`794,645` 字节 JAR）；JUnit 测试：**PASSED**（`89/89`）；Dedicated Server：**PASSED**（`Done (2.463s)!`, exit `0`）；**GUI 客户端 `runClient`：NOT_RUN**（无桌面环境） |
 
 ---
 

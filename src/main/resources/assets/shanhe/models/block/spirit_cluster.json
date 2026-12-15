@@ -1,6 +1,31 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "shanhe:block/spirit_cluster"
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "all": "shanhe:block/spirit_cluster", "particle": "shanhe:block/spirit_cluster" },
+  "elements": [
+  { "from": [4, 0, 4], "to": [12, 11, 12],
+    "faces": {
+      "north": {"uv":[2,2,14,16],"texture":"#all"}, "south": {"uv":[2,2,14,16],"texture":"#all"},
+      "east": {"uv":[2,2,14,16],"texture":"#all"}, "west": {"uv":[2,2,14,16],"texture":"#all"},
+      "up": {"uv":[4,4,12,12],"texture":"#all"}, "down": {"uv":[4,4,12,12],"texture":"#all"}
+    }
+  },
+  { "from": [5, 7, 6], "to": [8, 15, 9],
+    "rotation": {"origin": [6.5, 9, 7.5], "axis": "z", "angle": 22.5},
+    "faces": {
+      "north": {"uv":[4,0,12,14],"texture":"#all"}, "south": {"uv":[4,0,12,14],"texture":"#all"},
+      "east": {"uv":[4,0,12,14],"texture":"#all"}, "west": {"uv":[4,0,12,14],"texture":"#all"},
+      "up": {"uv":[6,0,10,4],"texture":"#all"}
+    }
+  },
+  { "from": [8, 7, 7], "to": [11, 14, 10],
+    "rotation": {"origin": [9.5, 9, 8.5], "axis": "z", "angle": -22.5},
+    "faces": {
+      "north": {"uv":[4,0,12,14],"texture":"#all"}, "south": {"uv":[4,0,12,14],"texture":"#all"},
+      "east": {"uv":[4,0,12,14],"texture":"#all"}, "west": {"uv":[4,0,12,14],"texture":"#all"},
+      "up": {"uv":[6,0,10,4],"texture":"#all"}
+    }
   }
+]
+
 }

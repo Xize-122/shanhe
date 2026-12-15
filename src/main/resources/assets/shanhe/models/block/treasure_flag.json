@@ -1,6 +1,38 @@
 {
-    "textures":  {
-                     "cross":  "shanhe:block/treasure_flag"
-                 },
-    "parent":  "minecraft:block/cross"
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pole": "shanhe:block/small_flag_pole",
+    "banner": "shanhe:block/treasure_flag",
+    "particle": "shanhe:block/treasure_flag"
+  },
+  "elements": [
+    { "from": [6.5, 0, 6.5], "to": [9.5, 16, 9.5],
+      "faces": {
+        "north": {"uv":[3,0,10,16],"texture":"#pole"}, "south": {"uv":[3,0,10,16],"texture":"#pole"},
+        "east": {"uv":[3,0,10,16],"texture":"#pole"}, "west": {"uv":[3,0,10,16],"texture":"#pole"},
+        "up": {"uv":[4,4,10,10],"texture":"#pole"}, "down": {"uv":[4,4,10,10],"texture":"#pole"}
+      }
+    },
+    { "from": [4, 14, 1], "to": [12, 15.5, 7.5],
+      "faces": {
+        "north": {"uv":[0,1,16,4],"texture":"#banner"}, "south": {"uv":[0,1,16,4],"texture":"#banner"},
+        "east": {"uv":[0,1,16,4],"texture":"#banner"}, "west": {"uv":[0,1,16,4],"texture":"#banner"},
+        "up": {"uv":[0,1,16,4],"texture":"#banner"}, "down": {"uv":[0,1,16,4],"texture":"#banner"}
+      }
+    },
+    { "from": [7.5, 5, 1], "to": [8.5, 14, 7],
+      "faces": {
+        "north": {"uv":[12,0,16,16],"texture":"#banner"}, "south": {"uv":[0,0,4,16],"texture":"#banner"},
+        "east": {"uv":[0,0,16,16],"texture":"#banner"}, "west": {"uv":[0,0,16,16],"texture":"#banner"}
+      }
+    },
+    { "from": [7, 2.5, 2], "to": [9, 5, 4],
+      "faces": {
+        "north": {"uv":[6,12,10,16],"texture":"#banner"}, "south": {"uv":[6,12,10,16],"texture":"#banner"},
+        "east": {"uv":[6,12,10,16],"texture":"#banner"}, "west": {"uv":[6,12,10,16],"texture":"#banner"},
+        "down": {"uv":[6,12,10,16],"texture":"#banner"}
+      }
+    }
+  ]
 }

@@ -1,8 +1,27 @@
 {
-  "parent": "shanhe:block/small_flag",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "pole": "shanhe:block/small_flag_pole",
     "cloth": "shanhe:block/small_flag_cloth_fault",
     "particle": "shanhe:block/small_flag_cloth_fault"
-  }
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7], "to": [9, 15, 9],
+      "faces": {
+        "north": {"uv":[4,0,10,16],"texture":"#pole"}, "south": {"uv":[4,0,10,16],"texture":"#pole"},
+        "east":  {"uv":[4,0,10,16],"texture":"#pole"}, "west":  {"uv":[4,0,10,16],"texture":"#pole"},
+        "up":    {"uv":[4,4,10,10],"texture":"#pole"}, "down":  {"uv":[4,4,10,10],"texture":"#pole"}
+      }
+    },
+    {
+      "from": [7.5, 7, 3.5], "to": [8.5, 13.5, 6.5],
+      "rotation": {"origin": [8, 12, 6.5], "axis": "x", "angle": 22.5},
+      "faces": {
+        "north": {"uv":[0,0,16,16],"texture":"#cloth"}, "south": {"uv":[0,0,16,16],"texture":"#cloth"},
+        "east":  {"uv":[0,0,16,16],"texture":"#cloth"}, "west":  {"uv":[0,0,16,16],"texture":"#cloth"}
+      }
+    }
+  ]
 }

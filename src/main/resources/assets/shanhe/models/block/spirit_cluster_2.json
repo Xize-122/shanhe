@@ -1,18 +1,16 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {
-    "all": "shanhe:block/spirit_cluster",
-    "particle": "shanhe:block/spirit_cluster"
-  },
+  "render_type": "minecraft:cutout",
+  "textures": { "all": "shanhe:block/spirit_cluster", "particle": "shanhe:block/spirit_cluster" },
   "elements": [
-    {
-      "from": [4, 0, 4],
-      "to": [12, 10, 12],
-      "faces": {
-        "north": {"texture": "#all"}, "south": {"texture": "#all"},
-        "east": {"texture": "#all"}, "west": {"texture": "#all"},
-        "up": {"texture": "#all"}, "down": {"texture": "#all"}
-      }
+  { "from": [4, 0, 4], "to": [12, 11, 12],
+    "rotation": {"origin": [8, 5, 8], "axis": "y", "angle": 22.5},
+    "faces": {
+      "north": {"uv":[2,0,14,16],"texture":"#all"}, "south": {"uv":[2,0,14,16],"texture":"#all"},
+      "east": {"uv":[2,0,14,16],"texture":"#all"}, "west": {"uv":[2,0,14,16],"texture":"#all"},
+      "up": {"uv":[4,4,12,12],"texture":"#all"}, "down": {"uv":[4,4,12,12],"texture":"#all"}
     }
-  ]
+  }
+]
+
 }

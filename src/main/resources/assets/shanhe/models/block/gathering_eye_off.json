@@ -1,12 +1,44 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "base": "shanhe:block/gathering_eye_base",
     "top": "shanhe:block/gathering_eye_top_off",
     "particle": "shanhe:block/gathering_eye_base"
   },
   "elements": [
-    { "from": [2, 0, 2], "to": [14, 10, 14], "faces": { "north": {"texture":"#base"}, "east": {"texture":"#base"}, "south": {"texture":"#base"}, "west": {"texture":"#base"}, "up": {"texture":"#top"}, "down": {"texture":"#base"} } },
-    { "from": [5, 10, 5], "to": [11, 12, 11], "faces": { "north": {"texture":"#top"}, "east": {"texture":"#top"}, "south": {"texture":"#top"}, "west": {"texture":"#top"}, "up": {"texture":"#top"} } }
+    { "from": [2, 0, 2], "to": [14, 7, 14],
+      "faces": {
+        "north": {"uv":[0,4,16,16],"texture":"#base"}, "south": {"uv":[0,4,16,16],"texture":"#base"},
+        "east": {"uv":[0,4,16,16],"texture":"#base"}, "west": {"uv":[0,4,16,16],"texture":"#base"},
+        "up": {"uv":[0,0,16,16],"texture":"#top"}, "down": {"uv":[0,0,16,16],"texture":"#base"}
+      }
+    },
+    { "from": [2, 7, 2], "to": [14, 11, 4],
+      "faces": {
+        "north": {"uv":[0,0,16,5],"texture":"#base"}, "south": {"uv":[0,0,16,5],"texture":"#top"},
+        "east": {"uv":[0,0,3,5],"texture":"#base"}, "west": {"uv":[0,0,3,5],"texture":"#base"},
+        "up": {"uv":[0,0,16,3],"texture":"#top"}
+      }
+    },
+    { "from": [2, 7, 12], "to": [14, 11, 14],
+      "faces": {
+        "north": {"uv":[0,0,16,5],"texture":"#top"}, "south": {"uv":[0,0,16,5],"texture":"#base"},
+        "east": {"uv":[13,0,16,5],"texture":"#base"}, "west": {"uv":[13,0,16,5],"texture":"#base"},
+        "up": {"uv":[0,13,16,16],"texture":"#top"}
+      }
+    },
+    { "from": [2, 7, 4], "to": [4, 11, 12],
+      "faces": {
+        "east": {"uv":[3,0,13,5],"texture":"#top"}, "west": {"uv":[3,0,13,5],"texture":"#base"},
+        "up": {"uv":[0,3,3,13],"texture":"#top"}
+      }
+    },
+    { "from": [12, 7, 4], "to": [14, 11, 12],
+      "faces": {
+        "east": {"uv":[3,0,13,5],"texture":"#base"}, "west": {"uv":[3,0,13,5],"texture":"#top"},
+        "up": {"uv":[13,3,16,13],"texture":"#top"}
+      }
+    }
   ]
 }

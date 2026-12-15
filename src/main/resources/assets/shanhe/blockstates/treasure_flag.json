@@ -1,34 +1,12 @@
 {
-    "variants":  {
-                     "facing=north,fault=true":  {
-                                                     "model":  "shanhe:block/treasure_flag"
-                                                 },
-                     "facing=south,fault=false":  {
-                                                      "model":  "shanhe:block/treasure_flag",
-                                                      "y":  180
-                                                  },
-                     "facing=east,fault=false":  {
-                                                     "model":  "shanhe:block/treasure_flag",
-                                                     "y":  90
-                                                 },
-                     "facing=east,fault=true":  {
-                                                    "model":  "shanhe:block/treasure_flag",
-                                                    "y":  90
-                                                },
-                     "facing=south,fault=true":  {
-                                                     "model":  "shanhe:block/treasure_flag",
-                                                     "y":  180
-                                                 },
-                     "facing=north,fault=false":  {
-                                                      "model":  "shanhe:block/treasure_flag"
-                                                  },
-                     "facing=west,fault=false":  {
-                                                     "model":  "shanhe:block/treasure_flag",
-                                                     "y":  270
-                                                 },
-                     "facing=west,fault=true":  {
-                                                    "model":  "shanhe:block/treasure_flag",
-                                                    "y":  270
-                                                }
-                 }
+  "variants": {
+    "facing=north,fault=false": { "model": "shanhe:block/treasure_flag" },
+    "facing=east,fault=false":  { "model": "shanhe:block/treasure_flag", "y": 90 },
+    "facing=south,fault=false": { "model": "shanhe:block/treasure_flag", "y": 180 },
+    "facing=west,fault=false":  { "model": "shanhe:block/treasure_flag", "y": 270 },
+    "facing=north,fault=true":  { "model": "shanhe:block/treasure_flag_fault" },
+    "facing=east,fault=true":   { "model": "shanhe:block/treasure_flag_fault", "y": 90 },
+    "facing=south,fault=true":  { "model": "shanhe:block/treasure_flag_fault", "y": 180 },
+    "facing=west,fault=true":   { "model": "shanhe:block/treasure_flag_fault", "y": 270 }
+  }
 }
