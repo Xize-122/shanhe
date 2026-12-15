@@ -84,7 +84,10 @@ public final class FormationDiskItem extends Item {
             if (tag.contains("selected_flag_pos") && tag.hasUUID("selected_flag_uid")) {
                 BlockPos flagPos = BlockPos.of(tag.getLong("selected_flag_pos"));
                 UUID flagUid = tag.getUUID("selected_flag_uid");
-                if (Math.sqrt(pos.distSqr(flagPos)) <= FormationNetworkRule.FlagTier.SMALL.maxDistance() + 1e-6) {
+                int maxDist = (level.getBlockEntity(flagPos) instanceof SmallFlagBlockEntity fbe)
+                        ? fbe.tier().maxDistance()
+                        : FormationNetworkRule.FlagTier.SMALL.maxDistance();
+                if (Math.sqrt(pos.distSqr(flagPos)) <= maxDist + 1e-6) {
                     eye.bindFirstFlag(flagPos, flagUid);
                     eye.evaluateNetwork();
                     tag.remove("selected_flag_pos");
@@ -113,9 +116,9 @@ public final class FormationDiskItem extends Item {
                     tag.remove("selected_flag_pos");
                     tag.remove("selected_flag_uid");
                     player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.cleared"), true);
-                } else if (Math.sqrt(srcPos.distSqr(pos)) <= FormationNetworkRule.FlagTier.SMALL.maxDistance() + 1e-6
-                        && level.getBlockEntity(srcPos) instanceof SmallFlagBlockEntity srcFlag
-                        && srcUid.equals(srcFlag.instanceUid())) {
+                } else if (level.getBlockEntity(srcPos) instanceof SmallFlagBlockEntity srcFlag
+                        && srcUid.equals(srcFlag.instanceUid())
+                        && Math.sqrt(srcPos.distSqr(pos)) <= Math.min(srcFlag.tier().maxDistance(), flag.tier().maxDistance()) + 1e-6) {
                     srcFlag.linkTo(pos, flag.instanceUid());
                     tag.remove("selected_flag_pos");
                     tag.remove("selected_flag_uid");

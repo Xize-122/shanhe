@@ -7,7 +7,9 @@ import io.github.xize122.shanhe.content.blockentity.ArtificialCrystallizerBlockE
 import io.github.xize122.shanhe.content.blockentity.DualReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.FlowValveBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.FormationHubBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.GuardianEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
@@ -52,7 +54,12 @@ public final class ShanheBlockEntities {
     public static final RegistryObject<BlockEntityType<SmallFlagBlockEntity>> SMALL_FLAG =
             BLOCK_ENTITIES.register(
                     ShanheIds.SMALL_FLAG,
-                    () -> BlockEntityType.Builder.of(SmallFlagBlockEntity::new, ShanheBlocks.SMALL_FLAG.get()).build(null)
+                    () -> BlockEntityType.Builder.of(
+                            SmallFlagBlockEntity::new,
+                            ShanheBlocks.SMALL_FLAG.get(),
+                            ShanheBlocks.SPIRIT_FLAG.get(),
+                            ShanheBlocks.TREASURE_FLAG.get()
+                    ).build(null)
             );
 
     public static final RegistryObject<BlockEntityType<GatheringEyeBlockEntity>> GATHERING_EYE =
@@ -101,6 +108,18 @@ public final class ShanheBlockEntities {
             BLOCK_ENTITIES.register(
                     ShanheIds.ARTIFICIAL_CRYSTALLIZER,
                     () -> BlockEntityType.Builder.of(ArtificialCrystallizerBlockEntity::new, ShanheBlocks.ARTIFICIAL_CRYSTALLIZER.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<GuardianEyeBlockEntity>> GUARDIAN_EYE =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.GUARDIAN_EYE,
+                    () -> BlockEntityType.Builder.of(GuardianEyeBlockEntity::new, ShanheBlocks.GUARDIAN_EYE.get()).build(null)
+            );
+
+    public static final RegistryObject<BlockEntityType<FormationHubBlockEntity>> FORMATION_HUB =
+            BLOCK_ENTITIES.register(
+                    ShanheIds.FORMATION_HUB,
+                    () -> BlockEntityType.Builder.of(FormationHubBlockEntity::new, ShanheBlocks.FORMATION_HUB.get()).build(null)
             );
 
     private ShanheBlockEntities() {}

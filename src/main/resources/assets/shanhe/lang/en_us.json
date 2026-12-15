@@ -189,5 +189,14 @@
   "message.shanhe.forging_furnace.started_spirit_gold": "Smelting Spirit Gold Ingot at Temp 11 (12 rounds)",
   "message.shanhe.forging_furnace.started_star_iron": "Smelting Star Iron Ingot at Martial Fire Temp 12 (8 rounds)",
   "message.shanhe.forging_furnace.started_gold_alloy": "Alloying Spirit Gold Ingot at Martial Fire Temp 13 (10 rounds)",
-  "message.shanhe.xuanhuo_forge.tier": "Forging Platform validated: Tier %s (max temp %s)"
+  "message.shanhe.xuanhuo_forge.tier": "Forging Platform validated: Tier %s (max temp %s)",
+  "block.shanhe.spirit_flag": "Spirit Formation Flag",
+  "block.shanhe.treasure_flag": "Treasure Formation Flag",
+  "block.shanhe.guardian_eye": "Guardian Formation Eye",
+  "block.shanhe.formation_hub": "Formation Hub",
+  "block.shanhe.spirit_root_stone": "Spirit Root Testing Stone",
+  "item.shanhe.spirit_charcoal": "Spirit Charcoal",
+  "message.shanhe.guardian_eye.status": "Guardian Eye: active=%s, upkeep=%s/round, emergencyPool=%s/48",
+  "message.shanhe.formation_hub.mode": "Formation Hub policy switched to: %s (stores 0 qi)",
+  "message.shanhe.spirit_root_stone.result": "Spirit Root Stone reading: %s roots (%s%% personal refinement efficiency)"
 }

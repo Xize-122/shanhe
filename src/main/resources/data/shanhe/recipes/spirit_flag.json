@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "F":  {
+                          "item":  "shanhe:small_flag"
+                      }
+            },
+    "pattern":  [
+                    " L ",
+                    "QFQ",
+                    " L "
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:spirit_flag"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

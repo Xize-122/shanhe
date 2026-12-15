@@ -346,6 +346,36 @@ public final class ShanheItems {
             () -> new Item(new Item.Properties())
     );
 
+    public static final RegistryObject<Item> SPIRIT_FLAG = ITEMS.register(
+            ShanheIds.SPIRIT_FLAG,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_FLAG.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> TREASURE_FLAG = ITEMS.register(
+            ShanheIds.TREASURE_FLAG,
+            () -> new BlockItem(ShanheBlocks.TREASURE_FLAG.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> GUARDIAN_EYE = ITEMS.register(
+            ShanheIds.GUARDIAN_EYE,
+            () -> new BlockItem(ShanheBlocks.GUARDIAN_EYE.get(), new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> FORMATION_HUB = ITEMS.register(
+            ShanheIds.FORMATION_HUB,
+            () -> new BlockItem(ShanheBlocks.FORMATION_HUB.get(), new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_ROOT_STONE = ITEMS.register(
+            ShanheIds.SPIRIT_ROOT_STONE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_ROOT_STONE.get(), new Item.Properties().stacksTo(16))
+    );
+
+    public static final RegistryObject<Item> SPIRIT_CHARCOAL = ITEMS.register(
+            ShanheIds.SPIRIT_CHARCOAL,
+            () -> new Item(new Item.Properties())
+    );
+
     private ShanheItems() {}
 
     public static void register(IEventBus modBus) {

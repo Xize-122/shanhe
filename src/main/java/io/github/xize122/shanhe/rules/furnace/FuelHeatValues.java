@@ -16,6 +16,7 @@ public final class FuelHeatValues {
                  "minecraft:mangrove_planks", "minecraft:cherry_planks", "minecraft:bamboo_planks" -> new FuelSpec(3, 6);
             case "minecraft:charcoal" -> new FuelSpec(18, 11);
             case "minecraft:coal" -> new FuelSpec(24, 11);
+            case "shanhe:spirit_charcoal" -> new FuelSpec(28, 11);
             case "minecraft:blaze_powder" -> new FuelSpec(12, 13);
             case "minecraft:blaze_rod" -> new FuelSpec(36, 13);
             default -> null;

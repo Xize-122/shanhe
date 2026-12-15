@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:item/spirit_charcoal"
+                 },
+    "parent":  "minecraft:item/generated"
+}

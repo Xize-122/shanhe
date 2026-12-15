@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "cross":  "shanhe:block/treasure_flag"
+                 },
+    "parent":  "minecraft:block/cross"
+}

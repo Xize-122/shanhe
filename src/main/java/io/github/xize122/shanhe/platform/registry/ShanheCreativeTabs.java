@@ -83,6 +83,12 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.QUENCH_BODY_ELIXIR.get());
                 output.accept(ShanheItems.RAW_SPIRIT_GOLD_ORE.get());
                 output.accept(ShanheItems.RAW_STAR_IRON_ORE.get());
+                output.accept(ShanheItems.SPIRIT_FLAG.get());
+                output.accept(ShanheItems.TREASURE_FLAG.get());
+                output.accept(ShanheItems.GUARDIAN_EYE.get());
+                output.accept(ShanheItems.FORMATION_HUB.get());
+                output.accept(ShanheItems.SPIRIT_ROOT_STONE.get());
+                output.accept(ShanheItems.SPIRIT_CHARCOAL.get());
             })
             .build());
 

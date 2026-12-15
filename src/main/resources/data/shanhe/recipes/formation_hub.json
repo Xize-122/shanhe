@@ -1,0 +1,29 @@
+{
+    "key":  {
+                "E":  {
+                          "item":  "shanhe:star_iron_ingot"
+                      },
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      },
+                "A":  {
+                          "item":  "shanhe:formation_disk"
+                      },
+                "H":  {
+                          "item":  "shanhe:guardian_eye"
+                      }
+            },
+    "pattern":  [
+                    "EAE",
+                    "AHA",
+                    "LKL"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:formation_hub"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

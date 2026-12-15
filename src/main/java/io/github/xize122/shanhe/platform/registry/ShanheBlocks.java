@@ -9,7 +9,9 @@ import io.github.xize122.shanhe.content.block.DualReleasePedestalBlock;
 import io.github.xize122.shanhe.content.block.FlowValveBlock;
 import io.github.xize122.shanhe.content.block.ForgingAnvilBlock;
 import io.github.xize122.shanhe.content.block.ForgingFurnaceBlock;
+import io.github.xize122.shanhe.content.block.FormationHubBlock;
 import io.github.xize122.shanhe.content.block.GatheringEyeBlock;
+import io.github.xize122.shanhe.content.block.GuardianEyeBlock;
 import io.github.xize122.shanhe.content.block.HerbDryingRackBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.QiLampBlock;
@@ -20,9 +22,11 @@ import io.github.xize122.shanhe.content.block.SmallFlagBlock;
 import io.github.xize122.shanhe.content.block.SpiritCropBlock;
 import io.github.xize122.shanhe.content.block.SpiritFarmlandBlock;
 import io.github.xize122.shanhe.content.block.SpiritFlueBlock;
+import io.github.xize122.shanhe.content.block.SpiritRootStoneBlock;
 import io.github.xize122.shanhe.content.block.SpiritSpringStoneBlock;
 import io.github.xize122.shanhe.content.block.SpringQuenchTroughBlock;
 import io.github.xize122.shanhe.content.block.SwordRackBlock;
+import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
 import io.github.xize122.shanhe.rules.herb.HerbType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -168,6 +172,21 @@ public final class ShanheBlocks {
 
     public static final RegistryObject<SpringQuenchTroughBlock> SPRING_QUENCH_TROUGH =
             BLOCKS.register(ShanheIds.SPRING_QUENCH_TROUGH, SpringQuenchTroughBlock::new);
+
+    public static final RegistryObject<SmallFlagBlock> SPIRIT_FLAG =
+            BLOCKS.register(ShanheIds.SPIRIT_FLAG, () -> new SmallFlagBlock(FormationNetworkRule.FlagTier.SPIRIT));
+
+    public static final RegistryObject<SmallFlagBlock> TREASURE_FLAG =
+            BLOCKS.register(ShanheIds.TREASURE_FLAG, () -> new SmallFlagBlock(FormationNetworkRule.FlagTier.TREASURE));
+
+    public static final RegistryObject<GuardianEyeBlock> GUARDIAN_EYE =
+            BLOCKS.register(ShanheIds.GUARDIAN_EYE, GuardianEyeBlock::new);
+
+    public static final RegistryObject<FormationHubBlock> FORMATION_HUB =
+            BLOCKS.register(ShanheIds.FORMATION_HUB, FormationHubBlock::new);
+
+    public static final RegistryObject<SpiritRootStoneBlock> SPIRIT_ROOT_STONE =
+            BLOCKS.register(ShanheIds.SPIRIT_ROOT_STONE, SpiritRootStoneBlock::new);
 
     private ShanheBlocks() {}
 

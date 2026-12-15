@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:natural_crystal_shard"
+                      },
+                "S":  {
+                          "item":  "minecraft:smooth_stone"
+                      },
+                "C":  {
+                          "tag":  "forge:ingots/copper"
+                      }
+            },
+    "pattern":  [
+                    " Q ",
+                    "SCS",
+                    "SSS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:spirit_root_stone"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

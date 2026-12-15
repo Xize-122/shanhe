@@ -89,5 +89,13 @@ public final class ShanheIds {
     public static final String RAW_SPIRIT_GOLD_ORE = "raw_spirit_gold_ore";
     public static final String RAW_STAR_IRON_ORE = "raw_star_iron_ore";
 
+    // M13: Formation Expansion, Guardian Eye, Hub & Root Stone
+    public static final String SPIRIT_FLAG = "spirit_flag";
+    public static final String TREASURE_FLAG = "treasure_flag";
+    public static final String GUARDIAN_EYE = "guardian_eye";
+    public static final String FORMATION_HUB = "formation_hub";
+    public static final String SPIRIT_ROOT_STONE = "spirit_root_stone";
+    public static final String SPIRIT_CHARCOAL = "spirit_charcoal";
+
     private ShanheIds() {}
 }

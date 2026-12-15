@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/formation_hub"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

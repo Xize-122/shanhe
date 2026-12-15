@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "shanhe:block/spirit_flag"
+                 },
+    "parent":  "minecraft:item/generated"
+}

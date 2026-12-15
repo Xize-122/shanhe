@@ -51,7 +51,25 @@ public final class FormationNetworkRule {
 
     public record LinkEvaluation(int statusCode, int deliveredQi) {}
 
+    public record ChainBottleneck(int minThroughput, int bottleneckIndex) {}
+
     private FormationNetworkRule() {}
+
+    public static ChainBottleneck evaluateChainThroughput(java.util.List<FlagTier> flags) {
+        if (flags == null || flags.isEmpty()) {
+            return new ChainBottleneck(0, -1);
+        }
+        int min = Integer.MAX_VALUE;
+        int minIdx = 0;
+        for (int i = 0; i < flags.size(); i++) {
+            int tp = flags.get(i).netThroughput();
+            if (tp < min) {
+                min = tp;
+                minIdx = i;
+            }
+        }
+        return new ChainBottleneck(min, minIdx);
+    }
 
     public static LinkEvaluation evaluateSingleHop(
             FlagNode sourceFlag,

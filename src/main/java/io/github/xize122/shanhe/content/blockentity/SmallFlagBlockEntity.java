@@ -59,12 +59,19 @@ public final class SmallFlagBlockEntity extends BlockEntity {
         }
     }
 
+    public FormationNetworkRule.FlagTier tier() {
+        if (getBlockState().getBlock() instanceof SmallFlagBlock fb) {
+            return fb.tier();
+        }
+        return FormationNetworkRule.FlagTier.SMALL;
+    }
+
     public FormationNetworkRule.FlagNode toNode() {
         return new FormationNetworkRule.FlagNode(
                 worldPosition.asLong(),
                 instanceUid.toString(),
                 ownerUid == null ? "" : ownerUid.toString(),
-                FormationNetworkRule.FlagTier.SMALL,
+                tier(),
                 linkedTargetPos != null && expectedTargetUid != null,
                 linkedTargetPos == null ? 0L : linkedTargetPos.asLong(),
                 expectedTargetUid == null ? "" : expectedTargetUid.toString()

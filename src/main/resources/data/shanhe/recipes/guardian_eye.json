@@ -1,0 +1,26 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "shanhe:inert_crystal_core"
+                      },
+                "L":  {
+                          "item":  "shanhe:spirit_copper_ingot"
+                      },
+                "K":  {
+                          "item":  "shanhe:engraved_stone_slab"
+                      },
+                "E":  {
+                          "item":  "shanhe:gathering_eye"
+                      }
+            },
+    "pattern":  [
+                    "LQL",
+                    "QEQ",
+                    "LKL"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:guardian_eye"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

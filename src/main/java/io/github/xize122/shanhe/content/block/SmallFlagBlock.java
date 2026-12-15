@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.content.block;
 
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
+import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,16 +31,26 @@ public final class SmallFlagBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty FAULT = BooleanProperty.create("fault");
     private static final VoxelShape SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private final FormationNetworkRule.FlagTier tier;
 
     public SmallFlagBlock() {
+        this(FormationNetworkRule.FlagTier.SMALL);
+    }
+
+    public SmallFlagBlock(FormationNetworkRule.FlagTier tier) {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(0.8f)
                 .sound(SoundType.WOOD)
                 .noOcclusion());
+        this.tier = tier;
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(FAULT, false));
+    }
+
+    public FormationNetworkRule.FlagTier tier() {
+        return tier;
     }
 
     @Override

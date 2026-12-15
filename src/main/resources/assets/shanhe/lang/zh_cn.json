@@ -189,5 +189,14 @@
   "message.shanhe.forging_furnace.started_spirit_gold": "炼器炉 11 档首炼耐热灵金锭（12 轮）",
   "message.shanhe.forging_furnace.started_star_iron": "玄火炉 12 档武火冶炼星铁锭（8 轮）",
   "message.shanhe.forging_furnace.started_gold_alloy": "玄火炉 13 档合金锻制耐热灵金锭（10 轮）",
-  "message.shanhe.xuanhuo_forge.tier": "炼器炉坛验形：%s 阶（承温上限 %s 档）"
+  "message.shanhe.xuanhuo_forge.tier": "炼器炉坛验形：%s 阶（承温上限 %s 档）",
+  "block.shanhe.spirit_flag": "灵旗",
+  "block.shanhe.treasure_flag": "宝旗",
+  "block.shanhe.guardian_eye": "护山阵眼",
+  "block.shanhe.formation_hub": "阵枢",
+  "block.shanhe.spirit_root_stone": "测灵石",
+  "item.shanhe.spirit_charcoal": "模组灵炭",
+  "message.shanhe.guardian_eye.status": "护山阵眼：启用=%s，每轮维护=%s，应急池=%s / 48",
+  "message.shanhe.formation_hub.mode": "阵枢调度策略已切换为：%s（不囤实气）",
+  "message.shanhe.spirit_root_stone.result": "测灵石显纹：%s 灵根（个人炼化亲和效率 %s%%）"
 }

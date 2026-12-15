@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "shanhe:block/guardian_eye"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

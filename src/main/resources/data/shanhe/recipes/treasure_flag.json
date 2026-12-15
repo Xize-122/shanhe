@@ -1,0 +1,23 @@
+{
+    "key":  {
+                "E":  {
+                          "item":  "shanhe:star_iron_ingot"
+                      },
+                "F":  {
+                          "item":  "shanhe:spirit_flag"
+                      },
+                "A":  {
+                          "item":  "minecraft:amethyst_block"
+                      }
+            },
+    "pattern":  [
+                    " E ",
+                    "AFA",
+                    " E "
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "shanhe:treasure_flag"
+               },
+    "type":  "minecraft:crafting_shaped"
+}
