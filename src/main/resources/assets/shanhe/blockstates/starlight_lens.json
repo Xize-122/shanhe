@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "shanhe:block/starlight_lens" }
+    "lit=false": { "model": "shanhe:block/starlight_lens" },
+    "lit=true": { "model": "shanhe:block/starlight_lens_lit" }
   }
 }

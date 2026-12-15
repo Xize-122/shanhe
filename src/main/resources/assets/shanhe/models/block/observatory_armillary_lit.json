@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "shanhe:block/starlight_lens",
+    "ring": "shanhe:block/observatory_armillary_lit",
+    "particle": "shanhe:block/observatory_armillary_lit"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2], "to": [14, 3, 14],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 4], "texture": "#base"},
+        "south": {"uv": [0, 0, 16, 4], "texture": "#base"},
+        "east":  {"uv": [0, 0, 16, 4], "texture": "#base"},
+        "west":  {"uv": [0, 0, 16, 4], "texture": "#base"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#base"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#base"}
+      }
+    },
+    {
+      "from": [2, 3, 7.25], "to": [14, 15, 8.75],
+      "rotation": {"origin": [8, 9, 8], "axis": "y", "angle": 45},
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#ring"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#ring"},
+        "east":  {"uv": [6, 0, 10, 16], "texture": "#base"},
+        "west":  {"uv": [6, 0, 10, 16], "texture": "#base"},
+        "up":    {"uv": [0, 6, 16, 10], "texture": "#base"}
+      }
+    },
+    {
+      "from": [2, 3, 7.25], "to": [14, 15, 8.75],
+      "rotation": {"origin": [8, 9, 8], "axis": "y", "angle": -45},
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#ring"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#ring"},
+        "east":  {"uv": [6, 0, 10, 16], "texture": "#base"},
+        "west":  {"uv": [6, 0, 10, 16], "texture": "#base"},
+        "up":    {"uv": [0, 6, 16, 10], "texture": "#base"}
+      }
+    }
+  ]
+}

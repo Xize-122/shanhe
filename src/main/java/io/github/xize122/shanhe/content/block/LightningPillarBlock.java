@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public final class LightningPillarBlock extends BaseEntityBlock {
+    public static final IntegerProperty CHARGE_LEVEL = IntegerProperty.create("charge_level", 0, 3);
     private static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
 
     public LightningPillarBlock() {
@@ -32,6 +35,19 @@ public final class LightningPillarBlock extends BaseEntityBlock {
                 .strength(3.0f, 6.0f)
                 .sound(SoundType.COPPER)
                 .noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(CHARGE_LEVEL, 0));
+    }
+
+    public static int chargeLevelFor(int charge) {
+        if (charge <= 0) return 0;
+        if (charge <= 21) return 1;
+        if (charge <= 42) return 2;
+        return 3;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CHARGE_LEVEL);
     }
 
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

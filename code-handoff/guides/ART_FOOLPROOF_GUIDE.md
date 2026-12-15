@@ -71,6 +71,9 @@
 | `alchemy_furnace` | `facing`（4向）× `heat_band`（`0..5`）共 24 态<br>`0`=熄火、`1`=1–3 温养、`2`=4–7 文火、`3`=8–11 中火、`4`=12–14 武火（保留暗炉边）、`5`=15 **过火告警** | 腹前 6 枚黄铜齿按档点亮；炉盖逐档微抬透暖光；**`heat_band=5` 顶盖 `-22.5°` 斜掀抖盖 + 焦红锯齿口** |
 | `qi_pillar` | `facing`（4向）× `fill_level`（`0..4`）共 20 态<br>`0`=0、`1`=1–80、`2`=81–160、`3`=161–240、`4`=241–320 | 正面有突出铜阀轮（随 `facing` 旋转），四窗内部翠玉液柱严格按 `fill_level` 阶梯上升，`0` 态露暗空槽 |
 | `small_flag` / `spirit_flag` / `treasure_flag` | `facing`（4向）× 完整/故障态 | 旗尖永远朝向传气方向；断旗/失灵出现 `4` 号红叉与垂旗态 |
+| `guardian_eye` / `formation_hub` / `spirit_root_stone` | `ACTIVE`（true/false）/ `MODE`（`0=ECONOMY,1=NORMAL,2=WARTIME`）/ `POWERED` | 护眼激活亮出玉瞳与裂尺；阵枢按齿数/色彩分档；测灵石亮起矿纹枝脉 |
+| `starlight_lens` / `observatory_armillary` / `spirit_beast_nest` | `LIT` / `LIT` / `STAGE`（`0..2`） | 折光镜准直双线相合；浑天仪下投暗弦；灵兽巢切换蹄印/灵谷饼/毛绒谷穗 |
+| `lightning_pillar` / `teleport_pad` | `CHARGE_LEVEL`（`0..3`）/ `LINKED`（true/false） | 避雷柱按存雷量点亮 0–3 层绝缘环（绝不冒充天气雷）；传送阵盘断框 vs 闭环 |
 | 阵法比较器 7 档语义 | `0` 关、`2` 休眠、`4` 断旗或封签、`6` 缺额、`8` 就绪、`12` 稳定、`15` 过载 | **同一比较器数字在不同设备上颜色与形状标号必须不同**（如阵眼稳定用实箭+低嗡，过载才翻粗裂角） |
 
 ### 4.3 三档画质装饰上限（特效颗粒 / 尾带 / 远云）
@@ -106,5 +109,5 @@
 | --- | --- | --- | --- |
 | **Batch A：点灯** | `meditation_mat`、`qi_lamp`、`copper_lamp_cup`、`alchemy_furnace`（0..5）、`qi_pillar`（0..4）、`plain_iron_sword`（四态）+ `sounds.json` 修复 | **已接入（待实机客户端验证）**（提交 `8773339`，26 PNG + 立体模型） | [`BATCH_A_REPORT.md`](../art/BATCH_A_REPORT.md) |
 | **Batch B：剪秋** | `B03` 育种盆、`B04` 灵药架、`B05` 灵田（32 态）、`B06–B08` 灵草三株、`B21` 温养剑架（皮衬/挂签）、`I01–I09` 草药鲜干物品（42 张 PNG + 立体模型）+ **《剪秋》4 株离线 6 格分镜与事件缺口记录** | **已接入（待实机客户端验证）**（含四视图/分镜/像素审计表） | [`BATCH_B_REPORT.md`](../art/BATCH_B_REPORT.md) |
-| **Batch C：问天（下一批优先）** | 照溪鹿体量对照、九霄雷劫第九重四联稿（仰视/平视/低头/灰度）、三劫导演演出与断线撤回清单 | **待制作** | [`HEAVEN.md`](../art/HEAVEN.md) · [`ATLAS.md`](../art/ATLAS.md) |
-| **Batch D：全量补齐** | 其余 37 组方块、35 组独立物品、21 主修 + 6 百艺衣冠、24 种生灵、8 首领、188 门法术实装演出、青玉书签 HUD 重绘、原创 `.ogg` 音频替换 | **待制作** | [`ASSETS.md`](../art/ASSETS.md) · [`ATLAS.md`](../art/ATLAS.md) · [`SPELLS.md`](../art/SPELLS.md) |
+| **Batch C：问天** | 照溪鹿体量三视图+85 格送药分镜、九霄雷劫第九重四联图、三劫导演 6 格分镜、三劫/灵兽事件缺口审计 + **8 组设施方块（`B33–B37, B40, B42–B43` 实时 `BlockState`）与 `I42–I45`（28 张 PNG + 20 立体模型）** | **已接入（待实机客户端验证）**（含四母版与像素灰度审计表） | [`BATCH_C_REPORT.md`](../art/BATCH_C_REPORT.md) |
+| **Batch D：全量补齐（下一批优先）** | 其余 29 组方块、31 组独立物品、21 主修 + 6 百艺衣冠、24 种生灵、8 首领、188 门法术实装演出、三劫服务端编排器、青玉书签 HUD 重绘、原创 `.ogg` 音频替换 | **待制作** | [`ASSETS.md`](../art/ASSETS.md) · [`ATLAS.md`](../art/ATLAS.md) · [`SPELLS.md`](../art/SPELLS.md) |

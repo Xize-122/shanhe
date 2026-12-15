@@ -1,7 +1,7 @@
 {
-    "variants":  {
-                     "":  {
-                              "model":  "shanhe:block/formation_hub"
-                          }
-                 }
+  "variants": {
+    "mode=0": { "model": "shanhe:block/formation_hub_economy" },
+    "mode=1": { "model": "shanhe:block/formation_hub" },
+    "mode=2": { "model": "shanhe:block/formation_hub_wartime" }
+  }
 }

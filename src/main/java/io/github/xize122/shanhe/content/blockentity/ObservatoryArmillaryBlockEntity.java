@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.ObservatoryArmillaryBlock;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
 import io.github.xize122.shanhe.rules.profession.StarlightObservatoryRule;
@@ -40,6 +41,15 @@ public final class ObservatoryArmillaryBlockEntity extends BlockEntity {
         super.onLoad();
         if (level instanceof ServerLevel sl) {
             EarthQiSavedData.get(sl).registerObservatory(worldPosition);
+            syncVisualState(starlightCharge > 0);
+        }
+    }
+
+    public void syncVisualState(boolean lit) {
+        if (level == null || level.isClientSide) return;
+        BlockState state = getBlockState();
+        if (state.hasProperty(ObservatoryArmillaryBlock.LIT) && state.getValue(ObservatoryArmillaryBlock.LIT) != lit) {
+            level.setBlock(worldPosition, state.setValue(ObservatoryArmillaryBlock.LIT, lit), 3);
         }
     }
 
@@ -60,6 +70,7 @@ public final class ObservatoryArmillaryBlockEntity extends BlockEntity {
                 starlightCharge = Math.min(100, starlightCharge + 5);
                 setChanged();
             }
+            syncVisualState(direct > 0);
             return direct;
         }
         List<StarlightObservatoryRule.HopSegment> segments = new ArrayList<>();
@@ -89,6 +100,7 @@ public final class ObservatoryArmillaryBlockEntity extends BlockEntity {
             starlightCharge = Math.min(100, starlightCharge + Math.max(1, effective / 10));
             setChanged();
         }
+        syncVisualState(effective > 0);
         return effective;
     }
 

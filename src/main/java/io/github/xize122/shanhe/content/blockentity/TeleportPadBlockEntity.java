@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.TeleportPadBlock;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
@@ -32,10 +33,25 @@ public final class TeleportPadBlockEntity extends BlockEntity {
 
     public FacilityAccessRule access() { return access; }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        syncVisualState();
+    }
+
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        BlockState state = getBlockState();
+        if (state.hasProperty(TeleportPadBlock.LINKED) && state.getValue(TeleportPadBlock.LINKED) != hasTarget) {
+            level.setBlock(worldPosition, state.setValue(TeleportPadBlock.LINKED, hasTarget), 3);
+        }
+    }
+
     public void setTarget(BlockPos target) {
         this.targetPos = target == null ? BlockPos.ZERO : target.immutable();
         this.hasTarget = target != null;
         setChanged();
+        syncVisualState();
         if (level != null && !level.isClientSide) {
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         }

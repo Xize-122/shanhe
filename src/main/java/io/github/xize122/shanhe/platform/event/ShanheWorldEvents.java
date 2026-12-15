@@ -252,8 +252,7 @@ public final class ShanheWorldEvents {
                         if (sl.shouldTickBlocksAt(check)
                                 && sl.getBlockEntity(check) instanceof LightningPillarBlockEntity pillar) {
                             if (pillar.rule().addChargeAttempt(LightningPillarRule.TriggerSource.NATURAL_LIGHTNING) > 0) {
-                                pillar.setChanged();
-                                sl.updateNeighbourForOutputSignal(check, pillar.getBlockState().getBlock());
+                                pillar.syncSignal();
                             }
                         }
                     }

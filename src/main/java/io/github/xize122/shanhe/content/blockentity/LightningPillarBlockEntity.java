@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.content.blockentity;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
+import io.github.xize122.shanhe.content.block.LightningPillarBlock;
 import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
 import io.github.xize122.shanhe.rules.profession.LightningPillarRule;
@@ -20,6 +21,30 @@ public final class LightningPillarBlockEntity extends BlockEntity {
     }
 
     public LightningPillarRule rule() { return rule; }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        syncVisualState();
+    }
+
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        int chargeLevel = LightningPillarBlock.chargeLevelFor(rule.storedCharge());
+        BlockState state = getBlockState();
+        if (state.hasProperty(LightningPillarBlock.CHARGE_LEVEL)
+                && state.getValue(LightningPillarBlock.CHARGE_LEVEL) != chargeLevel) {
+            level.setBlock(worldPosition, state.setValue(LightningPillarBlock.CHARGE_LEVEL, chargeLevel), 3);
+        }
+    }
+
+    public void syncSignal() {
+        setChanged();
+        syncVisualState();
+        if (level != null && !level.isClientSide) {
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
 
     public void interact(ServerPlayer player, ItemStack held) {
         if (held.getItem() instanceof LowSpiritStoneItem && rule.storedCharge() >= 16) {
@@ -41,10 +66,7 @@ public final class LightningPillarBlockEntity extends BlockEntity {
                             }
                         }
                     }
-                    setChanged();
-                    if (level != null) {
-                        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
-                    }
+                    syncSignal();
                     player.displayClientMessage(Component.translatable("message.shanhe.lightning_pillar.discharged",
                             gained, nextQi, rule.storedCharge()), true);
                     return;

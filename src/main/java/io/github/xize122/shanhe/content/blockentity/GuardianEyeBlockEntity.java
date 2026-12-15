@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.GuardianEyeBlock;
 import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
@@ -54,6 +55,7 @@ public final class GuardianEyeBlockEntity extends BlockEntity {
         super.onLoad();
         if (level instanceof ServerLevel sl) {
             EarthQiSavedData.get(sl).registerGuardianEye(worldPosition);
+            syncVisualState();
         }
     }
 
@@ -121,8 +123,17 @@ public final class GuardianEyeBlockEntity extends BlockEntity {
         }
     }
 
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        BlockState state = getBlockState();
+        if (state.hasProperty(GuardianEyeBlock.ACTIVE) && state.getValue(GuardianEyeBlock.ACTIVE) != rule.active()) {
+            level.setBlock(worldPosition, state.setValue(GuardianEyeBlock.ACTIVE, rule.active()), 3);
+        }
+    }
+
     public void syncSignal() {
         setChanged();
+        syncVisualState();
         if (level != null && !level.isClientSide) {
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         }

@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.FormationHubBlock;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
 import io.github.xize122.shanhe.rules.formation.FormationHubRule;
@@ -34,6 +35,7 @@ public final class FormationHubBlockEntity extends BlockEntity {
         super.onLoad();
         if (level instanceof ServerLevel sl) {
             EarthQiSavedData.get(sl).registerFormationHub(worldPosition);
+            syncVisualState();
         }
     }
 
@@ -45,11 +47,21 @@ public final class FormationHubBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        int modeIdx = FormationHubBlock.modeIndex(rule.mode());
+        BlockState state = getBlockState();
+        if (state.hasProperty(FormationHubBlock.MODE) && state.getValue(FormationHubBlock.MODE) != modeIdx) {
+            level.setBlock(worldPosition, state.setValue(FormationHubBlock.MODE, modeIdx), 3);
+        }
+    }
+
     public void interact(ServerPlayer player) {
         FormationHubRule.Mode[] modes = FormationHubRule.Mode.values();
         FormationHubRule.Mode next = modes[(rule.mode().ordinal() + 1) % modes.length];
         rule.setMode(next);
         setChanged();
+        syncVisualState();
         player.displayClientMessage(Component.translatable("message.shanhe.formation_hub.mode", next.name()), true);
     }
 

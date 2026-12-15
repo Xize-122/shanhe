@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "shanhe:block/starlight_lens",
+    "crystal": "shanhe:block/starlight_lens_crystal_lit",
+    "particle": "shanhe:block/starlight_lens"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 3], "to": [13, 3, 13],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 5], "texture": "#base"},
+        "south": {"uv": [0, 0, 16, 5], "texture": "#base"},
+        "east":  {"uv": [0, 0, 16, 5], "texture": "#base"},
+        "west":  {"uv": [0, 0, 16, 5], "texture": "#base"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#base"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#base"}
+      }
+    },
+    {
+      "from": [3.5, 3, 7], "to": [5, 11, 9],
+      "faces": {
+        "north": {"uv": [2, 2, 5, 14], "texture": "#base"},
+        "south": {"uv": [2, 2, 5, 14], "texture": "#base"},
+        "east":  {"uv": [2, 2, 5, 14], "texture": "#base"},
+        "west":  {"uv": [2, 2, 5, 14], "texture": "#base"},
+        "up":    {"uv": [2, 2, 5, 5], "texture": "#base"}
+      }
+    },
+    {
+      "from": [11, 3, 7], "to": [12.5, 11, 9],
+      "faces": {
+        "north": {"uv": [11, 2, 14, 14], "texture": "#base"},
+        "south": {"uv": [11, 2, 14, 14], "texture": "#base"},
+        "east":  {"uv": [11, 2, 14, 14], "texture": "#base"},
+        "west":  {"uv": [11, 2, 14, 14], "texture": "#base"},
+        "up":    {"uv": [11, 2, 14, 5], "texture": "#base"}
+      }
+    },
+    {
+      "from": [4.5, 5.5, 7.25], "to": [11.5, 12.5, 8.75],
+      "rotation": {"origin": [8, 9, 8], "axis": "x", "angle": 45},
+      "faces": {
+        "north": {"uv": [2, 2, 14, 14], "texture": "#crystal"},
+        "south": {"uv": [2, 2, 14, 14], "texture": "#crystal"},
+        "east":  {"uv": [6, 2, 10, 14], "texture": "#crystal"},
+        "west":  {"uv": [6, 2, 10, 14], "texture": "#crystal"},
+        "up":    {"uv": [2, 6, 14, 10], "texture": "#crystal"},
+        "down":  {"uv": [2, 6, 14, 10], "texture": "#crystal"}
+      }
+    }
+  ]
+}

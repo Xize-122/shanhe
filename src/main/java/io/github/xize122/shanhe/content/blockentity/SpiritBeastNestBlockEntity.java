@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.SpiritBeastNestBlock;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
 import io.github.xize122.shanhe.platform.registry.ShanheItems;
 import io.github.xize122.shanhe.rules.profession.SpiritBeastNestRule;
@@ -22,6 +23,26 @@ public final class SpiritBeastNestBlockEntity extends BlockEntity {
 
     public SpiritBeastNestRule rule() { return rule; }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        syncVisualState();
+    }
+
+    private int computeStage() {
+        if (rule.isFeeding()) return 1;
+        return rule.stamina() > 0 ? 2 : 0;
+    }
+
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        int stage = computeStage();
+        BlockState state = getBlockState();
+        if (state.hasProperty(SpiritBeastNestBlock.STAGE) && state.getValue(SpiritBeastNestBlock.STAGE) != stage) {
+            level.setBlock(worldPosition, state.setValue(SpiritBeastNestBlock.STAGE, stage), 3);
+        }
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, SpiritBeastNestBlockEntity be) {
         if (!be.rule.isFeeding()) return;
         be.tickAccum++;
@@ -29,6 +50,7 @@ public final class SpiritBeastNestBlockEntity extends BlockEntity {
             be.tickAccum = 0;
             be.rule.tickRound();
             be.setChanged();
+            be.syncVisualState();
         }
     }
 
@@ -36,6 +58,7 @@ public final class SpiritBeastNestBlockEntity extends BlockEntity {
         if (held.is(ShanheItems.GRAIN_CAKE.get()) && rule.feedGrainCake(true)) {
             if (!player.getAbilities().instabuild) held.shrink(1);
             setChanged();
+            syncVisualState();
         }
         player.displayClientMessage(Component.translatable("message.shanhe.spirit_beast_nest.status",
                 rule.stamina(), rule.maxStamina(), rule.feedProgress()), true);

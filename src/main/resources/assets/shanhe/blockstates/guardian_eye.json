@@ -1,7 +1,6 @@
 {
-    "variants":  {
-                     "":  {
-                              "model":  "shanhe:block/guardian_eye"
-                          }
-                 }
+  "variants": {
+    "active=false": { "model": "shanhe:block/guardian_eye" },
+    "active=true": { "model": "shanhe:block/guardian_eye_active" }
+  }
 }

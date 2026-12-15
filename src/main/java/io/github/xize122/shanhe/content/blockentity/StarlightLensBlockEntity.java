@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.StarlightLensBlock;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -27,9 +28,25 @@ public final class StarlightLensBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        syncVisualState();
+    }
+
+    public void syncVisualState() {
+        if (level == null || level.isClientSide) return;
+        boolean lit = lastOutputStrength > 0;
+        BlockState state = getBlockState();
+        if (state.hasProperty(StarlightLensBlock.LIT) && state.getValue(StarlightLensBlock.LIT) != lit) {
+            level.setBlock(worldPosition, state.setValue(StarlightLensBlock.LIT, lit), 3);
+        }
+    }
+
     public void setLastOutputStrength(int value) {
         this.lastOutputStrength = Math.max(0, value);
         setChanged();
+        syncVisualState();
     }
 
     public void interact(ServerPlayer player) {

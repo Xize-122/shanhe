@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -26,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public final class SpiritBeastNestBlock extends BaseEntityBlock {
+    public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 2);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 10.0, 15.0);
 
     public SpiritBeastNestBlock() {
@@ -34,6 +37,12 @@ public final class SpiritBeastNestBlock extends BaseEntityBlock {
                 .strength(2.0f, 3.0f)
                 .sound(SoundType.WOOD)
                 .noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(STAGE);
     }
 
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

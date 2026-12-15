@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "shanhe:block/spirit_beast_nest" }
+    "stage=0": { "model": "shanhe:block/spirit_beast_nest" },
+    "stage=1": { "model": "shanhe:block/spirit_beast_nest_feeding" },
+    "stage=2": { "model": "shanhe:block/spirit_beast_nest_rested" }
   }
 }

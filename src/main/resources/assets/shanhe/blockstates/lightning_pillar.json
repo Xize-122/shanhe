@@ -1,5 +1,8 @@
 {
   "variants": {
-    "": { "model": "shanhe:block/lightning_pillar" }
+    "charge_level=0": { "model": "shanhe:block/lightning_pillar" },
+    "charge_level=1": { "model": "shanhe:block/lightning_pillar_1" },
+    "charge_level=2": { "model": "shanhe:block/lightning_pillar_2" },
+    "charge_level=3": { "model": "shanhe:block/lightning_pillar_3" }
   }
 }

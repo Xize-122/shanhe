@@ -1,7 +1,6 @@
 {
-    "variants":  {
-                     "":  {
-                              "model":  "shanhe:block/spirit_root_stone"
-                          }
-                 }
+  "variants": {
+    "powered=false": { "model": "shanhe:block/spirit_root_stone" },
+    "powered=true": { "model": "shanhe:block/spirit_root_stone_powered" }
+  }
 }

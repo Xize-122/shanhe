@@ -266,8 +266,7 @@ public final class ShanheSpellCaster {
                 if (pillar != null) {
                     int added = pillar.rule().addChargeAttempt(LightningPillarRule.TriggerSource.PAID_THUNDER_SPELL);
                     if (added > 0) {
-                        pillar.setChanged();
-                        sl.updateNeighbourForOutputSignal(pillar.getBlockPos(), pillar.getBlockState().getBlock());
+                        pillar.syncSignal();
                     }
                     sl.playSound(null, pillar.getBlockPos(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.2f);
                     player.displayClientMessage(Component.translatable("message.shanhe.lightning_pillar.status",

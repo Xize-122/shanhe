@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.content.block;
 
 import io.github.xize122.shanhe.content.blockentity.FormationHubBlockEntity;
+import io.github.xize122.shanhe.rules.formation.FormationHubRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -23,6 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public final class FormationHubBlock extends BaseEntityBlock {
+    public static final IntegerProperty MODE = IntegerProperty.create("mode", 0, 2);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
     public FormationHubBlock() {
@@ -32,6 +36,21 @@ public final class FormationHubBlock extends BaseEntityBlock {
                 .strength(3.0f, 6.0f)
                 .sound(SoundType.METAL)
                 .noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(MODE, 1));
+    }
+
+    public static int modeIndex(FormationHubRule.Mode mode) {
+        if (mode == null) return 1;
+        return switch (mode) {
+            case ECONOMY -> 0;
+            case NORMAL -> 1;
+            case WARTIME -> 2;
+        };
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(MODE);
     }
 
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

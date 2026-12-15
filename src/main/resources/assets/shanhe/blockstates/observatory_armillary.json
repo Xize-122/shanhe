@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "shanhe:block/observatory_armillary" }
+    "lit=false": { "model": "shanhe:block/observatory_armillary" },
+    "lit=true": { "model": "shanhe:block/observatory_armillary_lit" }
   }
 }

@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "shanhe:block/teleport_pad" }
+    "linked=false": { "model": "shanhe:block/teleport_pad" },
+    "linked=true": { "model": "shanhe:block/teleport_pad_linked" }
   }
 }
