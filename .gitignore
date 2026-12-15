@@ -23,7 +23,8 @@ runs/
 run-data/
 logs/
 crash-reports/
-world/
+/world/
+run/world/
 
 # local repo
 repo/
