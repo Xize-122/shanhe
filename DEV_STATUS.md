@@ -3,6 +3,7 @@
 - **当前分支**：`dev/solo`（`main` 保持在原始文档基线 `4178511`，未触碰、未推送）
 - **版本基线**：Minecraft `1.20.1` + NeoForge `47.1.106`（Forge-47.1.106 API，`modId = shanhe`，主包名 `io.github.xize122.shanhe`）
 - **正式代码交接文书（与原策划介绍隔离）**：[code-handoff/CODE_HANDOFF.md](code-handoff/CODE_HANDOFF.md)（美术完全重构线见 [code-handoff/art/HANDOVER.md](code-handoff/art/HANDOVER.md) 与 [code-handoff/art/BATCH_A_REPORT.md](code-handoff/art/BATCH_A_REPORT.md)）
+- **跨模型傻瓜式指导入口**：[code-handoff/guides/README.md](code-handoff/guides/README.md)（[美术指南](code-handoff/guides/ART_FOOLPROOF_GUIDE.md) · [玩法指南](code-handoff/guides/GAMEPLAY_FOOLPROOF_GUIDE.md)）
 - **里程碑状态**：**M0–M16 + P0–P1 + Batch A（点灯全套贴图/模型重构与 `PLAN_REVIEW` 三笔账/`sounds.json` 修复） 完成、编译测试与专用服校验通过并推送至 `origin/dev/solo`**
 - **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`694,398` 字节）
 

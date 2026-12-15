@@ -1,5 +1,7 @@
 # 《山河问道（Shanhe Seeking the Dao）》工程代码交接文书
 
+> **跨模型 1 分钟傻瓜总控台**：新接入的任意 AI 模型请先打开 [**`guides/README.md`**](guides/README.md)（直达 [**美术傻瓜指南**](guides/ART_FOOLPROOF_GUIDE.md) 与 [**玩法代码傻瓜指南**](guides/GAMEPLAY_FOOLPROOF_GUIDE.md)），色号、谓词阈值、防呆守恒铁律与复现命令均已浓缩完毕。
+
 > **2026-12-15 美术完全重构交接**　从[下一位 AI 接手说明](art/HANDOVER.md)和[美术总纲 · 雷过千山](ART_DIRECTION.md)开始。同步查看[代码一致性评估](PLAN_REVIEW.md)、[在库资源](art/ASSETS.md)、[衣冠与众生](art/ATLAS.md)、[188 门法术](art/SPELLS.md)、[渡劫与飞升](art/HEAVEN.md)、[洞府与世界](art/WORLD.md)。这次交付为设计与参考图，尚未替换实机资源。下文旧里程碑和第 8 节提示词仅供追溯原工程任务。
 
 > **隔离声明**：本目录 [`code-handoff/`](.) 专用于**代码工程交接**，与仓库原有的项目策划介绍（[`README.md`](../README.md)、[`ROADMAP.md`](../ROADMAP.md)、[`docs/`](../docs/)）及早期策划/起步交接（`main` 分支 [`4178511`](../HANDOFF.md)、[`HANDOFF.md`](../HANDOFF.md)、[`AGENTS.md`](../AGENTS.md)）在以下两个层面**完全隔离**：
