@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:natural_crystal_shard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:dried_xisui_herb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:blank_jade_slip",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "shanhe:copper_sheet",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}
