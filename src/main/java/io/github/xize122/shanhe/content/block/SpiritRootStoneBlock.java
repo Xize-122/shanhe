@@ -59,14 +59,8 @@ public final class SpiritRootStoneBlock extends Block {
             sl.setBlock(pos, state.setValue(POWERED, true), 3);
             sl.scheduleTick(pos, this, 10);
             sp.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
-                int roots = Math.max(1, 1 + Math.floorMod(sp.getUUID().hashCode(), 5));
-                int eff = switch (roots) {
-                    case 1 -> 130;
-                    case 2 -> 115;
-                    case 3 -> 105;
-                    case 4 -> 95;
-                    default -> 85;
-                };
+                int roots = cap.ledger().spiritRootCount();
+                int eff = io.github.xize122.shanhe.rules.spell.SpiritRootAffinityRule.efficiencyPercent(roots);
                 sp.displayClientMessage(Component.translatable("message.shanhe.spirit_root_stone.result", roots, eff), true);
             });
         }

@@ -81,6 +81,12 @@ public final class ShanheWorldEvents {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                if (!cap.ledger().spiritRootInitialized()) {
+                    int roots = 1 + Math.floorMod(player.getUUID().hashCode(), 5);
+                    cap.ledger().setSpiritRootCount(roots);
+                }
+            });
             syncPlayer(player);
         }
     }

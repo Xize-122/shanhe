@@ -19,6 +19,10 @@ public record SyncCultivationPacket(CultivationSnapshot snapshot) {
         buf.writeBoolean(s.hasCompletedInduction());
         buf.writeBoolean(s.meditating());
         buf.writeVarInt(s.settleTickAccumulator());
+        buf.writeBoolean(s.foundationPillConsumed());
+        buf.writeVarInt(s.breakthroughCooldownRounds());
+        buf.writeVarInt(s.spiritRootCount());
+        buf.writeVarInt(s.demonicDebt());
     }
 
     public static SyncCultivationPacket decode(FriendlyByteBuf buf) {
@@ -30,6 +34,10 @@ public record SyncCultivationPacket(CultivationSnapshot snapshot) {
                 buf.readVarInt(),
                 buf.readBoolean(),
                 buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt(),
                 buf.readVarInt()
         ));
     }

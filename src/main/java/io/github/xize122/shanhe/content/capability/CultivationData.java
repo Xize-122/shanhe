@@ -44,6 +44,9 @@ public final class CultivationData implements ICultivationData {
         tag.putInt("segment_cap", ledger.currentSegmentCap());
         tag.putBoolean("foundation_pill_consumed", ledger.foundationPillConsumed());
         tag.putInt("breakthrough_cooldown", ledger.breakthroughCooldownRounds());
+        tag.putInt("spirit_root_count", ledger.spiritRootCount());
+        tag.putBoolean("spirit_root_initialized", ledger.spiritRootInitialized());
+        tag.putInt("demonic_debt", ledger.demonicDebt());
         if (meditationAnchor != null) {
             tag.putLong("meditation_anchor", meditationAnchor.asLong());
         }
@@ -53,6 +56,7 @@ public final class CultivationData implements ICultivationData {
     @Override
     public void deserializeNBT(CompoundTag tag) {
         Realm realm = Realm.fromIndex(tag.getInt("realm"));
+        int rootCount = tag.contains("spirit_root_count") ? tag.getInt("spirit_root_count") : 3;
         ledger.restore(
                 realm,
                 tag.getInt("true_yuan"),
@@ -66,7 +70,10 @@ public final class CultivationData implements ICultivationData {
                 tag.getInt("cycle_refined_qi"),
                 tag.getInt("segment_cap"),
                 tag.getBoolean("foundation_pill_consumed"),
-                tag.getInt("breakthrough_cooldown")
+                tag.getInt("breakthrough_cooldown"),
+                rootCount,
+                tag.getBoolean("spirit_root_initialized"),
+                tag.getInt("demonic_debt")
         );
         this.meditationAnchor = tag.contains("meditation_anchor") ? BlockPos.of(tag.getLong("meditation_anchor")) : null;
     }

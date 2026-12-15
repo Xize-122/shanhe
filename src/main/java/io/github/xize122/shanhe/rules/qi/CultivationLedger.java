@@ -1,6 +1,8 @@
 package io.github.xize122.shanhe.rules.qi;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
+import io.github.xize122.shanhe.rules.spell.DemonicDebtRule;
+import io.github.xize122.shanhe.rules.spell.SpiritRootAffinityRule;
 
 /**
  * Pure cultivation state ledger for a single player.
@@ -28,6 +30,9 @@ public final class CultivationLedger {
     private int currentSegmentCap = 0;
     private boolean foundationPillConsumed = false;
     private int breakthroughCooldownRounds = 0;
+    private int spiritRootCount = 3;
+    private boolean spiritRootInitialized = false;
+    private int demonicDebt = 0;
 
     public boolean completeFirstInduction(int grantedResidualQi) {
         if (hasCompletedInduction || realm != Realm.MORTAL) {
@@ -163,6 +168,9 @@ public final class CultivationLedger {
         copy.currentSegmentCap = this.currentSegmentCap;
         copy.foundationPillConsumed = this.foundationPillConsumed;
         copy.breakthroughCooldownRounds = this.breakthroughCooldownRounds;
+        copy.spiritRootCount = this.spiritRootCount;
+        copy.spiritRootInitialized = this.spiritRootInitialized;
+        copy.demonicDebt = this.demonicDebt;
         copy.personalQi = isWasDeath ? 0 : this.personalQi;
         return copy;
     }
@@ -178,7 +186,9 @@ public final class CultivationLedger {
                 meditating,
                 settleTickAccumulator,
                 foundationPillConsumed,
-                breakthroughCooldownRounds
+                breakthroughCooldownRounds,
+                spiritRootCount,
+                demonicDebt
         );
     }
 
@@ -215,6 +225,29 @@ public final class CultivationLedger {
             boolean foundationPillConsumed,
             int breakthroughCooldownRounds
     ) {
+        restore(realm, trueYuan, progressRemainder, personalQi, inductionResidualQi, hasCompletedInduction,
+                meditating, settleTickAccumulator, cycleEarnedYuan, cycleExternalRefinedQi, currentSegmentCap,
+                foundationPillConsumed, breakthroughCooldownRounds, this.spiritRootCount, this.spiritRootInitialized, this.demonicDebt);
+    }
+
+    public void restore(
+            Realm realm,
+            int trueYuan,
+            int progressRemainder,
+            int personalQi,
+            int inductionResidualQi,
+            boolean hasCompletedInduction,
+            boolean meditating,
+            int settleTickAccumulator,
+            int cycleEarnedYuan,
+            int cycleExternalRefinedQi,
+            int currentSegmentCap,
+            boolean foundationPillConsumed,
+            int breakthroughCooldownRounds,
+            int spiritRootCount,
+            boolean spiritRootInitialized,
+            int demonicDebt
+    ) {
         this.realm = realm;
         this.trueYuan = Math.max(0, trueYuan);
         this.progressRemainder = Math.max(0, progressRemainder);
@@ -228,6 +261,9 @@ public final class CultivationLedger {
         this.currentSegmentCap = currentSegmentCap > 0 ? currentSegmentCap : realm.yuanTarget();
         this.foundationPillConsumed = foundationPillConsumed;
         this.breakthroughCooldownRounds = Math.max(0, breakthroughCooldownRounds);
+        this.spiritRootCount = SpiritRootAffinityRule.clampRoots(spiritRootCount);
+        this.spiritRootInitialized = spiritRootInitialized;
+        this.demonicDebt = Math.max(0, demonicDebt);
     }
 
     public void markFoundationPillConsumed() {
@@ -302,5 +338,25 @@ public final class CultivationLedger {
     public void setCurrentSegmentCap(int cap) { this.currentSegmentCap = Math.max(0, cap); }
     public void setPersonalQi(int personalQi) {
         this.personalQi = Math.max(0, Math.min(realm.maxPersonalQi(), personalQi));
+    }
+
+    public int spiritRootCount() { return spiritRootCount; }
+    public boolean spiritRootInitialized() { return spiritRootInitialized; }
+    public void setSpiritRootCount(int spiritRootCount) {
+        this.spiritRootCount = SpiritRootAffinityRule.clampRoots(spiritRootCount);
+        this.spiritRootInitialized = true;
+    }
+
+    public int demonicDebt() { return demonicDebt; }
+    public void setDemonicDebt(int demonicDebt) {
+        this.demonicDebt = Math.max(0, demonicDebt);
+    }
+    public int incurDemonicDebt(int drawnQi) {
+        int added = DemonicDebtRule.computeDebt(drawnQi);
+        this.demonicDebt += added;
+        return added;
+    }
+    public void repayDemonicDebt(int payment) {
+        this.demonicDebt = DemonicDebtRule.repayDebt(this.demonicDebt, payment);
     }
 }
