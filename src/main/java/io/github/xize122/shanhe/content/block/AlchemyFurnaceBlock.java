@@ -34,7 +34,7 @@ import javax.annotation.Nullable;
 public final class AlchemyFurnaceBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty TIER = IntegerProperty.create("tier", 1, 3);
-    public static final IntegerProperty HEAT_BAND = IntegerProperty.create("heat_band", 0, 3);
+    public static final IntegerProperty HEAT_BAND = IntegerProperty.create("heat_band", 0, 5);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
 
     public AlchemyFurnaceBlock() {
@@ -42,7 +42,7 @@ public final class AlchemyFurnaceBlock extends BaseEntityBlock {
                 .mapColor(MapColor.TERRACOTTA_RED)
                 .strength(2.0f, 6.0f)
                 .sound(SoundType.STONE)
-                .lightLevel(state -> state.getValue(HEAT_BAND) * 4)
+                .lightLevel(state -> state.getValue(HEAT_BAND) * 3)
                 .pushReaction(PushReaction.BLOCK)
                 .noOcclusion());
         registerDefaultState(stateDefinition.any()

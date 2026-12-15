@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.content.blockentity;
 
+import io.github.xize122.shanhe.content.block.QiPillarBlock;
 import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
@@ -22,11 +23,20 @@ public final class QiPillarBlockEntity extends BlockEntity {
 
     public QiPillarRule rule() { return rule; }
 
+    public static int computeFillLevel(int storage) {
+        if (storage <= 0) return 0;
+        if (storage <= 80) return 1;
+        if (storage <= 160) return 2;
+        if (storage <= 240) return 3;
+        return 4;
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel sl) {
             EarthQiSavedData.get(sl).registerQiPillar(worldPosition);
+            syncSignal();
         }
     }
 
@@ -46,7 +56,16 @@ public final class QiPillarBlockEntity extends BlockEntity {
                 int added = rule.charge(stoneQi, round);
                 if (added > 0) {
                     if (!player.getAbilities().instabuild) {
-                        LowSpiritStoneItem.setQi(held, stoneQi - added);
+                        int remainingStoneQi = stoneQi - added;
+                        if (held.getCount() == 1) {
+                            LowSpiritStoneItem.setQi(held, remainingStoneQi);
+                        } else {
+                            held.shrink(1);
+                            ItemStack updated = LowSpiritStoneItem.createWithQi(held.getItem(), remainingStoneQi);
+                            if (!player.getInventory().add(updated)) {
+                                player.drop(updated, false);
+                            }
+                        }
                     }
                     syncSignal();
                     player.displayClientMessage(Component.translatable("message.shanhe.qi_pillar.charged",
@@ -61,7 +80,16 @@ public final class QiPillarBlockEntity extends BlockEntity {
 
     public void syncSignal() {
         if (level != null && !level.isClientSide) {
-            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            BlockState current = getBlockState();
+            if (current.getBlock() instanceof QiPillarBlock && current.hasProperty(QiPillarBlock.FILL_LEVEL)) {
+                int fill = computeFillLevel(rule.storage());
+                if (current.getValue(QiPillarBlock.FILL_LEVEL) != fill) {
+                    level.setBlock(worldPosition, current.setValue(QiPillarBlock.FILL_LEVEL, fill), 3);
+                    setChanged();
+                    return;
+                }
+            }
+            level.updateNeighbourForOutputSignal(worldPosition, current.getBlock());
             setChanged();
         }
     }

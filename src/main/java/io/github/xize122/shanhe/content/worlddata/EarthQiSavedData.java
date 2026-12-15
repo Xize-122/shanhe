@@ -2,6 +2,7 @@ package io.github.xize122.shanhe.content.worlddata;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
+import io.github.xize122.shanhe.rules.qi.VeinAndValveRule;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ public final class EarthQiSavedData extends SavedData {
     private static final String DATA_NAME = ShanheConstants.MOD_ID + "_earth_qi";
 
     private final Long2ObjectMap<EarthQiColumnRule> columns = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<VeinAndValveRule> veinPools = new Long2ObjectOpenHashMap<>();
     private final Set<BlockPos> activeQiLamps = new HashSet<>();
     private final Set<BlockPos> activeSeedlingBasins = new HashSet<>();
     private final Set<BlockPos> activeDryingRacks = new HashSet<>();
@@ -55,6 +57,17 @@ public final class EarthQiSavedData extends SavedData {
         if (rule == null) {
             rule = new EarthQiColumnRule();
             columns.put(key, rule);
+            setDirty();
+        }
+        return rule;
+    }
+
+    public VeinAndValveRule getOrCreateVeinPool(BlockPos sourcePos) {
+        long key = sourcePos.asLong();
+        VeinAndValveRule rule = veinPools.get(key);
+        if (rule == null) {
+            rule = new VeinAndValveRule();
+            veinPools.put(key, rule);
             setDirty();
         }
         return rule;
@@ -256,6 +269,17 @@ public final class EarthQiSavedData extends SavedData {
             stoveList.add(sTag);
         }
         tag.put("multiblock_owners", stoveList);
+
+        ListTag veinList = new ListTag();
+        for (Long2ObjectMap.Entry<VeinAndValveRule> entry : veinPools.long2ObjectEntrySet()) {
+            VeinAndValveRule.Snapshot vSnap = entry.getValue().toSnapshot();
+            CompoundTag vTag = new CompoundTag();
+            vTag.putLong("source_pos", entry.getLongKey());
+            vTag.putInt("storage", vSnap.storage());
+            vTag.putBoolean("lockout", vSnap.forcedLockout());
+            veinList.add(vTag);
+        }
+        tag.put("vein_pools", veinList);
         return tag;
     }
 
@@ -289,6 +313,17 @@ public final class EarthQiSavedData extends SavedData {
             if (!owned.isEmpty()) {
                 data.sancaiOwnedByFurnace.put(furnacePos, owned);
             }
+        }
+
+        ListTag veinList = tag.getList("vein_pools", Tag.TAG_COMPOUND);
+        for (int i = 0; i < veinList.size(); i++) {
+            CompoundTag vTag = veinList.getCompound(i);
+            long srcKey = vTag.getLong("source_pos");
+            VeinAndValveRule.Snapshot vSnap = new VeinAndValveRule.Snapshot(
+                    vTag.getInt("storage"),
+                    vTag.getBoolean("lockout")
+            );
+            data.veinPools.put(srcKey, VeinAndValveRule.fromSnapshot(vSnap));
         }
         return data;
     }

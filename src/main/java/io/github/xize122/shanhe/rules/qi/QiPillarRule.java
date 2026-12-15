@@ -72,6 +72,25 @@ public final class QiPillarRule {
         return taken;
     }
 
+    public int remainingChargeRoom(long roundIndex) {
+        if (storage >= ShanheConstants.QI_PILLAR_CAPACITY) return 0;
+        if (roundIndex >= 0 && lastActivityRound == roundIndex) {
+            if (!lastWasCharge) return 0;
+            return Math.min(Math.max(0, ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND - transferredThisRound),
+                    ShanheConstants.QI_PILLAR_CAPACITY - storage);
+        }
+        return Math.min(ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND, ShanheConstants.QI_PILLAR_CAPACITY - storage);
+    }
+
+    public int remainingDischargeRoom(long roundIndex) {
+        if (storage <= 0) return 0;
+        if (roundIndex >= 0 && lastActivityRound == roundIndex) {
+            if (lastWasCharge) return 0;
+            return Math.min(Math.max(0, ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND - transferredThisRound), storage);
+        }
+        return Math.min(ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND, storage);
+    }
+
     public int storage() {
         return storage;
     }

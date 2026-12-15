@@ -171,6 +171,7 @@ public final class QiLampBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         QiLampRule.Snapshot snap = rule.toSnapshot();
         tag.putInt("teaching_qi", snap.accumulatedTeachingQi());
+        tag.putInt("public_contributed_qi", snap.publicContributedQi());
         tag.putBoolean("completed_once", snap.completedOnce());
         tag.putBoolean("gathering", snap.gathering());
         if (ownerUuid != null) {
@@ -181,10 +182,13 @@ public final class QiLampBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        int teachingQi = tag.getInt("teaching_qi");
+        int pubQi = tag.contains("public_contributed_qi") ? tag.getInt("public_contributed_qi") : teachingQi;
         this.rule = QiLampRule.fromSnapshot(new QiLampRule.Snapshot(
-                tag.getInt("teaching_qi"),
+                teachingQi,
                 tag.getBoolean("completed_once"),
-                tag.getBoolean("gathering")
+                tag.getBoolean("gathering"),
+                pubQi
         ));
         this.ownerUuid = tag.hasUUID("owner_uuid") ? tag.getUUID("owner_uuid") : null;
     }

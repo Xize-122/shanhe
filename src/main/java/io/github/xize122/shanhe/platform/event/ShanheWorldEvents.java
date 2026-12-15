@@ -41,7 +41,10 @@ import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
 import io.github.xize122.shanhe.rules.qi.EarthQiDistributor;
 import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.QiLampRule;
+import io.github.xize122.shanhe.rules.qi.QiPillarRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
+import io.github.xize122.shanhe.rules.qi.RoundQiSettlementRule;
+import io.github.xize122.shanhe.rules.qi.VeinAndValveRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -401,7 +404,7 @@ public final class ShanheWorldEvents {
         }
 
         // Per-round provider output budgets (prevents multiplying per-round caps across N demands)
-        Set<BlockPos> steppedValves = new HashSet<>();
+        Set<Long> steppedVeinSources = new HashSet<>();
         Map<BlockPos, Integer> dualBudget = new HashMap<>();
         Map<BlockPos, Integer> pedestalBudget = new HashMap<>();
 
@@ -487,109 +490,156 @@ public final class ShanheWorldEvents {
 
             Map<String, Integer> grants = new HashMap<>(EarthQiDistributor.distribute(column, demands, roundIndex));
 
-            // Supplement unmet chunk demands ONCE per round per provider (strict per-round caps)
-            if (!demands.isEmpty() && (!activePedestals.isEmpty() || !activeDualPedestals.isEmpty() || !activePillars.isEmpty() || !activeValves.isEmpty())) {
-                // 1) Attached FlowValves: pool eligible deficits so each valve steps AT MOST ONCE per round
+            // Supplement unmet chunk demands and passively charge local QiPillars via unified RoundQiSettlementRule
+            List<QiPillarBlockEntity> localPillarBes = pillarsByChunk.getOrDefault(chunkKey, List.of());
+            if (!demands.isEmpty() || !localPillarBes.isEmpty()) {
+                List<FlowValveBlockEntity> matchedValveBes = new ArrayList<>();
+                List<RoundQiSettlementRule.VeinHandle> veinHandles = new ArrayList<>();
+                Map<Long, Integer> srcIndexMap = new HashMap<>();
                 for (FlowValveBlockEntity valve : activeValves) {
+                    BlockPos srcPos = valve.findAttachedVeinSourcePos();
+                    if (srcPos == null) continue;
+                    long srcKey = srcPos.asLong();
+                    if (steppedVeinSources.contains(srcKey)) continue;
                     BlockPos vPos = valve.getBlockPos();
-                    if (steppedValves.contains(vPos) || !valve.isAttachedToVeinSource()) continue;
-                    List<EarthQiDistributor.ConsumerDemand> eligible = new ArrayList<>();
-                    int totalDeficit = 0;
-                    for (EarthQiDistributor.ConsumerDemand d : demands) {
-                        int def = d.requested() - grants.getOrDefault(d.key(), 0);
-                        if (def > 0 && isNearOrSameChunk(vPos, chunkPos, parseConsumerBlockPos(d.key()))) {
-                            eligible.add(d);
-                            totalDeficit += def;
-                        }
-                    }
-                    if (totalDeficit > 0) {
-                        int drawn = valve.rule().stepRound(totalDeficit, valve.forcedAuthorized());
-                        steppedValves.add(vPos);
-                        valve.setChanged();
-                        int remaining = drawn;
-                        for (EarthQiDistributor.ConsumerDemand d : eligible) {
-                            if (remaining <= 0) break;
-                            int def = d.requested() - grants.getOrDefault(d.key(), 0);
-                            int give = Math.min(remaining, Math.max(0, def));
-                            if (give > 0) {
-                                grants.merge(d.key(), give, Integer::sum);
-                                remaining -= give;
+                    boolean matches = ChunkPos.asLong(vPos.getX() >> 4, vPos.getZ() >> 4) == chunkKey
+                            || isNearOrSameChunk(vPos, chunkPos, null);
+                    if (!matches) {
+                        for (EarthQiDistributor.ConsumerDemand d : demands) {
+                            if (isNearOrSameChunk(vPos, chunkPos, parseConsumerBlockPos(d.key()))) {
+                                matches = true;
+                                break;
                             }
                         }
                     }
+                    if (!matches) continue;
+                    Integer existingIdx = srcIndexMap.get(srcKey);
+                    if (existingIdx == null) {
+                        srcIndexMap.put(srcKey, veinHandles.size());
+                        veinHandles.add(new RoundQiSettlementRule.VeinHandle(srcKey, valve.resolveRule(), valve.forcedAuthorized()));
+                    } else if (valve.forcedAuthorized() && !veinHandles.get(existingIdx).forcedAuthorized) {
+                        veinHandles.set(existingIdx, new RoundQiSettlementRule.VeinHandle(srcKey, valve.resolveRule(), true));
+                    }
+                    matchedValveBes.add(valve);
                 }
 
-                // 2) QiPillars (capped at 8/round internally), DualPedestals (8/round), SinglePedestals (4/round)
-                for (EarthQiDistributor.ConsumerDemand demand : demands) {
-                    int current = grants.getOrDefault(demand.key(), 0);
-                    int deficit = demand.requested() - current;
-                    if (deficit <= 0) {
-                        continue;
-                    }
-                    BlockPos targetPos = parseConsumerBlockPos(demand.key());
-                    for (QiPillarBlockEntity pillar : activePillars) {
-                        if (deficit <= 0) break;
-                        if (pillar.rule().storage() <= 0) continue;
-                        BlockPos pPos = pillar.getBlockPos();
-                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
-                        int drawn = pillar.rule().discharge(deficit, roundIndex);
-                        if (drawn > 0) {
-                            grants.merge(demand.key(), drawn, Integer::sum);
-                            deficit -= drawn;
-                            pillar.syncSignal();
+                List<DualReleasePedestalBlockEntity> matchedDualBes = new ArrayList<>();
+                List<RoundQiSettlementRule.DualPedestalHandle> dualHandles = new ArrayList<>();
+                for (DualReleasePedestalBlockEntity dual : activeDualPedestals) {
+                    BlockPos pPos = dual.getBlockPos();
+                    boolean matches = isNearOrSameChunk(pPos, chunkPos, null);
+                    if (!matches) {
+                        for (EarthQiDistributor.ConsumerDemand d : demands) {
+                            if (isNearOrSameChunk(pPos, chunkPos, parseConsumerBlockPos(d.key()))) {
+                                matches = true;
+                                break;
+                            }
                         }
                     }
-                    for (DualReleasePedestalBlockEntity dual : activeDualPedestals) {
-                        if (deficit <= 0) break;
-                        if (dual.rule().totalStoneQi() <= 0) continue;
-                        BlockPos pPos = dual.getBlockPos();
-                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
-                        int remCap = dualBudget.getOrDefault(pPos, ShanheConstants.DUAL_PEDESTAL_OUTPUT_PER_ROUND);
-                        if (remCap <= 0) continue;
-                        int released = dual.rule().stepRelease(Math.min(deficit, remCap));
-                        if (released > 0) {
-                            dualBudget.put(pPos, remCap - released);
-                            grants.merge(demand.key(), released, Integer::sum);
-                            deficit -= released;
-                            dual.syncSignal();
+                    if (!matches) continue;
+                    int remCap = dualBudget.getOrDefault(pPos, ShanheConstants.DUAL_PEDESTAL_OUTPUT_PER_ROUND);
+                    matchedDualBes.add(dual);
+                    dualHandles.add(new RoundQiSettlementRule.DualPedestalHandle(dual.rule(), remCap));
+                }
+
+                List<ReleasePedestalBlockEntity> matchedSingleBes = new ArrayList<>();
+                List<RoundQiSettlementRule.SinglePedestalHandle> singleHandles = new ArrayList<>();
+                for (ReleasePedestalBlockEntity pedestal : activePedestals) {
+                    BlockPos pPos = pedestal.getBlockPos();
+                    boolean matches = isNearOrSameChunk(pPos, chunkPos, null);
+                    if (!matches) {
+                        for (EarthQiDistributor.ConsumerDemand d : demands) {
+                            if (isNearOrSameChunk(pPos, chunkPos, parseConsumerBlockPos(d.key()))) {
+                                matches = true;
+                                break;
+                            }
                         }
                     }
-                    for (ReleasePedestalBlockEntity pedestal : activePedestals) {
-                        if (deficit <= 0) break;
-                        if (!pedestal.rule().hasStone() || pedestal.rule().stoneQi() <= 0) continue;
-                        BlockPos pPos = pedestal.getBlockPos();
-                        if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
-                        int remCap = pedestalBudget.getOrDefault(pPos, ShanheConstants.RELEASE_PEDESTAL_OUTPUT_PER_ROUND);
-                        if (remCap <= 0) continue;
-                        int released = pedestal.rule().stepRelease(Math.min(deficit, remCap));
-                        if (released > 0) {
-                            pedestalBudget.put(pPos, remCap - released);
-                            grants.merge(demand.key(), released, Integer::sum);
-                            deficit -= released;
-                            pedestal.syncBlockState();
-                            pedestal.setChanged();
+                    if (!matches) continue;
+                    int remCap = pedestalBudget.getOrDefault(pPos, ShanheConstants.RELEASE_PEDESTAL_OUTPUT_PER_ROUND);
+                    matchedSingleBes.add(pedestal);
+                    singleHandles.add(new RoundQiSettlementRule.SinglePedestalHandle(pedestal.rule(), remCap));
+                }
+
+                List<QiPillarBlockEntity> matchedPillarBes = new ArrayList<>();
+                List<QiPillarRule> matchedPillarRules = new ArrayList<>();
+                for (QiPillarBlockEntity pillar : activePillars) {
+                    BlockPos pPos = pillar.getBlockPos();
+                    boolean matches = isNearOrSameChunk(pPos, chunkPos, null);
+                    if (!matches) {
+                        for (EarthQiDistributor.ConsumerDemand d : demands) {
+                            if (isNearOrSameChunk(pPos, chunkPos, parseConsumerBlockPos(d.key()))) {
+                                matches = true;
+                                break;
+                            }
                         }
+                    }
+                    if (!matches) continue;
+                    matchedPillarBes.add(pillar);
+                    matchedPillarRules.add(pillar.rule());
+                }
+
+                List<QiPillarRule> localPillarRules = new ArrayList<>(localPillarBes.size());
+                for (QiPillarBlockEntity p : localPillarBes) {
+                    localPillarRules.add(p.rule());
+                }
+
+                int[] prevPillarStorage = new int[matchedPillarBes.size()];
+                for (int i = 0; i < matchedPillarBes.size(); i++) {
+                    prevPillarStorage[i] = matchedPillarBes.get(i).rule().storage();
+                }
+                int[] prevLocalStorage = new int[localPillarBes.size()];
+                for (int i = 0; i < localPillarBes.size(); i++) {
+                    prevLocalStorage[i] = localPillarBes.get(i).rule().storage();
+                }
+
+                RoundQiSettlementRule.settleLocalProviders(
+                        column, demands, grants, veinHandles, dualHandles, singleHandles,
+                        matchedPillarRules, localPillarRules, roundIndex
+                );
+
+                for (RoundQiSettlementRule.VeinHandle vh : veinHandles) {
+                    if (vh.stepped) {
+                        steppedVeinSources.add(vh.sourceKey);
                     }
                 }
-            }
-
-            // Passive charging of QiPillars in this chunk using spare normal earth-qi allowance
-            int spareEarth = column.remainingNormalAllowance();
-            if (spareEarth > 0) {
-                for (QiPillarBlockEntity pillar : pillarsByChunk.getOrDefault(chunkKey, List.of())) {
-                    if (spareEarth <= 0) break;
-                    if (pillar.rule().storage() >= ShanheConstants.QI_PILLAR_CAPACITY) continue;
-                    int want = Math.min(spareEarth, ShanheConstants.QI_PILLAR_CAPACITY - pillar.rule().storage());
-                    int pulled = column.drawNormal(want);
-                    if (pulled > 0) {
-                        int charged = pillar.rule().charge(pulled, roundIndex);
-                        if (charged < pulled) {
-                            column.returnQiToWorld(pulled - charged);
-                        }
-                        if (charged > 0) {
-                            pillar.syncSignal();
-                        }
-                        spareEarth = column.remainingNormalAllowance();
+                for (FlowValveBlockEntity valve : matchedValveBes) {
+                    BlockPos sPos = valve.findAttachedVeinSourcePos();
+                    if (sPos != null && steppedVeinSources.contains(sPos.asLong())) {
+                        valve.setChanged();
+                    }
+                }
+                for (int i = 0; i < matchedDualBes.size(); i++) {
+                    DualReleasePedestalBlockEntity dual = matchedDualBes.get(i);
+                    RoundQiSettlementRule.DualPedestalHandle h = dualHandles.get(i);
+                    BlockPos pPos = dual.getBlockPos();
+                    int prev = dualBudget.getOrDefault(pPos, ShanheConstants.DUAL_PEDESTAL_OUTPUT_PER_ROUND);
+                    if (h.remainingBudget != prev) {
+                        dualBudget.put(pPos, h.remainingBudget);
+                        dual.syncSignal();
+                    }
+                }
+                for (int i = 0; i < matchedSingleBes.size(); i++) {
+                    ReleasePedestalBlockEntity pedestal = matchedSingleBes.get(i);
+                    RoundQiSettlementRule.SinglePedestalHandle h = singleHandles.get(i);
+                    BlockPos pPos = pedestal.getBlockPos();
+                    int prev = pedestalBudget.getOrDefault(pPos, ShanheConstants.RELEASE_PEDESTAL_OUTPUT_PER_ROUND);
+                    if (h.remainingBudget != prev) {
+                        pedestalBudget.put(pPos, h.remainingBudget);
+                        pedestal.syncBlockState();
+                        pedestal.setChanged();
+                    }
+                }
+                for (int i = 0; i < matchedPillarBes.size(); i++) {
+                    QiPillarBlockEntity p = matchedPillarBes.get(i);
+                    if (p.rule().storage() != prevPillarStorage[i]) {
+                        p.syncSignal();
+                    }
+                }
+                for (int i = 0; i < localPillarBes.size(); i++) {
+                    QiPillarBlockEntity p = localPillarBes.get(i);
+                    if (p.rule().storage() != prevLocalStorage[i]) {
+                        p.syncSignal();
                     }
                 }
             }
@@ -709,11 +759,11 @@ public final class ShanheWorldEvents {
                             pulled += farCol.drawNormal(maxRelay);
                             if (pulled < maxRelay) {
                                 for (FlowValveBlockEntity valve : activeValves) {
+                                    BlockPos srcPos = valve.findAttachedVeinSourcePos();
                                     BlockPos vPos = valve.getBlockPos();
-                                    if (!steppedValves.contains(vPos) && valve.isAttachedToVeinSource()
-                                            && vPos.distManhattan(farPos) <= 6) {
-                                        int vDrawn = valve.rule().stepRound(maxRelay - pulled, valve.forcedAuthorized());
-                                        steppedValves.add(vPos);
+                                    if (srcPos != null && !steppedVeinSources.contains(srcPos.asLong()) && vPos.distManhattan(farPos) <= 6) {
+                                        int vDrawn = valve.resolveRule().stepRound(maxRelay - pulled, valve.forcedAuthorized());
+                                        steppedVeinSources.add(srcPos.asLong());
                                         valve.setChanged();
                                         pulled += vDrawn;
                                         break;
@@ -814,10 +864,11 @@ public final class ShanheWorldEvents {
                 }
                 if (supplied < 5) {
                     for (FlowValveBlockEntity valve : activeValves) {
+                        BlockPos srcPos = valve.findAttachedVeinSourcePos();
                         BlockPos vPos = valve.getBlockPos();
-                        if (!steppedValves.contains(vPos) && valve.isAttachedToVeinSource() && vPos.distManhattan(cPos) <= 2) {
-                            supplied = valve.rule().stepRound(5, valve.forcedAuthorized());
-                            steppedValves.add(vPos);
+                        if (srcPos != null && !steppedVeinSources.contains(srcPos.asLong()) && vPos.distManhattan(cPos) <= 2) {
+                            supplied = valve.resolveRule().stepRound(5, valve.forcedAuthorized());
+                            steppedVeinSources.add(srcPos.asLong());
                             valve.setChanged();
                             if (supplied > 0) break;
                         }
@@ -828,16 +879,19 @@ public final class ShanheWorldEvents {
             }
         }
 
-        // Charge adjacent QiPillars from unstepped attached FlowValves (and run single idle recovery on unused attached valves)
+        // Charge adjacent QiPillars from unstepped attached FlowValves (and run single idle recovery on unused attached vein sources)
         for (FlowValveBlockEntity valve : activeValves) {
+            BlockPos srcPos = valve.findAttachedVeinSourcePos();
+            if (srcPos == null) continue;
+            long srcKey = srcPos.asLong();
+            if (steppedVeinSources.contains(srcKey)) continue;
             BlockPos vPos = valve.getBlockPos();
-            if (steppedValves.contains(vPos) || !valve.isAttachedToVeinSource()) continue;
             int chargedTotal = 0;
             for (QiPillarBlockEntity pillar : activePillars) {
                 if (vPos.distManhattan(pillar.getBlockPos()) <= 2 && pillar.rule().storage() < ShanheConstants.QI_PILLAR_CAPACITY) {
                     int want = Math.min(ShanheConstants.SMALL_VEIN_NORMAL_OUTPUT, ShanheConstants.QI_PILLAR_CAPACITY - pillar.rule().storage());
-                    int pulled = valve.rule().stepRound(want, false);
-                    steppedValves.add(vPos);
+                    int pulled = valve.resolveRule().stepRound(want, false);
+                    steppedVeinSources.add(srcKey);
                     valve.setChanged();
                     if (pulled > 0) {
                         chargedTotal = pillar.rule().charge(pulled, roundIndex);
@@ -846,9 +900,9 @@ public final class ShanheWorldEvents {
                     break;
                 }
             }
-            if (!steppedValves.contains(vPos)) {
-                valve.rule().stepRound(0, false);
-                steppedValves.add(vPos);
+            if (!steppedVeinSources.contains(srcKey)) {
+                valve.resolveRule().stepRound(0, false);
+                steppedVeinSources.add(srcKey);
                 valve.setChanged();
             }
         }

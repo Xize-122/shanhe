@@ -8,7 +8,11 @@ import io.github.xize122.shanhe.api.ShanheConstants;
  * - Chunk unload/reload MUST ONLY serialize/restore via {@link #toSnapshot()} / {@link #fromSnapshot(Snapshot)}.
  */
 public final class QiLampRule {
-    public record Snapshot(int accumulatedTeachingQi, boolean completedOnce, boolean gathering) {}
+    public record Snapshot(int accumulatedTeachingQi, boolean completedOnce, boolean gathering, int publicContributedQi) {
+        public Snapshot(int accumulatedTeachingQi, boolean completedOnce, boolean gathering) {
+            this(accumulatedTeachingQi, completedOnce, gathering, accumulatedTeachingQi);
+        }
+    }
 
     public record StepResult(
             int publicDeducted,
@@ -20,15 +24,21 @@ public final class QiLampRule {
     public record InductionResult(int returnedToWorld, int grantedPersonalResidual) {}
 
     private int accumulatedTeachingQi;
+    private int publicContributedQi;
     private boolean completedOnce;
     private boolean gathering;
 
     public QiLampRule() {
-        this(0, false, false);
+        this(0, false, false, 0);
     }
 
     public QiLampRule(int accumulatedTeachingQi, boolean completedOnce, boolean gathering) {
+        this(accumulatedTeachingQi, completedOnce, gathering, accumulatedTeachingQi);
+    }
+
+    public QiLampRule(int accumulatedTeachingQi, boolean completedOnce, boolean gathering, int publicContributedQi) {
         this.accumulatedTeachingQi = Math.max(0, Math.min(ShanheConstants.QI_LAMP_TEACHING_TARGET, accumulatedTeachingQi));
+        this.publicContributedQi = Math.max(0, Math.min(this.accumulatedTeachingQi, publicContributedQi));
         this.completedOnce = completedOnce;
         this.gathering = gathering && !completedOnce && this.accumulatedTeachingQi < ShanheConstants.QI_LAMP_TEACHING_TARGET;
     }
@@ -84,6 +94,7 @@ public final class QiLampRule {
             personalGuaranteeUsed = Math.min(ShanheConstants.PERSONAL_GUARANTEE_PER_ROUND, remaining);
         }
         accumulatedTeachingQi += publicDeducted + personalGuaranteeUsed;
+        publicContributedQi += publicDeducted;
         if (accumulatedTeachingQi >= ShanheConstants.QI_LAMP_TEACHING_TARGET) {
             gathering = false;
         }
@@ -103,11 +114,16 @@ public final class QiLampRule {
         if (!isReadyToComplete()) {
             return new InductionResult(0, 0);
         }
+        int returnedToWorld = Math.min(
+                ShanheConstants.QI_LAMP_TEACHING_RETURN,
+                Math.max(0, publicContributedQi - ShanheConstants.QI_LAMP_TEACHING_KEPT)
+        );
         accumulatedTeachingQi = 0;
+        publicContributedQi = 0;
         completedOnce = true;
         gathering = false;
         return new InductionResult(
-                ShanheConstants.QI_LAMP_TEACHING_RETURN,
+                returnedToWorld,
                 ShanheConstants.QI_LAMP_TEACHING_KEPT
         );
     }
@@ -118,7 +134,12 @@ public final class QiLampRule {
      */
     public void disperseOnBreak() {
         accumulatedTeachingQi = 0;
+        publicContributedQi = 0;
         gathering = false;
+    }
+
+    public int publicContributedQi() {
+        return publicContributedQi;
     }
 
     public int accumulatedTeachingQi() {
@@ -160,10 +181,10 @@ public final class QiLampRule {
     }
 
     public Snapshot toSnapshot() {
-        return new Snapshot(accumulatedTeachingQi, completedOnce, gathering);
+        return new Snapshot(accumulatedTeachingQi, completedOnce, gathering, publicContributedQi);
     }
 
     public static QiLampRule fromSnapshot(Snapshot snapshot) {
-        return new QiLampRule(snapshot.accumulatedTeachingQi(), snapshot.completedOnce(), snapshot.gathering());
+        return new QiLampRule(snapshot.accumulatedTeachingQi(), snapshot.completedOnce(), snapshot.gathering(), snapshot.publicContributedQi());
     }
 }

@@ -1,7 +1,24 @@
 {
-    "variants":  {
-                     "":  {
-                              "model":  "shanhe:block/qi_pillar"
-                          }
-                 }
+  "variants": {
+    "facing=north,fill_level=0": { "model": "shanhe:block/qi_pillar_0" },
+    "facing=east,fill_level=0": { "model": "shanhe:block/qi_pillar_0", "y": 90 },
+    "facing=south,fill_level=0": { "model": "shanhe:block/qi_pillar_0", "y": 180 },
+    "facing=west,fill_level=0": { "model": "shanhe:block/qi_pillar_0", "y": 270 },
+    "facing=north,fill_level=1": { "model": "shanhe:block/qi_pillar_1" },
+    "facing=east,fill_level=1": { "model": "shanhe:block/qi_pillar_1", "y": 90 },
+    "facing=south,fill_level=1": { "model": "shanhe:block/qi_pillar_1", "y": 180 },
+    "facing=west,fill_level=1": { "model": "shanhe:block/qi_pillar_1", "y": 270 },
+    "facing=north,fill_level=2": { "model": "shanhe:block/qi_pillar_2" },
+    "facing=east,fill_level=2": { "model": "shanhe:block/qi_pillar_2", "y": 90 },
+    "facing=south,fill_level=2": { "model": "shanhe:block/qi_pillar_2", "y": 180 },
+    "facing=west,fill_level=2": { "model": "shanhe:block/qi_pillar_2", "y": 270 },
+    "facing=north,fill_level=3": { "model": "shanhe:block/qi_pillar_3" },
+    "facing=east,fill_level=3": { "model": "shanhe:block/qi_pillar_3", "y": 90 },
+    "facing=south,fill_level=3": { "model": "shanhe:block/qi_pillar_3", "y": 180 },
+    "facing=west,fill_level=3": { "model": "shanhe:block/qi_pillar_3", "y": 270 },
+    "facing=north,fill_level=4": { "model": "shanhe:block/qi_pillar_4" },
+    "facing=east,fill_level=4": { "model": "shanhe:block/qi_pillar_4", "y": 90 },
+    "facing=south,fill_level=4": { "model": "shanhe:block/qi_pillar_4", "y": 180 },
+    "facing=west,fill_level=4": { "model": "shanhe:block/qi_pillar_4", "y": 270 }
+  }
 }

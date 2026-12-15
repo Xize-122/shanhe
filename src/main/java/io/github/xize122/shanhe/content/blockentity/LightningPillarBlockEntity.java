@@ -29,13 +29,24 @@ public final class LightningPillarBlockEntity extends BlockEntity {
                 int used = rule.consumeCharge(16);
                 if (used > 0) {
                     int gained = Math.min(12, room);
-                    LowSpiritStoneItem.setQi(held, qi + gained);
+                    int nextQi = qi + gained;
+                    if (!player.getAbilities().instabuild) {
+                        if (held.getCount() == 1) {
+                            LowSpiritStoneItem.setQi(held, nextQi);
+                        } else {
+                            held.shrink(1);
+                            ItemStack charged = LowSpiritStoneItem.createWithQi(held.getItem(), nextQi);
+                            if (!player.getInventory().add(charged)) {
+                                player.drop(charged, false);
+                            }
+                        }
+                    }
                     setChanged();
                     if (level != null) {
                         level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
                     }
                     player.displayClientMessage(Component.translatable("message.shanhe.lightning_pillar.discharged",
-                            gained, qi + gained, rule.storedCharge()), true);
+                            gained, nextQi, rule.storedCharge()), true);
                     return;
                 }
             }

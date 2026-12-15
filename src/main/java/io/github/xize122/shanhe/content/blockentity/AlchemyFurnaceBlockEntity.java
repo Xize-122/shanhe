@@ -512,7 +512,8 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         if (!(current.getBlock() instanceof AlchemyFurnaceBlock)) {
             return;
         }
-        int heatBand = rule.currentTemp() <= 0 ? 0 : (rule.currentTemp() <= 7 ? 1 : (rule.currentTemp() <= 11 ? 2 : 3));
+        int temp = rule.currentTemp();
+        int heatBand = temp <= 0 ? 0 : (temp <= 3 ? 1 : (temp <= 7 ? 2 : (temp <= 11 ? 3 : (temp <= 14 ? 4 : 5))));
         BlockState updated = current
                 .setValue(AlchemyFurnaceBlock.TIER, rule.furnaceTier())
                 .setValue(AlchemyFurnaceBlock.HEAT_BAND, heatBand);

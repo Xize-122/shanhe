@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
+
 public final class FlowValveBlockEntity extends BlockEntity {
     private VeinAndValveRule rule = new VeinAndValveRule();
     private boolean forcedAuthorized = false;
@@ -21,18 +23,45 @@ public final class FlowValveBlockEntity extends BlockEntity {
         super(ShanheBlockEntities.FLOW_VALVE.get(), pos, state);
     }
 
-    public VeinAndValveRule rule() { return rule; }
+    public VeinAndValveRule rule() { return resolveRule(); }
     public boolean forcedAuthorized() { return forcedAuthorized; }
 
-    public boolean isAttachedToVeinSource() {
-        if (level == null) return false;
+    @Nullable
+    public BlockPos findAttachedVeinSourcePos() {
+        if (level == null) return null;
         for (Direction d : Direction.values()) {
-            BlockState st = level.getBlockState(worldPosition.relative(d));
-            if (st.is(ShanheBlocks.VEIN_TAP_STONE.get()) || st.is(ShanheBlocks.VEIN_CORE.get())) {
-                return true;
+            BlockPos adj = worldPosition.relative(d);
+            if (level.getBlockState(adj).is(ShanheBlocks.VEIN_CORE.get())) {
+                return adj.immutable();
             }
         }
-        return false;
+        for (Direction d : Direction.values()) {
+            BlockPos adj = worldPosition.relative(d);
+            if (level.getBlockState(adj).is(ShanheBlocks.VEIN_TAP_STONE.get())) {
+                for (Direction d2 : Direction.values()) {
+                    BlockPos core = adj.relative(d2);
+                    if (level.getBlockState(core).is(ShanheBlocks.VEIN_CORE.get())) {
+                        return core.immutable();
+                    }
+                }
+                return adj.immutable();
+            }
+        }
+        return null;
+    }
+
+    public VeinAndValveRule resolveRule() {
+        if (level instanceof ServerLevel sl) {
+            BlockPos src = findAttachedVeinSourcePos();
+            if (src != null) {
+                return EarthQiSavedData.get(sl).getOrCreateVeinPool(src);
+            }
+        }
+        return rule;
+    }
+
+    public boolean isAttachedToVeinSource() {
+        return findAttachedVeinSourcePos() != null;
     }
 
     @Override
@@ -63,12 +92,13 @@ public final class FlowValveBlockEntity extends BlockEntity {
         }
         player.displayClientMessage(Component.translatable(
                 forcedAuthorized ? "message.shanhe.flow_valve.forced_on" : "message.shanhe.flow_valve.forced_off",
-                rule.storage()), true);
+                resolveRule().storage()), true);
     }
 
     public int comparatorOutput() {
-        if (rule.isForcedLockout()) return 15;
-        return Math.max(0, Math.min(14, rule.storage() * 14 / 360));
+        VeinAndValveRule active = resolveRule();
+        if (active.isForcedLockout()) return 15;
+        return Math.max(0, Math.min(14, active.storage() * 14 / 360));
     }
 
     @Override
