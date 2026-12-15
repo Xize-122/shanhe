@@ -21,7 +21,7 @@ import java.util.Set;
  */
 public final class XuanhuoForgeValidator {
     private static final int[][] CORNERS = { {-1, -1}, {1, -1}, {-1, 1}, {1, 1} };
-    private static final int[][] OUTER_CORNERS = { {-2, -2}, {2, -2}, {-2, 2}, {2, 2} };
+    private static final int[][] OUTER_CARDINALS = { {-2, 0}, {2, 0}, {0, -2}, {0, 2} };
 
     private XuanhuoForgeValidator() {}
 
@@ -30,17 +30,26 @@ public final class XuanhuoForgeValidator {
             BlockPos furnacePos,
             ForgingFurnaceBlockEntity furnace
     ) {
+        return validateAndApply(level, furnacePos, furnace, null);
+    }
+
+    public static XuanhuoForgeRule.ValidationResult validateAndApply(
+            ServerLevel level,
+            BlockPos furnacePos,
+            ForgingFurnaceBlockEntity furnace,
+            @javax.annotation.Nullable BlockPos ignoredBrokenPos
+    ) {
         EarthQiSavedData data = EarthQiSavedData.get(level);
         BlockPos baseCenter = furnacePos.below();
         Set<BlockPos> keys = new HashSet<>();
 
-        BlockState below = level.getBlockState(baseCenter);
+        BlockState below = baseCenter.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(baseCenter);
         boolean hasBottomHeat = below.getBlock() instanceof CampfireBlock || below.is(Blocks.LAVA) || below.is(Blocks.MAGMA_BLOCK);
 
         int innerRef = 0;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos p = baseCenter.relative(d);
-            if (level.getBlockState(p).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
+            if (!p.equals(ignoredBrokenPos) && level.getBlockState(p).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
                 innerRef++;
                 keys.add(p.immutable());
             }
@@ -48,7 +57,7 @@ public final class XuanhuoForgeValidator {
         int innerHeavy = 0;
         for (int[] c : CORNERS) {
             BlockPos p = baseCenter.offset(c[0], 0, c[1]);
-            BlockState st = level.getBlockState(p);
+            BlockState st = p.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(p);
             if (st.is(BlockTags.STONE_BRICKS) || st.is(Blocks.DEEPSLATE_BRICKS)
                     || st.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || st.is(Blocks.NETHER_BRICKS)) {
                 innerHeavy++;
@@ -61,7 +70,7 @@ public final class XuanhuoForgeValidator {
         int wires = 0;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos adj = furnacePos.relative(d);
-            BlockState st = level.getBlockState(adj);
+            BlockState st = adj.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(adj);
             if (st.is(ShanheBlocks.FORGING_ANVIL.get())) { hasAnvil = true; keys.add(adj.immutable()); }
             if (st.is(ShanheBlocks.SPRING_QUENCH_TROUGH.get()) || st.is(Blocks.POWDER_SNOW_CAULDRON) || st.is(Blocks.WATER_CAULDRON)) {
                 hasQuench = true;
@@ -72,27 +81,28 @@ public final class XuanhuoForgeValidator {
             for (int dz = -2; dz <= 2; dz++) {
                 if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
                     BlockPos wireCheck = furnacePos.offset(dx, 0, dz);
-                    if (level.getBlockState(wireCheck).is(ShanheBlocks.SPIRIT_COPPER_WIRE.get())) {
+                    if (!wireCheck.equals(ignoredBrokenPos) && level.getBlockState(wireCheck).is(ShanheBlocks.SPIRIT_COPPER_WIRE.get())) {
                         wires++;
                         keys.add(wireCheck.immutable());
                     }
                     BlockPos aboveFlue = furnacePos.offset(dx / 2, 1, dz / 2);
-                    if ((Math.abs(dx) == 2 || Math.abs(dz) == 2) && level.getBlockState(aboveFlue).is(ShanheBlocks.SPIRIT_FLUE.get())) {
+                    if (!aboveFlue.equals(ignoredBrokenPos) && level.getBlockState(aboveFlue).is(ShanheBlocks.SPIRIT_FLUE.get())) {
                         if (keys.add(aboveFlue.immutable())) flues++;
                     }
                 }
             }
         }
         BlockPos aboveCenter = furnacePos.above();
-        if (level.getBlockState(aboveCenter).is(ShanheBlocks.SPIRIT_FLUE.get())) {
+        if (!aboveCenter.equals(ignoredBrokenPos) && level.getBlockState(aboveCenter).is(ShanheBlocks.SPIRIT_FLUE.get())) {
             flues++;
             keys.add(aboveCenter.immutable());
         }
 
+        // Per docs/17-multiblocks-sanctuary.md §3.2: 4 spirit_gold_base at cardinal midpoints (+-2, 0) & (0, +-2)
         int goldBases = 0;
-        for (int[] c : OUTER_CORNERS) {
+        for (int[] c : OUTER_CARDINALS) {
             BlockPos p = baseCenter.offset(c[0], 0, c[1]);
-            if (level.getBlockState(p).is(ShanheBlocks.SPIRIT_GOLD_BASE.get())) {
+            if (!p.equals(ignoredBrokenPos) && level.getBlockState(p).is(ShanheBlocks.SPIRIT_GOLD_BASE.get())) {
                 goldBases++;
                 keys.add(p.immutable());
             }
@@ -100,9 +110,11 @@ public final class XuanhuoForgeValidator {
         int outerBricks = 0;
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
-                if ((Math.abs(dx) == 2 || Math.abs(dz) == 2) && !(Math.abs(dx) == 2 && Math.abs(dz) == 2)) {
+                boolean isOuter = (Math.abs(dx) == 2 || Math.abs(dz) == 2);
+                boolean isCardinalMid = (dx == 0 && Math.abs(dz) == 2) || (dz == 0 && Math.abs(dx) == 2);
+                if (isOuter && !isCardinalMid) {
                     BlockPos p = baseCenter.offset(dx, 0, dz);
-                    BlockState st = level.getBlockState(p);
+                    BlockState st = p.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(p);
                     if (st.is(BlockTags.STONE_BRICKS) || st.is(Blocks.DEEPSLATE_BRICKS)
                             || st.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || st.is(Blocks.NETHER_BRICKS)) {
                         outerBricks++;
@@ -114,7 +126,7 @@ public final class XuanhuoForgeValidator {
         int upperRef = 0;
         for (int[] c : CORNERS) {
             BlockPos up = furnacePos.offset(c[0], 1, c[1]);
-            if (level.getBlockState(up).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
+            if (!up.equals(ignoredBrokenPos) && level.getBlockState(up).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
                 upperRef++;
                 keys.add(up.immutable());
             }
@@ -137,22 +149,22 @@ public final class XuanhuoForgeValidator {
         } else {
             data.unbindSancaiStove(furnacePos);
         }
+        data.markModified();
         furnace.rule().setFurnaceTier(res.resultingTier());
         furnace.syncBlockState();
         furnace.setChanged();
         return res;
     }
 
-    public static void revalidateAfterChange(ServerLevel level, ForgingFurnaceBlockEntity furnace) {
-        if (furnace.rule().furnaceTier() > 2) {
-            furnace.rule().setFurnaceTier(2);
-            furnace.syncBlockState();
-            furnace.setChanged();
-        } else {
-            EarthQiSavedData.get(level).unbindSancaiStove(furnace.getBlockPos());
-            furnace.rule().setFurnaceTier(1);
-            furnace.syncBlockState();
-            furnace.setChanged();
+    public static void revalidateAfterChange(ServerLevel level, BlockPos brokenPos, ForgingFurnaceBlockEntity furnace) {
+        EarthQiSavedData data = EarthQiSavedData.get(level);
+        BlockPos furnacePos = furnace.getBlockPos();
+        BlockPos owner = data.ownerOfKeyBlock(brokenPos);
+        boolean isOwned = furnacePos.equals(owner);
+        boolean isBottomHeat = brokenPos.equals(furnacePos.below());
+        if (!isOwned && !isBottomHeat) {
+            return;
         }
+        validateAndApply(level, furnacePos, furnace, brokenPos);
     }
 }

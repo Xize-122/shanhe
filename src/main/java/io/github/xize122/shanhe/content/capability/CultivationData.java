@@ -1,6 +1,7 @@
 package io.github.xize122.shanhe.content.capability;
 
 import io.github.xize122.shanhe.rules.qi.CultivationLedger;
+import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -9,12 +10,23 @@ import javax.annotation.Nullable;
 
 public final class CultivationData implements ICultivationData {
     private CultivationLedger ledger = new CultivationLedger();
+    private GoldenCoreBreakthroughRule goldenCoreChallenge = new GoldenCoreBreakthroughRule();
     @Nullable
     private BlockPos meditationAnchor;
 
     @Override
     public CultivationLedger ledger() {
         return ledger;
+    }
+
+    @Override
+    public GoldenCoreBreakthroughRule goldenCoreChallenge() {
+        return goldenCoreChallenge;
+    }
+
+    @Override
+    public void resetGoldenCoreChallenge() {
+        this.goldenCoreChallenge = new GoldenCoreBreakthroughRule();
     }
 
     @Override
@@ -81,6 +93,7 @@ public final class CultivationData implements ICultivationData {
     @Override
     public void copyFrom(ICultivationData other, boolean isWasDeath) {
         this.ledger = other.ledger().copyForClone(isWasDeath);
+        this.goldenCoreChallenge = new GoldenCoreBreakthroughRule();
         this.meditationAnchor = null;
     }
 }

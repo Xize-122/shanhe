@@ -112,6 +112,11 @@ public final class SpiritCropBlock extends CropBlock {
         if (!below.hasProperty(FarmBlock.MOISTURE) || below.getValue(FarmBlock.MOISTURE) <= 0) {
             return;
         }
+        if (below.is(ShanheBlocks.SPIRIT_FARMLAND.get()) && below.getValue(SpiritFarmlandBlock.QI_INFUSED) > 0) {
+            level.setBlock(pos.below(), below.setValue(SpiritFarmlandBlock.QI_INFUSED, below.getValue(SpiritFarmlandBlock.QI_INFUSED) - 1), 2);
+            level.setBlock(pos, getStateForAge(age + 1), 2);
+            return;
+        }
         EarthQiSavedData data = EarthQiSavedData.get(level);
         EarthQiColumnRule column = data.getOrCreateColumn(new ChunkPos(pos));
         column.beginRound(data.currentRound());

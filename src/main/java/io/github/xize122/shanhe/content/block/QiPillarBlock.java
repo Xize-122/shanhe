@@ -47,7 +47,7 @@ public final class QiPillarBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof QiPillarBlockEntity be) {
-            be.interact(sp);
+            be.interact(sp, player.getItemInHand(hand));
         }
         return InteractionResult.CONSUME;
     }

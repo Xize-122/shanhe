@@ -1,5 +1,6 @@
 package io.github.xize122.shanhe.platform.event;
 
+import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
@@ -17,29 +18,42 @@ import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
 import io.github.xize122.shanhe.content.capability.ICultivationData;
+import io.github.xize122.shanhe.content.item.CrudeCoreEmbryoItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
+import io.github.xize122.shanhe.platform.command.ShanheCommands;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
+import io.github.xize122.shanhe.platform.registry.ShanheBlocks;
 import io.github.xize122.shanhe.platform.registry.ShanheItems;
 import io.github.xize122.shanhe.rules.herb.FreshnessRule;
 import io.github.xize122.shanhe.rules.qi.CultivationLedger;
 import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
 import io.github.xize122.shanhe.rules.qi.EarthQiDistributor;
+import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.QiLampRule;
+import io.github.xize122.shanhe.rules.qi.Realm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -50,9 +64,57 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public final class ShanheWorldEvents {
+    private static final UUID REALM_HEALTH_MODIFIER_UUID = UUID.fromString("7f1e88a4-6a12-4c9b-9b4a-55d1c0a90101");
+
     private ShanheWorldEvents() {}
+
+    public static void applyRealmHealthModifier(ServerPlayer player, Realm realm) {
+        AttributeInstance attr = player.getAttribute(Attributes.MAX_HEALTH);
+        if (attr == null) return;
+        attr.removeModifier(REALM_HEALTH_MODIFIER_UUID);
+        double bonus = Math.max(0.0, realm.maxHealth() - 20.0);
+        if (bonus > 0.0) {
+            attr.addPermanentModifier(new AttributeModifier(
+                    REALM_HEALTH_MODIFIER_UUID,
+                    "shanhe_realm_max_health",
+                    bonus,
+                    AttributeModifier.Operation.ADDITION
+            ));
+        }
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        ShanheCommands.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!player.isShiftKeyDown()) return;
+        ItemStack held = event.getItemStack();
+        if (!held.is(ShanheItems.NATURAL_CRYSTAL_SHARD.get())) return;
+        BlockPos pos = event.getPos();
+        BlockState state = event.getLevel().getBlockState(pos);
+        if (state.is(Blocks.FARMLAND)) {
+            int moisture = state.getValue(FarmBlock.MOISTURE);
+            event.getLevel().setBlock(pos, ShanheBlocks.SPIRIT_FARMLAND.get().defaultBlockState()
+                    .setValue(FarmBlock.MOISTURE, moisture), 3);
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            player.displayClientMessage(Component.translatable("message.shanhe.spirit_farmland.infused"), true);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         event.register(ICultivationData.class);
@@ -86,6 +148,7 @@ public final class ShanheWorldEvents {
                     int roots = 1 + Math.floorMod(player.getUUID().hashCode(), 5);
                     cap.ledger().setSpiritRootCount(roots);
                 }
+                applyRealmHealthModifier(player, cap.ledger().realm());
             });
             syncPlayer(player);
         }
@@ -94,6 +157,8 @@ public final class ShanheWorldEvents {
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap ->
+                    applyRealmHealthModifier(player, cap.ledger().realm()));
             syncPlayer(player);
         }
     }
@@ -104,6 +169,8 @@ public final class ShanheWorldEvents {
             player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
                 cap.ledger().setMeditating(false);
                 cap.setMeditationAnchor(null);
+                cap.resetGoldenCoreChallenge();
+                applyRealmHealthModifier(player, cap.ledger().realm());
             });
             syncPlayer(player);
         }
@@ -122,6 +189,7 @@ public final class ShanheWorldEvents {
                 }
                 cap.ledger().setMeditating(false);
                 cap.setMeditationAnchor(null);
+                cap.resetGoldenCoreChallenge();
             });
         }
     }
@@ -152,8 +220,8 @@ public final class ShanheWorldEvents {
         for (BlockPos furnacePos : data.activeAlchemyFurnacesSnapshot()) {
             int dx = Math.abs(furnacePos.getX() - brokenPos.getX());
             int dz = Math.abs(furnacePos.getZ() - brokenPos.getZ());
-            int dy = furnacePos.getY() - brokenPos.getY();
-            if (dx <= 2 && dz <= 2 && dy >= 0 && dy <= 1) {
+            int dy = Math.abs(furnacePos.getY() - brokenPos.getY());
+            if (dx <= 2 && dz <= 2 && dy <= 1) {
                 furnacesToCheck.add(furnacePos);
             }
         }
@@ -174,7 +242,7 @@ public final class ShanheWorldEvents {
                     && level.getBlockEntity(forgePos) instanceof ForgingFurnaceBlockEntity forge
                     && !forge.isRemoved()
                     && forge.rule().furnaceTier() > 1) {
-                XuanhuoForgeValidator.revalidateAfterChange(level, forge);
+                XuanhuoForgeValidator.revalidateAfterChange(level, brokenPos, forge);
             }
         }
     }
@@ -274,9 +342,14 @@ public final class ShanheWorldEvents {
             if (serverLevel.getBlockEntity(pos) instanceof DualReleasePedestalBlockEntity be && !be.isRemoved()) activeDualPedestals.add(be);
         }
         List<QiPillarBlockEntity> activePillars = new ArrayList<>();
+        Map<Long, List<QiPillarBlockEntity>> pillarsByChunk = new HashMap<>();
         for (BlockPos pos : data.activeQiPillarsSnapshot()) {
             if (!serverLevel.shouldTickBlocksAt(pos)) continue;
-            if (serverLevel.getBlockEntity(pos) instanceof QiPillarBlockEntity be && !be.isRemoved()) activePillars.add(be);
+            if (serverLevel.getBlockEntity(pos) instanceof QiPillarBlockEntity be && !be.isRemoved()) {
+                activePillars.add(be);
+                long ck = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+                pillarsByChunk.computeIfAbsent(ck, k -> new ArrayList<>()).add(be);
+            }
         }
         List<FlowValveBlockEntity> activeValves = new ArrayList<>();
         for (BlockPos pos : data.activeFlowValvesSnapshot()) {
@@ -284,7 +357,12 @@ public final class ShanheWorldEvents {
             if (serverLevel.getBlockEntity(pos) instanceof FlowValveBlockEntity be && !be.isRemoved()) activeValves.add(be);
         }
 
-        // Collect all chunks that have either active lamps, basins, furnaces, or meditating players
+        // Per-round provider output budgets (prevents multiplying per-round caps across N demands)
+        Set<BlockPos> steppedValves = new HashSet<>();
+        Map<BlockPos, Integer> dualBudget = new HashMap<>();
+        Map<BlockPos, Integer> pedestalBudget = new HashMap<>();
+
+        // Collect all chunks that have either active lamps, basins, furnaces, pillars, or meditating players
         Map<Long, Boolean> activeChunks = new HashMap<>();
         for (Long key : lampsByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
@@ -299,6 +377,9 @@ public final class ShanheWorldEvents {
             activeChunks.put(key, Boolean.TRUE);
         }
         for (Long key : playersByChunk.keySet()) {
+            activeChunks.put(key, Boolean.TRUE);
+        }
+        for (Long key : pillarsByChunk.keySet()) {
             activeChunks.put(key, Boolean.TRUE);
         }
 
@@ -326,6 +407,7 @@ public final class ShanheWorldEvents {
 
             List<AlchemyFurnaceBlockEntity> furnaces = alchemyByChunk.getOrDefault(chunkKey, List.of());
             for (AlchemyFurnaceBlockEntity furnace : furnaces) {
+                furnace.tryHopperAutoStart();
                 furnace.consumeQueuedFuelIfNeeded();
                 int need = furnace.rule().qiNeededThisRound(furnace.isSideWarmHoldSignaled());
                 if (need > 0) {
@@ -335,6 +417,7 @@ public final class ShanheWorldEvents {
 
             List<ForgingFurnaceBlockEntity> forgings = forgingByChunk.getOrDefault(chunkKey, List.of());
             for (ForgingFurnaceBlockEntity forging : forgings) {
+                forging.tryHopperAutoStart();
                 forging.consumeQueuedFuelIfNeeded();
                 int need = forging.rule().qiNeededThisRound();
                 if (need > 0) {
@@ -344,18 +427,56 @@ public final class ShanheWorldEvents {
 
             List<ServerPlayer> players = playersByChunk.getOrDefault(chunkKey, List.of());
             for (ServerPlayer player : players) {
-                int need = player.getCapability(CultivationProvider.CAPABILITY)
-                        .map(cap -> cap.ledger().requestedExternalQiForMeditation())
-                        .orElse(0);
-                if (need > 0) {
-                    demands.add(new EarthQiDistributor.ConsumerDemand("P:" + player.getUUID(), need));
-                }
+                player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                    if (cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS) {
+                        int gcNeed = cap.goldenCoreChallenge().currentRoundDemand();
+                        if (gcNeed > 0) {
+                            demands.add(new EarthQiDistributor.ConsumerDemand("GC:" + player.getUUID(), gcNeed));
+                        }
+                    } else {
+                        int need = cap.ledger().requestedExternalQiForMeditation();
+                        if (need > 0) {
+                            demands.add(new EarthQiDistributor.ConsumerDemand("P:" + player.getUUID(), need));
+                        }
+                    }
+                });
             }
 
             Map<String, Integer> grants = new HashMap<>(EarthQiDistributor.distribute(column, demands, roundIndex));
 
-            // Supplement unmet chunk demands (vein valve -> pillar -> dual/single pedestals)
-            if (!activePedestals.isEmpty() || !activeDualPedestals.isEmpty() || !activePillars.isEmpty() || !activeValves.isEmpty()) {
+            // Supplement unmet chunk demands ONCE per round per provider (strict per-round caps)
+            if (!demands.isEmpty() && (!activePedestals.isEmpty() || !activeDualPedestals.isEmpty() || !activePillars.isEmpty() || !activeValves.isEmpty())) {
+                // 1) Attached FlowValves: pool eligible deficits so each valve steps AT MOST ONCE per round
+                for (FlowValveBlockEntity valve : activeValves) {
+                    BlockPos vPos = valve.getBlockPos();
+                    if (steppedValves.contains(vPos) || !valve.isAttachedToVeinSource()) continue;
+                    List<EarthQiDistributor.ConsumerDemand> eligible = new ArrayList<>();
+                    int totalDeficit = 0;
+                    for (EarthQiDistributor.ConsumerDemand d : demands) {
+                        int def = d.requested() - grants.getOrDefault(d.key(), 0);
+                        if (def > 0 && isNearOrSameChunk(vPos, chunkPos, parseConsumerBlockPos(d.key()))) {
+                            eligible.add(d);
+                            totalDeficit += def;
+                        }
+                    }
+                    if (totalDeficit > 0) {
+                        int drawn = valve.rule().stepRound(totalDeficit, valve.forcedAuthorized());
+                        steppedValves.add(vPos);
+                        valve.setChanged();
+                        int remaining = drawn;
+                        for (EarthQiDistributor.ConsumerDemand d : eligible) {
+                            if (remaining <= 0) break;
+                            int def = d.requested() - grants.getOrDefault(d.key(), 0);
+                            int give = Math.min(remaining, Math.max(0, def));
+                            if (give > 0) {
+                                grants.merge(d.key(), give, Integer::sum);
+                                remaining -= give;
+                            }
+                        }
+                    }
+                }
+
+                // 2) QiPillars (capped at 8/round internally), DualPedestals (8/round), SinglePedestals (4/round)
                 for (EarthQiDistributor.ConsumerDemand demand : demands) {
                     int current = grants.getOrDefault(demand.key(), 0);
                     int deficit = demand.requested() - current;
@@ -363,17 +484,6 @@ public final class ShanheWorldEvents {
                         continue;
                     }
                     BlockPos targetPos = parseConsumerBlockPos(demand.key());
-                    for (FlowValveBlockEntity valve : activeValves) {
-                        if (deficit <= 0) break;
-                        BlockPos vPos = valve.getBlockPos();
-                        if (!isNearOrSameChunk(vPos, chunkPos, targetPos)) continue;
-                        int drawn = valve.rule().stepRound(deficit, valve.forcedAuthorized());
-                        if (drawn > 0) {
-                            grants.merge(demand.key(), drawn, Integer::sum);
-                            deficit -= drawn;
-                            valve.setChanged();
-                        }
-                    }
                     for (QiPillarBlockEntity pillar : activePillars) {
                         if (deficit <= 0) break;
                         if (pillar.rule().storage() <= 0) continue;
@@ -391,8 +501,11 @@ public final class ShanheWorldEvents {
                         if (dual.rule().totalStoneQi() <= 0) continue;
                         BlockPos pPos = dual.getBlockPos();
                         if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
-                        int released = dual.rule().stepRelease(deficit);
+                        int remCap = dualBudget.getOrDefault(pPos, ShanheConstants.DUAL_PEDESTAL_OUTPUT_PER_ROUND);
+                        if (remCap <= 0) continue;
+                        int released = dual.rule().stepRelease(Math.min(deficit, remCap));
                         if (released > 0) {
+                            dualBudget.put(pPos, remCap - released);
                             grants.merge(demand.key(), released, Integer::sum);
                             deficit -= released;
                             dual.syncSignal();
@@ -403,13 +516,37 @@ public final class ShanheWorldEvents {
                         if (!pedestal.rule().hasStone() || pedestal.rule().stoneQi() <= 0) continue;
                         BlockPos pPos = pedestal.getBlockPos();
                         if (!isNearOrSameChunk(pPos, chunkPos, targetPos)) continue;
-                        int released = pedestal.rule().stepRelease(deficit);
+                        int remCap = pedestalBudget.getOrDefault(pPos, ShanheConstants.RELEASE_PEDESTAL_OUTPUT_PER_ROUND);
+                        if (remCap <= 0) continue;
+                        int released = pedestal.rule().stepRelease(Math.min(deficit, remCap));
                         if (released > 0) {
+                            pedestalBudget.put(pPos, remCap - released);
                             grants.merge(demand.key(), released, Integer::sum);
                             deficit -= released;
                             pedestal.syncBlockState();
                             pedestal.setChanged();
                         }
+                    }
+                }
+            }
+
+            // Passive charging of QiPillars in this chunk using spare normal earth-qi allowance
+            int spareEarth = column.remainingNormalAllowance();
+            if (spareEarth > 0) {
+                for (QiPillarBlockEntity pillar : pillarsByChunk.getOrDefault(chunkKey, List.of())) {
+                    if (spareEarth <= 0) break;
+                    if (pillar.rule().storage() >= ShanheConstants.QI_PILLAR_CAPACITY) continue;
+                    int want = Math.min(spareEarth, ShanheConstants.QI_PILLAR_CAPACITY - pillar.rule().storage());
+                    int pulled = column.drawNormal(want);
+                    if (pulled > 0) {
+                        int charged = pillar.rule().charge(pulled, roundIndex);
+                        if (charged < pulled) {
+                            column.returnQiToWorld(pulled - charged);
+                        }
+                        if (charged > 0) {
+                            pillar.syncSignal();
+                        }
+                        spareEarth = column.remainingNormalAllowance();
                     }
                 }
             }
@@ -450,8 +587,32 @@ public final class ShanheWorldEvents {
             }
 
             for (ServerPlayer player : players) {
-                int grant = grants.getOrDefault("P:" + player.getUUID(), 0);
                 player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                    if (cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS) {
+                        int gcGrant = grants.getOrDefault("GC:" + player.getUUID(), 0);
+                        int roundNum = cap.goldenCoreChallenge().completedRounds() + 1;
+                        cap.goldenCoreChallenge().stepRound(gcGrant, cap.ledger());
+                        GoldenCoreBreakthroughRule.Status st = cap.goldenCoreChallenge().status();
+                        if (st == GoldenCoreBreakthroughRule.Status.SUCCEEDED) {
+                            consumeIntactCoreEmbryo(player);
+                            applyRealmHealthModifier(player, cap.ledger().realm());
+                            BlockPos anchor = cap.meditationAnchor();
+                            if (anchor != null) {
+                                serverLevel.updateNeighbourForOutputSignal(anchor, serverLevel.getBlockState(anchor).getBlock());
+                            }
+                            player.displayClientMessage(Component.translatable("message.shanhe.crude_core.succeeded"), false);
+                        } else if (st == GoldenCoreBreakthroughRule.Status.FAILED_SHORTFALL) {
+                            damageIntactCoreEmbryo(player);
+                            BlockPos anchor = cap.meditationAnchor();
+                            if (anchor != null) {
+                                serverLevel.updateNeighbourForOutputSignal(anchor, serverLevel.getBlockState(anchor).getBlock());
+                            }
+                            player.displayClientMessage(Component.translatable("message.shanhe.crude_core.failed_shortfall", roundNum), false);
+                        }
+                        ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+                        return;
+                    }
+                    int grant = grants.getOrDefault("P:" + player.getUUID(), 0);
                     CultivationLedger.RoundOutcome outcome = cap.ledger().advanceRound(grant, true, true);
                     if (outcome.settledCycleNow()) {
                         player.displayClientMessage(
@@ -479,7 +640,7 @@ public final class ShanheWorldEvents {
             }
         }
 
-        // Step active Artificial Crystallizers (draws 5/round ONLY from adjacent QiPillar or FlowValve)
+        // Step active Artificial Crystallizers (draws 5/round ONLY from adjacent QiPillar or attached unstepped FlowValve)
         for (BlockPos cPos : data.activeCrystallizersSnapshot()) {
             if (!serverLevel.shouldTickBlocksAt(cPos)) continue;
             if (serverLevel.getBlockEntity(cPos) instanceof ArtificialCrystallizerBlockEntity cryst
@@ -493,14 +654,42 @@ public final class ShanheWorldEvents {
                 }
                 if (supplied < 5) {
                     for (FlowValveBlockEntity valve : activeValves) {
-                        if (valve.getBlockPos().distManhattan(cPos) <= 2) {
+                        BlockPos vPos = valve.getBlockPos();
+                        if (!steppedValves.contains(vPos) && valve.isAttachedToVeinSource() && vPos.distManhattan(cPos) <= 2) {
                             supplied = valve.rule().stepRound(5, valve.forcedAuthorized());
-                            if (supplied > 0) { valve.setChanged(); break; }
+                            steppedValves.add(vPos);
+                            valve.setChanged();
+                            if (supplied > 0) break;
                         }
                     }
                 }
                 cryst.rule().stepRound(supplied);
                 cryst.setChanged();
+            }
+        }
+
+        // Charge adjacent QiPillars from unstepped attached FlowValves (and run single idle recovery on unused attached valves)
+        for (FlowValveBlockEntity valve : activeValves) {
+            BlockPos vPos = valve.getBlockPos();
+            if (steppedValves.contains(vPos) || !valve.isAttachedToVeinSource()) continue;
+            int chargedTotal = 0;
+            for (QiPillarBlockEntity pillar : activePillars) {
+                if (vPos.distManhattan(pillar.getBlockPos()) <= 2 && pillar.rule().storage() < ShanheConstants.QI_PILLAR_CAPACITY) {
+                    int want = Math.min(ShanheConstants.SMALL_VEIN_NORMAL_OUTPUT, ShanheConstants.QI_PILLAR_CAPACITY - pillar.rule().storage());
+                    int pulled = valve.rule().stepRound(want, false);
+                    steppedValves.add(vPos);
+                    valve.setChanged();
+                    if (pulled > 0) {
+                        chargedTotal = pillar.rule().charge(pulled, roundIndex);
+                        if (chargedTotal > 0) pillar.syncSignal();
+                    }
+                    break;
+                }
+            }
+            if (!steppedValves.contains(vPos)) {
+                valve.rule().stepRound(0, false);
+                steppedValves.add(vPos);
+                valve.setChanged();
             }
         }
 
@@ -548,13 +737,34 @@ public final class ShanheWorldEvents {
 
     private static BlockPos parseConsumerBlockPos(String consumerId) {
         int colon = consumerId.indexOf(':');
-        if (colon <= 0 || consumerId.startsWith("P:")) {
+        if (colon <= 0 || consumerId.startsWith("P:") || consumerId.startsWith("GC:")) {
             return null;
         }
         try {
             return BlockPos.of(Long.parseLong(consumerId.substring(colon + 1)));
         } catch (NumberFormatException ignored) {
             return null;
+        }
+    }
+
+    private static void consumeIntactCoreEmbryo(ServerPlayer player) {
+        if (player.getAbilities().instabuild) return;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack st = player.getInventory().getItem(i);
+            if (st.getItem() instanceof CrudeCoreEmbryoItem && !CrudeCoreEmbryoItem.isDamagedEmbryo(st)) {
+                st.shrink(1);
+                return;
+            }
+        }
+    }
+
+    private static void damageIntactCoreEmbryo(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack st = player.getInventory().getItem(i);
+            if (st.getItem() instanceof CrudeCoreEmbryoItem && !CrudeCoreEmbryoItem.isDamagedEmbryo(st)) {
+                CrudeCoreEmbryoItem.setDamaged(st, true);
+                return;
+            }
         }
     }
 

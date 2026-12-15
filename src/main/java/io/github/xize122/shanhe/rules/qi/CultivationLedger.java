@@ -104,9 +104,13 @@ public final class CultivationLedger {
             if (neededToCap > 0) {
                 if (externalQiAvailable > 0) {
                     externalUsed = Math.min(externalQiAvailable, neededToCap);
-                    progressRemainder += externalUsed;
+                    int refinedGain = spiritRootInitialized
+                            ? Math.max(1, SpiritRootAffinityRule.applyPersonalRefinement(externalUsed, spiritRootCount))
+                            : externalUsed;
+                    int appliedGain = Math.min(refinedGain, neededToCap);
+                    progressRemainder += appliedGain;
                     cycleExternalRefinedQi += externalUsed;
-                    neededToCap -= externalUsed;
+                    neededToCap -= appliedGain;
                 }
                 if (neededToCap > 0 && inductionResidualQi > 0) {
                     residualUsed = Math.min(inductionResidualQi, neededToCap);

@@ -128,7 +128,7 @@ final class M14SixArtsAnd43BlocksTest {
             assertTrue(Files.exists(Path.of("src/main/resources/data/shanhe/loot_tables/blocks/" + id + ".json")), id);
         }
         String[] items = {
-                "coarse_spirit_ink", "practice_talisman", "copper_lamp_cup", "frost_jade_chip",
+                "coarse_spirit_ink", "copper_lamp_cup", "frost_jade_chip",
                 "twin_tone_bell", "grain_cake", "beast_repellent_incense", "plain_wood_pouch"
         };
         for (String id : items) {
@@ -136,10 +136,14 @@ final class M14SixArtsAnd43BlocksTest {
             assertTrue(Files.exists(Path.of("src/main/resources/assets/shanhe/models/item/" + id + ".json")), id);
             assertTrue(Files.exists(Path.of("src/main/resources/data/shanhe/recipes/" + id + ".json")), id);
         }
+        assertTrue(Files.exists(Path.of("src/main/resources/assets/shanhe/textures/item/practice_talisman.png")));
+        assertTrue(Files.exists(Path.of("src/main/resources/assets/shanhe/models/item/practice_talisman.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/data/shanhe/recipes/practice_talisman.json")),
+                "Practice Talisman must be crafted on Talisman Desk (12 qi, 2 rounds), not free on crafting table");
         String buddingLoot = Files.readString(Path.of("src/main/resources/data/shanhe/loot_tables/blocks/budding_spirit_rock.json"));
         assertTrue(buddingLoot.contains("\"pools\": []"), "Budding spirit rock must drop nothing even with Silk Touch");
         String clusterLoot = Files.readString(Path.of("src/main/resources/data/shanhe/loot_tables/blocks/spirit_cluster.json"));
         assertTrue(clusterLoot.contains("\"stage\": \"3\""));
-        assertTrue(clusterLoot.contains("ShanheQi:80"));
+        assertTrue(clusterLoot.contains("{qi:80}"));
     }
 }

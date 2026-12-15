@@ -2,8 +2,8 @@
 
 - **当前分支**：`dev/solo`（`main` 保持在原始文档基线 `4178511`，未触碰、未推送）
 - **版本基线**：Minecraft `1.20.1` + NeoForge `47.1.106`（Forge-47.1.106 API，`modId = shanhe`，主包名 `io.github.xize122.shanhe`）
-- **里程碑状态**：**M0 scaffold + 首版 Steps 1–11 + 扩展主线 M12–M16 全部完成、全部通过实跑校验并已推送至 `origin/dev/solo`**
-- **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`604,851` 字节）
+- **里程碑状态**：**M0 scaffold + 首版 Steps 1–11 + M12–M16 + P0 实机生存闭环修复与基础 HUD/指令接线 全部完成、实跑校验通过并推送至 `origin/dev/solo`**
+- **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`639,040` 字节）
 
 ---
 
@@ -14,12 +14,12 @@
    - 结果：`PURE_JAVAC_OK count=51`，exit code `0`
 2. **Gradle Build & Reobf Packaging**：**PASSED**
    - 命令：`.\gradlew.bat clean compileJava build test prepareServerRun --rerun-tasks --no-daemon --console=plain`
-   - 结果：`BUILD SUCCESSFUL in 22s`，产出 `build/libs/shanhe-0.1.0-alpha.jar`（`604,851` 字节）
-3. **Automated Test Execution（JUnit 5 全量测试）**：**PASSED（`66 passed, 0 failed, 0 skipped`）**
-   - 测试类覆盖：`BootstrapSmokeTest`, `Step1ResourcesTest`, `Step2ResourcesTest`, `Step4ResourcesTest`, `EarthQiColumnRoundTest`, `FirstInductionGuaranteeTest`, `PlayerCloneBranchTest`, `QiLampBreakDispersesQiTest`, `QiLampUnloadPreservesProgressTest`, `HerbGardenRuleTest`, `AlchemyFurnaceRuleTest`, `FormationAndForgingRuleTest`, `SwordAndJianqiuRuleTest`, `SancaiStoveAndStep6Test`, `Step7BreakthroughAndSwordRackTest`, `Step8AutoStoveAndAutomationTest`, `Step9GoldenCoreAndVeinTest`, `Step10ReforgeAndDelegationTest`, `Step11PublicFurnacePolicyTest`, `M12Tier3MultiblocksTest`, `M13FormationsAndBarrierTest`, `M14SixArtsAnd43BlocksTest`, `M15WorldgenAndInvertedStreamTest`, `M16SpellsRootAndDebtTest`
+   - 结果：`BUILD SUCCESSFUL in 23s`，产出 `build/libs/shanhe-0.1.0-alpha.jar`（`639,040` 字节）
+3. **Automated Test Execution（JUnit 5 全量测试）**：**PASSED（`69 passed, 0 failed, 0 skipped`）**
+   - 测试类覆盖：`BootstrapSmokeTest`, `Step1ResourcesTest`, `Step2ResourcesTest`, `Step4ResourcesTest`, `EarthQiColumnRoundTest`, `FirstInductionGuaranteeTest`, `PlayerCloneBranchTest`, `QiLampBreakDispersesQiTest`, `QiLampUnloadPreservesProgressTest`, `HerbGardenRuleTest`, `AlchemyFurnaceRuleTest`, `FormationAndForgingRuleTest`, `SwordAndJianqiuRuleTest`, `SancaiStoveAndStep6Test`, `Step7BreakthroughAndSwordRackTest`, `Step8AutoStoveAndAutomationTest`, `Step9GoldenCoreAndVeinTest`, `Step10ReforgeAndDelegationTest`, `Step11PublicFurnacePolicyTest`, `M12Tier3MultiblocksTest`, `M13FormationsAndBarrierTest`, `M14SixArtsAnd43BlocksTest`, `M15WorldgenAndInvertedStreamTest`, `M16SpellsRootAndDebtTest`, `P0BugFixesAndSurvivalClosureTest`
 4. **Dedicated Server Boot & Clean Stop**：**PASSED**
    - 命令：`D:\Antigravity\.toolchain\jdk\jdk-17.0.21.1+2\bin\java.exe @build/moddev/serverRunVmArgs.txt @build/moddev/serverRunProgramArgs.txt`（工作目录 `run/`）
-   - 日志结果：`Done (2.160s)! For help, type "help"`、`Enabled Gametest Namespaces: [shanhe]`、发送 `stop` 后 `SERVER_EXIT=0`；`run/logs/latest.log` 中无 `shanhe`/recipe parsing/loot/worldgen/`BiomeModifier` 报错
+   - 日志结果：`Done (2.296s)! For help, type "help"`、`Enabled Gametest Namespaces: [shanhe]`、发送 `stop` 后 `SERVER_EXIT=0`；`run/logs/latest.log` 中无 `shanhe`/recipe parsing/loot/worldgen/`BiomeModifier` 报错
 5. **GUI Client Launch & 手动客户端重登联调**：**NOT_RUN**（本轮无图形化交互运行环境，未启动 GUI 客户端及客户端手工重登/渲染/HUD 实测）
 
 ---
@@ -45,6 +45,12 @@
 - `e74f037` — **M14**: 补齐六艺设施与 8 个中间件（`starlight_lens` / `observatory_armillary` / `talisman_desk` / `puppet_workbench` / `spirit_beast_nest` / `scripture_shelf` / `lightning_pillar` / `teleport_pad` / `budding_spirit_rock` / `vein_core` / `spirit_cluster` 等），母晶/脉芯空战利品表防精准采集，灵晶簇 `stage=3` 产 `80` 满下品灵石
 - `6031c5b` + `ad3ca77` — **M15**: 数据驱动自然矿脉 `spirit_ore`（`configured_feature` / `placed_feature` / `biome_modifier`）、青溪草庐考古砂砾战利品表、`WorldSourceLedger` + `WorldSourceSavedData`（零重生防刷源）、`InvertedStreamRealmRule`（3600/1200/40、900 轮宣领边界、离线待运零刻休眠、四级撤离链）；同时修正 `.gitignore` 作用域以免 `rules/world` 被忽略
 - `ce3d405` — **M16**: 灵根亲和（`130/115/105/95/85%` 仅限个人炼化）、法衣维持整数减免（`PLAIN_LINEN -1` / `CLOUD_SILK -2`，最低 `>= 1/轮`，《火羽衣》44、《玄霆》50→46）、魔道煞债 `DemonicDebtRule`（1.5x 牛奶不消且死亡/跨维保留）、八派核心法术表 `SpellCostRule`（含 `transferredOnce` 防双扣）及 `SpiritRootStoneBlock` 真实持久化集成
+- `7505e1c` — **Handoff 3**: M0–M16 状态账本
+- **P0（本提交）**：修复复核检出的全部首版生存死锁与运行时 Bug：
+  - 修正 `spirit_cluster.json` 掉落 NBT 键 `{qi:80}`，移除免费工作台 `practice_talisman.json` 旁路；新增下界 `spirit_gold_ore` 与深板岩/末地 `star_iron_ore` 矿石与世界生成彻底破除三阶炉死锁；新增潜行用晶屑将原版耕地化为 `spirit_farmland` 及作物消耗 `QI_INFUSED` 闭环；补齐 `mineable/axe.json`、`mineable/shovel.json` 与缺失翻译键
+  - 修复同轮多需求补气吞吐上限乘 N 倍 Bug；`FlowValve` 绑定邻接 `vein_tap_stone`/`vein_core` 防凭空造气；打通 `QiPillar` 灵石手动充能与余气/脉阀被动充能且单轮累计严守 8/轮；`QiLamp` 完结实退 4 气归地气柱；`SpringQuenchTrough` 实扣灵泉水瓶退空瓶
+  - 修复丹炉/器炉漏斗自动开工、取消手动装料劫持、校验燃料 `maxTempSupported()`、接线 70% `forceFinishEarly()` 与 `commitOutputOnce`、`quench_body_elixir` 补验蜂蜜/甜浆果、持久化 `extraOverheatGrace` 与 `EarthQiSavedData` 多方块关键块归属表；修正 `XuanhuoForgeValidator` 四正灵金阵基坐标及 `SancaiStoveValidator` 破块真重验
+  - 打通 `GoldenCoreBreakthroughRule` 60 轮实机挑战（蒲团比较器 15）、`SpiritRootAffinityRule` 真实炼化效率、`Realm.maxHealth` 属性加成、`ArtifactReforgeRule` 锻灵台灵器/法宝升阶、`/shanhe` 公炉权限与状态指令、客户端顶部修为 HUD（`ShanheHudOverlay`）及剑/灵石/鲜药物品模型 `overrides` 谓词切换
 
 ---
 
@@ -56,8 +62,8 @@
 - 工具链环境：JAVA_HOME=D:\Antigravity\.toolchain\jdk\jdk-17.0.21.1+2、GRADLE_USER_HOME=D:\Antigravity\.toolchain\gradle-home、GRADLE_OPTS="-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7897 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7897"。
 - 已实际通过的门禁：
   1) 51 个纯规则/常量类（ShanheConstants + rules/**/*.java）独立 javac --release 17 -encoding UTF-8 零错误编译；
-  2) .\gradlew.bat clean compileJava build test prepareServerRun 全量通过（66 个 JUnit 5 测试 0 失败 0 跳过，构建产物 build/libs/shanhe-0.1.0-alpha.jar 604,851 字节）；
-  3) run/ 下真实专用服启动成功（Done (2.160s)!，Enabled Gametest Namespaces: [shanhe]，stop 优雅退出 SERVER_EXIT=0，无 shanhe/recipe/loot/worldgen/BiomeModifier 报错）。
+  2) .\gradlew.bat clean compileJava build test prepareServerRun 全量通过（69 个 JUnit 5 测试 0 失败 0 跳过，构建产物 build/libs/shanhe-0.1.0-alpha.jar 639,040 字节）；
+  3) run/ 下真实专用服启动成功（Done (2.296s)!，Enabled Gametest Namespaces: [shanhe]，stop 优雅退出 SERVER_EXIT=0，无 shanhe/recipe/loot/worldgen/BiomeModifier 报错）。
 - 尚未实测的门禁（请勿伪造已通过）：
   GUI Client Launch 与客户端手动重登/渲染/HUD/真实游玩交互均标记为 NOT_RUN。
 你的下一步任务：

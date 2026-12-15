@@ -197,9 +197,5 @@ public final class SwordRackBlockEntity extends BlockEntity {
                 tag.getInt("qi_buffer")
         ));
         storedSword = tag.contains("sword_stack") ? ItemStack.of(tag.getCompound("sword_stack")) : ItemStack.EMPTY;
-        if (storedSword.isEmpty() && !rule.hasSword()) {
-            storedSword = new ItemStack(ShanheItems.PLAIN_IRON_SWORD.get());
-            storedSword.shrink(1);
-        }
     }
 }

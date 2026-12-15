@@ -10,6 +10,7 @@ import io.github.xize122.shanhe.platform.registry.ShanheBlocks;
 import io.github.xize122.shanhe.platform.registry.ShanheCreativeTabs;
 import io.github.xize122.shanhe.platform.registry.ShanheItems;
 import io.github.xize122.shanhe.platform.registry.ShanheSounds;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -35,7 +36,7 @@ public final class ShanheMod {
         modBus.addListener(ShanheWorldEvents::onRegisterCapabilities);
         MinecraftForge.EVENT_BUS.register(ShanheWorldEvents.class);
 
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
             ShanheClientSetup.register(modBus);
         }
         LOGGER.info("Shanhe mod initialized (1.20.1 / NeoForge)");

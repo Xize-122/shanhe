@@ -33,6 +33,15 @@ public final class SancaiStoveValidator {
             BlockPos furnacePos,
             AlchemyFurnaceBlockEntity furnace
     ) {
+        return validateAndApply(level, furnacePos, furnace, null);
+    }
+
+    public static SancaiStoveRule.ValidationResult validateAndApply(
+            ServerLevel level,
+            BlockPos furnacePos,
+            AlchemyFurnaceBlockEntity furnace,
+            @javax.annotation.Nullable BlockPos ignoredBrokenPos
+    ) {
         EarthQiSavedData data = EarthQiSavedData.get(level);
         BlockPos baseCenter = furnacePos.below();
 
@@ -40,23 +49,24 @@ public final class SancaiStoveValidator {
         Set<BlockPos> candidateKeys = new HashSet<>();
         for (int i = 0; i < 4; i++) {
             BlockPos p = baseCenter.offset(CORNERS[i][0], 0, CORNERS[i][1]);
-            corners[i] = level.getBlockState(p).is(ShanheBlocks.REFRACTORY_BRICK.get());
+            corners[i] = !p.equals(ignoredBrokenPos) && level.getBlockState(p).is(ShanheBlocks.REFRACTORY_BRICK.get());
             candidateKeys.add(p.immutable());
         }
 
-        boolean centerCampfire = isCampfire(level.getBlockState(baseCenter));
+        boolean centerCampfire = !baseCenter.equals(ignoredBrokenPos) && isCampfire(level.getBlockState(baseCenter));
         boolean[] cardinalsValid = new boolean[4];
         int bootCount = 0;
         int bootWithOuterCampfireCount = 0;
         for (int i = 0; i < 4; i++) {
             Direction dir = CARDINALS[i];
             BlockPos p = baseCenter.relative(dir);
-            BlockState st = level.getBlockState(p);
+            BlockState st = p.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(p);
             if (isCopperHeatBoot(st)) {
                 bootCount++;
                 cardinalsValid[i] = true;
                 candidateKeys.add(p.immutable());
-                if (isCampfire(level.getBlockState(p.relative(dir)))) {
+                BlockPos outerCamp = p.relative(dir);
+                if (!outerCamp.equals(ignoredBrokenPos) && isCampfire(level.getBlockState(outerCamp))) {
                     bootWithOuterCampfireCount++;
                 }
             } else if (isCardinalSupport(st)) {
@@ -77,15 +87,19 @@ public final class SancaiStoveValidator {
         BlockPos flueS = furnacePos.south();
         BlockPos flueE = furnacePos.east();
         BlockPos flueW = furnacePos.west();
-        boolean nsFlues = isFlue(level.getBlockState(flueN)) && isFlue(level.getBlockState(flueS));
-        boolean ewFlues = isFlue(level.getBlockState(flueE)) && isFlue(level.getBlockState(flueW));
+        boolean nsFlues = !flueN.equals(ignoredBrokenPos) && !flueS.equals(ignoredBrokenPos)
+                && isFlue(level.getBlockState(flueN)) && isFlue(level.getBlockState(flueS));
+        boolean ewFlues = !flueE.equals(ignoredBrokenPos) && !flueW.equals(ignoredBrokenPos)
+                && isFlue(level.getBlockState(flueE)) && isFlue(level.getBlockState(flueW));
 
         BlockPos flueNW = furnacePos.offset(-1, 0, -1);
         BlockPos flueSE = furnacePos.offset(1, 0, 1);
         BlockPos flueNE = furnacePos.offset(1, 0, -1);
         BlockPos flueSW = furnacePos.offset(-1, 0, 1);
-        boolean nwSeFlues = isFlue(level.getBlockState(flueNW)) && isFlue(level.getBlockState(flueSE));
-        boolean neSwFlues = isFlue(level.getBlockState(flueNE)) && isFlue(level.getBlockState(flueSW));
+        boolean nwSeFlues = !flueNW.equals(ignoredBrokenPos) && !flueSE.equals(ignoredBrokenPos)
+                && isFlue(level.getBlockState(flueNW)) && isFlue(level.getBlockState(flueSE));
+        boolean neSwFlues = !flueNE.equals(ignoredBrokenPos) && !flueSW.equals(ignoredBrokenPos)
+                && isFlue(level.getBlockState(flueNE)) && isFlue(level.getBlockState(flueSW));
 
         if (autoHeatBootValid) {
             if (nwSeFlues) {
@@ -131,7 +145,7 @@ public final class SancaiStoveValidator {
             int goldBases = 0;
             for (int[] c : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
                 BlockPos gp = baseCenter.offset(c[0], 0, c[1]);
-                if (level.getBlockState(gp).is(ShanheBlocks.SPIRIT_GOLD_BASE.get())) {
+                if (!gp.equals(ignoredBrokenPos) && level.getBlockState(gp).is(ShanheBlocks.SPIRIT_GOLD_BASE.get())) {
                     goldBases++;
                     baguaKeys.add(gp.immutable());
                 }
@@ -139,7 +153,7 @@ public final class SancaiStoveValidator {
             int outerBricks = 0;
             for (int[] c : new int[][]{{-2, -1}, {-2, 1}, {2, -1}, {2, 1}, {-1, -2}, {1, -2}, {-1, 2}, {1, 2}}) {
                 BlockPos ep = baseCenter.offset(c[0], 0, c[1]);
-                BlockState st = level.getBlockState(ep);
+                BlockState st = ep.equals(ignoredBrokenPos) ? Blocks.AIR.defaultBlockState() : level.getBlockState(ep);
                 if (st.is(BlockTags.STONE_BRICKS) || st.is(Blocks.DEEPSLATE_BRICKS) || st.is(Blocks.POLISHED_BLACKSTONE_BRICKS)) {
                     outerBricks++;
                     baguaKeys.add(ep.immutable());
@@ -148,7 +162,7 @@ public final class SancaiStoveValidator {
             int wires = 0;
             for (int[] c : new int[][]{{-2, -1}, {-2, 1}, {2, -1}, {2, 1}, {-1, -2}, {1, -2}, {-1, 2}, {1, 2}}) {
                 BlockPos wp = furnacePos.offset(c[0], 0, c[1]);
-                if (level.getBlockState(wp).is(ShanheBlocks.SPIRIT_COPPER_WIRE.get())) {
+                if (!wp.equals(ignoredBrokenPos) && level.getBlockState(wp).is(ShanheBlocks.SPIRIT_COPPER_WIRE.get())) {
                     wires++;
                     baguaKeys.add(wp.immutable());
                 }
@@ -156,7 +170,7 @@ public final class SancaiStoveValidator {
             int upperBricks = 0;
             for (int[] c : CORNERS) {
                 BlockPos ub = furnacePos.offset(c[0], 1, c[1]);
-                if (level.getBlockState(ub).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
+                if (!ub.equals(ignoredBrokenPos) && level.getBlockState(ub).is(ShanheBlocks.REFRACTORY_BRICK.get())) {
                     upperBricks++;
                     baguaKeys.add(ub.immutable());
                 }
@@ -164,7 +178,7 @@ public final class SancaiStoveValidator {
             int upperFlues = 0;
             for (Direction d : CARDINALS) {
                 BlockPos uf = furnacePos.above().relative(d);
-                if (isFlue(level.getBlockState(uf))) {
+                if (!uf.equals(ignoredBrokenPos) && isFlue(level.getBlockState(uf))) {
                     upperFlues++;
                     baguaKeys.add(uf.immutable());
                 }
@@ -179,15 +193,26 @@ public final class SancaiStoveValidator {
             }
 
             Set<BaguaAltarRule.WingType> wings = EnumSet.noneOf(BaguaAltarRule.WingType.class);
-            for (int[] wc : new int[][]{{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
-                BlockPos wPos = furnacePos.offset(wc[0], 0, wc[1]);
+            int[][] wingOffsets = {
+                    {-2, 1, -2}, {2, 1, -2}, {-2, 1, 2}, {2, 1, 2},
+                    {-2, 0, 0}, {2, 0, 0}, {0, 0, -2}, {0, 0, 2}
+            };
+            for (int[] wc : wingOffsets) {
+                BlockPos wPos = furnacePos.offset(wc[0], wc[1], wc[2]);
+                if (wPos.equals(ignoredBrokenPos)) continue;
                 BlockState wst = level.getBlockState(wPos);
                 if (wst.is(ShanheBlocks.COPPER_HEAT_BOOT.get()) || wst.is(ShanheBlocks.SPIRIT_FLUE.get())) {
                     wings.add(BaguaAltarRule.WingType.REHEAT_WING);
+                    baguaKeys.add(wPos.immutable());
                 } else if (wst.is(ShanheBlocks.SPRING_QUENCH_TROUGH.get())) {
                     wings.add(BaguaAltarRule.WingType.FROST_DEW_WING);
+                    baguaKeys.add(wPos.immutable());
                 } else if (wst.is(ShanheBlocks.FLOW_VALVE.get())) {
                     wings.add(BaguaAltarRule.WingType.REDSTONE_VALVE_WING);
+                    baguaKeys.add(wPos.immutable());
+                } else if (wst.is(ShanheBlocks.STARLIGHT_LENS.get())) {
+                    wings.add(BaguaAltarRule.WingType.STARLIGHT_CROWN);
+                    baguaKeys.add(wPos.immutable());
                 }
             }
 
@@ -196,6 +221,7 @@ public final class SancaiStoveValidator {
             );
             if (bagua.validTier3()) {
                 data.bindSancaiStove(furnacePos, baguaKeys);
+                data.markModified();
                 furnace.rule().setFurnaceTier(3);
                 furnace.rule().setExtraOverheatGrace(bagua.overheatGraceBonus());
                 furnace.syncBlockState();
@@ -203,9 +229,11 @@ public final class SancaiStoveValidator {
                 return new SancaiStoveRule.ValidationResult(true, SancaiStoveRule.FailureReason.NONE, result.layoutMode(), result.fluePattern(), 3);
             }
             data.bindSancaiStove(furnacePos, candidateKeys);
+            data.markModified();
             furnace.rule().setFurnaceTier(result.resultingTier());
         } else {
             data.unbindSancaiStove(furnacePos);
+            data.markModified();
             if (furnace.rule().furnaceTier() > 1) {
                 furnace.rule().setFurnaceTier(1);
             }
@@ -224,22 +252,7 @@ public final class SancaiStoveValidator {
         if (!isOwnedKey && !isRelevantCampfire) {
             return;
         }
-        // Smooth tier-by-tier downgrade: breaking an outer Tier-3 block drops 3 -> 2 if inner Sancai sits within dist <= 1
-        boolean isOuterRingBlock = Math.abs(brokenPos.getX() - furnacePos.getX()) >= 2
-                || Math.abs(brokenPos.getZ() - furnacePos.getZ()) >= 2
-                || brokenPos.getY() > furnacePos.getY();
-        if (furnace.rule().furnaceTier() >= 3 && isOuterRingBlock) {
-            furnace.rule().setFurnaceTier(2);
-            furnace.syncBlockState();
-            furnace.setChanged();
-            return;
-        }
-        data.unbindSancaiStove(furnacePos);
-        if (furnace.rule().furnaceTier() > 1) {
-            furnace.rule().setFurnaceTier(1);
-            furnace.syncBlockState();
-            furnace.setChanged();
-        }
+        validateAndApply(level, furnacePos, furnace, brokenPos);
     }
 
     private static boolean isCampfire(BlockState state) {

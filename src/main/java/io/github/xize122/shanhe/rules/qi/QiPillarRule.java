@@ -13,6 +13,7 @@ public final class QiPillarRule {
     private int storage;
     private long lastActivityRound = -1L;
     private boolean lastWasCharge = false;
+    private int transferredThisRound = 0;
 
     public QiPillarRule() {
         this(0);
@@ -26,15 +27,23 @@ public final class QiPillarRule {
         if (available <= 0 || storage >= ShanheConstants.QI_PILLAR_CAPACITY) {
             return 0;
         }
-        if (roundIndex >= 0 && lastActivityRound == roundIndex && !lastWasCharge) {
-            return 0; // single direction per round
+        if (roundIndex >= 0 && lastActivityRound == roundIndex) {
+            if (!lastWasCharge) {
+                return 0; // single direction per round
+            }
+        } else if (roundIndex >= 0) {
+            transferredThisRound = 0;
         }
+        int rateRemaining = roundIndex >= 0
+                ? Math.max(0, ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND - transferredThisRound)
+                : ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND;
         int room = ShanheConstants.QI_PILLAR_CAPACITY - storage;
-        int added = Math.min(available, Math.min(ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND, room));
+        int added = Math.min(available, Math.min(rateRemaining, room));
         storage += added;
         if (roundIndex >= 0 && added > 0) {
             lastActivityRound = roundIndex;
             lastWasCharge = true;
+            transferredThisRound += added;
         }
         return added;
     }
@@ -43,14 +52,22 @@ public final class QiPillarRule {
         if (requested <= 0 || storage <= 0) {
             return 0;
         }
-        if (roundIndex >= 0 && lastActivityRound == roundIndex && lastWasCharge) {
-            return 0; // single direction per round
+        if (roundIndex >= 0 && lastActivityRound == roundIndex) {
+            if (lastWasCharge) {
+                return 0; // single direction per round
+            }
+        } else if (roundIndex >= 0) {
+            transferredThisRound = 0;
         }
-        int taken = Math.min(requested, Math.min(ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND, storage));
+        int rateRemaining = roundIndex >= 0
+                ? Math.max(0, ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND - transferredThisRound)
+                : ShanheConstants.QI_PILLAR_MAX_RATE_PER_ROUND;
+        int taken = Math.min(requested, Math.min(rateRemaining, storage));
         storage -= taken;
         if (roundIndex >= 0 && taken > 0) {
             lastActivityRound = roundIndex;
             lastWasCharge = false;
+            transferredThisRound += taken;
         }
         return taken;
     }

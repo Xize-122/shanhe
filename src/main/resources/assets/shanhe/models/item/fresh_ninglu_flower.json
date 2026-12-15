@@ -1,1 +1,9 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "shanhe:item/fresh_ninglu_flower" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "shanhe:item/fresh_ninglu_flower" },
+  "overrides": [
+    { "predicate": { "shanhe:freshness_tier": 0.0 }, "model": "shanhe:item/fresh_ninglu_flower_low" },
+    { "predicate": { "shanhe:freshness_tier": 0.6 }, "model": "shanhe:item/fresh_ninglu_flower_mid" },
+    { "predicate": { "shanhe:freshness_tier": 0.9 }, "model": "shanhe:item/fresh_ninglu_flower" }
+  ]
+}

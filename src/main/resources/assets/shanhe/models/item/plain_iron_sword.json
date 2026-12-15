@@ -1,1 +1,9 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "shanhe:item/plain_iron_sword" } }
+{
+  "parent": "minecraft:item/handheld",
+  "textures": { "layer0": "shanhe:item/plain_iron_sword" },
+  "overrides": [
+    { "predicate": { "shanhe:grade": 0.25 }, "model": "shanhe:item/plain_iron_sword_spirit" },
+    { "predicate": { "shanhe:grade": 0.40 }, "model": "shanhe:item/plain_iron_sword_fabao" },
+    { "predicate": { "shanhe:damaged": 1.0 }, "model": "shanhe:item/plain_iron_sword_damaged" }
+  ]
+}

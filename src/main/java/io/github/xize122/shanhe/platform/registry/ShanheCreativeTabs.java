@@ -108,6 +108,8 @@ public final class ShanheCreativeTabs {
                 output.accept(ShanheItems.GRAIN_CAKE.get());
                 output.accept(ShanheItems.BEAST_REPELLENT_INCENSE.get());
                 output.accept(ShanheItems.PLAIN_WOOD_POUCH.get());
+                output.accept(ShanheItems.SPIRIT_GOLD_ORE.get());
+                output.accept(ShanheItems.STAR_IRON_ORE.get());
             })
             .build());
 

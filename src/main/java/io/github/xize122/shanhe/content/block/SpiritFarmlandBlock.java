@@ -1,8 +1,6 @@
 package io.github.xize122.shanhe.content.block;
 
-import io.github.xize122.shanhe.content.blockentity.SeedlingBasinBlockEntity;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
-import io.github.xize122.shanhe.rules.herb.HerbType;
 import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

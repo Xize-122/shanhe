@@ -3,6 +3,15 @@
   "values": [
     "shanhe:qi_lamp",
     "shanhe:herb_drying_rack",
-    "shanhe:small_flag"
+    "shanhe:small_flag",
+    "shanhe:spirit_flag",
+    "shanhe:treasure_flag",
+    "shanhe:meditation_mat",
+    "shanhe:seedling_basin",
+    "shanhe:sword_rack",
+    "shanhe:talisman_desk",
+    "shanhe:puppet_workbench",
+    "shanhe:spirit_beast_nest",
+    "shanhe:scripture_shelf"
   ]
 }

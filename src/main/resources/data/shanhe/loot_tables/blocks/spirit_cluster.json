@@ -20,7 +20,7 @@
               "functions": [
                 {
                   "function": "minecraft:set_nbt",
-                  "tag": "{ShanheQi:80}"
+                  "tag": "{qi:80}"
                 }
               ]
             },

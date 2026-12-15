@@ -110,12 +110,25 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         if (!fuel.isEmpty()) {
             ResourceLocation key = ForgeRegistries.ITEMS.getKey(fuel.getItem());
             FuelHeatValues.FuelSpec spec = key == null ? null : FuelHeatValues.lookup(key.toString());
-            if (spec != null) {
+            if (spec != null && spec.maxTempSupported() >= rule.activeRecipe().requiredTemp()) {
                 rule.addFuel(spec.heatUnits());
                 fuel.shrink(1);
                 inputs.setStackInSlot(SLOT_FUEL, fuel);
                 setChanged();
             }
+        }
+    }
+
+    private boolean hopperFed = false;
+
+    public void tryHopperAutoStart() {
+        if (rule.state() != ForgingFurnaceRule.State.IDLE || isBackRedstoneLocked() || !hopperFed) {
+            return;
+        }
+        if (tryStart(null)) {
+            hopperFed = false;
+            syncBlockState();
+            setChanged();
         }
     }
 
@@ -134,9 +147,9 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         }
 
         if (!held.isEmpty() && tryInsert(player, held)) {
-            tryStart(player);
             syncBlockState();
             setChanged();
+            player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.inserted"), true);
             return;
         }
 
@@ -169,7 +182,7 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         return false;
     }
 
-    private boolean tryStart(ServerPlayer player) {
+    private boolean tryStart(@Nullable ServerPlayer player) {
         ItemStack main = inputs.getStackInSlot(SLOT_MAIN);
         ItemStack aux = inputs.getStackInSlot(SLOT_AUX);
         ItemStack catalyst = inputs.getStackInSlot(SLOT_CATALYST);
@@ -181,21 +194,21 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
                 inputs.extractItem(SLOT_AUX, 1, false);
                 inputs.extractItem(SLOT_CATALYST, 2, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_gold_alloy"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_gold_alloy"), true);
                 return true;
             }
         } else if (main.is(ShanheItems.RAW_STAR_IRON_ORE.get())) {
             if (rule.startBatch(ForgingRecipeDef.STAR_IRON_INGOT, isBackRedstoneLocked())) {
                 inputs.extractItem(SLOT_MAIN, 1, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_star_iron"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_star_iron"), true);
                 return true;
             }
         } else if (main.is(ShanheItems.RAW_SPIRIT_GOLD_ORE.get())) {
             if (rule.startBatch(ForgingRecipeDef.SPIRIT_GOLD_INGOT, isBackRedstoneLocked())) {
                 inputs.extractItem(SLOT_MAIN, 1, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_spirit_gold"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_spirit_gold"), true);
                 return true;
             }
         } else if (main.is(Items.COPPER_INGOT) && main.getCount() >= 2
@@ -208,14 +221,14 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
                 inputs.extractItem(SLOT_CATALYST, 1, false);
                 inputs.extractItem(SLOT_WOOD, 1, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_core_embryo"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_core_embryo"), true);
                 return true;
             }
         } else if (main.is(ShanheItems.RAW_SPIRIT_COPPER_BILLET.get())) {
             if (rule.startBatch(ForgingRecipeDef.SPIRIT_COPPER_INGOT, isBackRedstoneLocked())) {
                 inputs.extractItem(SLOT_MAIN, 1, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_copper"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_copper"), true);
                 return true;
             }
         } else if (main.is(Items.IRON_INGOT) && main.getCount() >= 2
@@ -225,7 +238,7 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
                 inputs.extractItem(SLOT_MAIN, 2, false);
                 inputs.extractItem(SLOT_AUX, aux.is(ShanheItems.SPIRIT_COPPER_INGOT.get()) ? 1 : 2, false);
                 consumeQueuedFuelIfNeeded();
-                player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_sword"), true);
+                if (player != null) player.displayClientMessage(Component.translatable("message.shanhe.forging_furnace.started_sword"), true);
                 return true;
             }
         }
@@ -285,7 +298,7 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             if (classifySlot(stack) == SLOT_MAIN) {
                 ItemStack res = inputs.insertItem(SLOT_MAIN, stack, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return res;
             }
             return stack;
@@ -296,15 +309,20 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
     }
 
     private final class SideHandler implements IItemHandler {
-        @Override public int getSlots() { return 2; }
+        @Override public int getSlots() { return 4; }
         @Nonnull @Override public ItemStack getStackInSlot(int slot) {
-            return slot == 0 ? inputs.getStackInSlot(SLOT_AUX) : inputs.getStackInSlot(SLOT_FUEL);
+            return switch (slot) {
+                case 0 -> inputs.getStackInSlot(SLOT_AUX);
+                case 1 -> inputs.getStackInSlot(SLOT_FUEL);
+                case 2 -> inputs.getStackInSlot(SLOT_CATALYST);
+                default -> inputs.getStackInSlot(SLOT_WOOD);
+            };
         }
         @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             int t = classifySlot(stack);
-            if (t == SLOT_AUX || t == SLOT_FUEL) {
+            if (t == SLOT_AUX || t == SLOT_FUEL || t == SLOT_CATALYST || t == SLOT_WOOD) {
                 ItemStack res = inputs.insertItem(t, stack, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return res;
             }
             return stack;
@@ -313,7 +331,7 @@ public final class ForgingFurnaceBlockEntity extends BlockEntity {
         @Override public int getSlotLimit(int slot) { return 64; }
         @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
             int t = classifySlot(stack);
-            return t == SLOT_AUX || t == SLOT_FUEL;
+            return t == SLOT_AUX || t == SLOT_FUEL || t == SLOT_CATALYST || t == SLOT_WOOD;
         }
     }
 

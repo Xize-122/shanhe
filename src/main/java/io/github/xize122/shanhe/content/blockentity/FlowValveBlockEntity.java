@@ -2,8 +2,10 @@ package io.github.xize122.shanhe.content.blockentity;
 
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
+import io.github.xize122.shanhe.platform.registry.ShanheBlocks;
 import io.github.xize122.shanhe.rules.qi.VeinAndValveRule;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +24,17 @@ public final class FlowValveBlockEntity extends BlockEntity {
     public VeinAndValveRule rule() { return rule; }
     public boolean forcedAuthorized() { return forcedAuthorized; }
 
+    public boolean isAttachedToVeinSource() {
+        if (level == null) return false;
+        for (Direction d : Direction.values()) {
+            BlockState st = level.getBlockState(worldPosition.relative(d));
+            if (st.is(ShanheBlocks.VEIN_TAP_STONE.get()) || st.is(ShanheBlocks.VEIN_CORE.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();
@@ -39,6 +52,10 @@ public final class FlowValveBlockEntity extends BlockEntity {
     }
 
     public void interact(ServerPlayer player) {
+        if (!isAttachedToVeinSource()) {
+            player.displayClientMessage(Component.translatable("message.shanhe.flow_valve.need_vein"), true);
+            return;
+        }
         forcedAuthorized = !forcedAuthorized;
         setChanged();
         if (level != null) {

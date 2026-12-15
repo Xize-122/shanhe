@@ -1,6 +1,8 @@
 {
-    "textures":  {
-                     "layer0":  "shanhe:item/low_spirit_stone"
-                 },
-    "parent":  "minecraft:item/generated"
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "shanhe:item/low_spirit_stone" },
+  "overrides": [
+    { "predicate": { "shanhe:qi_fill": 0.01 }, "model": "shanhe:item/low_spirit_stone_partial" },
+    { "predicate": { "shanhe:qi_fill": 1.0 }, "model": "shanhe:item/low_spirit_stone_full" }
+  ]
 }

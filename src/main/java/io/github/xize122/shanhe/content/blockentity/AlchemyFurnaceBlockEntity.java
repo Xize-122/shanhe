@@ -206,7 +206,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         if (!fuel.isEmpty()) {
             ResourceLocation key = ForgeRegistries.ITEMS.getKey(fuel.getItem());
             FuelHeatValues.FuelSpec spec = key == null ? null : FuelHeatValues.lookup(key.toString());
-            if (spec != null) {
+            if (spec != null && spec.maxTempSupported() >= rule.activeRecipe().requiredTemp()) {
                 rule.addFuel(spec.heatUnits());
                 fuel.shrink(1);
                 inputs.setStackInSlot(SLOT_FUEL, fuel);
@@ -215,12 +215,34 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         }
     }
 
+    private boolean hopperFed = false;
+    private long outputBatchSeq = 0L;
+
+    public void tryHopperAutoStart() {
+        if (rule.state() != AlchemyFurnaceRule.State.IDLE || isBackRedstoneLocked() || !hopperFed) {
+            return;
+        }
+        if (tryAutoStart(null)) {
+            hopperFed = false;
+            syncBlockState();
+            setChanged();
+        }
+    }
+
     public void interact(ServerPlayer player, ItemStack held) {
         String actorId = player.getUUID().toString();
-        // Sneak + empty hand: cycle comparator mode
+        // Sneak + empty hand: early-open when brewing/warm-hold (>=70%), or cycle comparator mode when idle
         if (player.isShiftKeyDown() && held.isEmpty()) {
             if (!accessPolicy.hasPermission(actorId, FurnaceAccessPolicy.Permission.ADJUST_TEMP)) {
                 player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
+            if (rule.state() == AlchemyFurnaceRule.State.BREWING || rule.state() == AlchemyFurnaceRule.State.WARM_HOLD) {
+                AlchemyFurnaceRule.EarlyOpenResult res = rule.forceFinishEarly();
+                syncBlockState();
+                setChanged();
+                player.displayClientMessage(Component.translatable(
+                        "message.shanhe.alchemy_furnace.early_open_" + res.name().toLowerCase(java.util.Locale.ROOT)), true);
                 return;
             }
             comparatorMode = (comparatorMode + 1) % 4;
@@ -236,6 +258,10 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         if (rule.hasAnyOutputs()) {
             if (!accessPolicy.canExtractOutput(actorId)) {
                 player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
+                return;
+            }
+            String receiptKey = worldPosition.asLong() + ":" + (++outputBatchSeq);
+            if (!accessPolicy.commitOutputOnce(receiptKey, "player:" + actorId)) {
                 return;
             }
             boolean wasDegraded = rule.outputDegraded();
@@ -263,16 +289,16 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
             return;
         }
 
-        // Try inserting held item into appropriate slot
+        // Try inserting held item into appropriate slot without prematurely hijacking multi-ingredient recipes
         if (!held.isEmpty()) {
             if (!accessPolicy.hasPermission(actorId, FurnaceAccessPolicy.Permission.INSERT_MATERIALS)) {
                 player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.no_permission"), true);
                 return;
             }
             if (tryInsertFromHand(player, held)) {
-                tryAutoStart(player);
                 syncBlockState();
                 setChanged();
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.inserted"), true);
                 return;
             }
         }
@@ -321,7 +347,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         return false;
     }
 
-    private boolean tryAutoStart(ServerPlayer player) {
+    private boolean tryAutoStart(@Nullable ServerPlayer player) {
         AlchemyRecipeDef candidate = detectReadyRecipe();
         if (candidate == null) {
             return false;
@@ -332,17 +358,21 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
             consumeInputsForRecipe(candidate);
             lastOutputRecipeId = candidate.id();
             consumeQueuedFuelIfNeeded();
-            player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.started", candidate.requiredTemp()), true);
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.started", candidate.requiredTemp()), true);
+            }
             return true;
         }
-        if (res == AlchemyFurnaceRule.StartResult.REFUSED_TEMP_LIMIT) {
-            player.displayClientMessage(
-                    Component.translatable("message.shanhe.alchemy_furnace.refused_temp",
-                            candidate.requiredTemp(), rule.maxSupportedTemp()),
-                    true
-            );
-        } else if (res == AlchemyFurnaceRule.StartResult.REFUSED_BACK_REDSTONE) {
-            player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.refused_locked"), true);
+        if (player != null) {
+            if (res == AlchemyFurnaceRule.StartResult.REFUSED_TEMP_LIMIT) {
+                player.displayClientMessage(
+                        Component.translatable("message.shanhe.alchemy_furnace.refused_temp",
+                                candidate.requiredTemp(), rule.maxSupportedTemp()),
+                        true
+                );
+            } else if (res == AlchemyFurnaceRule.StartResult.REFUSED_BACK_REDSTONE) {
+                player.displayClientMessage(Component.translatable("message.shanhe.alchemy_furnace.refused_locked"), true);
+            }
         }
         return false;
     }
@@ -390,13 +420,16 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
             if (!grain.is(ShanheItems.SPIRIT_GRAIN.get()) || grain.getCount() < def.spiritGrainCost()) {
                 return false;
             }
-            if (def.requiresTwoFullStones()) {
+            boolean needsSweet = def.requiresTwoFullStones() || def == AlchemyRecipeDef.QUENCH_BODY_ELIXIR;
+            if (needsSweet) {
                 ItemStack honeyOrBerries = inputs.getStackInSlot(SLOT_EXTRA_HONEY);
                 boolean hasHoney = honeyOrBerries.is(Items.HONEY_BOTTLE) && honeyOrBerries.getCount() >= 1;
                 boolean hasBerries = honeyOrBerries.is(Items.SWEET_BERRIES) && honeyOrBerries.getCount() >= 2;
                 if (!hasHoney && !hasBerries) {
                     return false;
                 }
+            }
+            if (def.requiresTwoFullStones()) {
                 if (!isFullLowSpiritStone(inputs.getStackInSlot(SLOT_STONE_1))
                         || !isFullLowSpiritStone(inputs.getStackInSlot(SLOT_STONE_2))) {
                     return false;
@@ -418,10 +451,13 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         }
         if (def.spiritGrainCost() > 0) {
             inputs.extractItem(SLOT_EXTRA_GRAIN, def.spiritGrainCost(), false);
-            if (def.requiresTwoFullStones()) {
+            boolean needsSweet = def.requiresTwoFullStones() || def == AlchemyRecipeDef.QUENCH_BODY_ELIXIR;
+            if (needsSweet) {
                 ItemStack honeyOrBerries = inputs.getStackInSlot(SLOT_EXTRA_HONEY);
                 int sweetCost = honeyOrBerries.is(Items.SWEET_BERRIES) ? 2 : 1;
                 inputs.extractItem(SLOT_EXTRA_HONEY, sweetCost, false);
+            }
+            if (def.requiresTwoFullStones()) {
                 inputs.extractItem(SLOT_STONE_1, 1, false);
                 inputs.extractItem(SLOT_STONE_2, 1, false);
             }
@@ -457,10 +493,6 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
     private static boolean isFullLowSpiritStone(ItemStack stack) {
         if (!isItemId(stack, "shanhe:low_spirit_stone")) return false;
         return SpiritStoneRule.isFull(LowSpiritStoneItem.getQi(stack));
-    }
-
-    private static ItemStack createProductStack(String recipeId) {
-        return createProductStack(recipeId, 1);
     }
 
     private static ItemStack createProductStack(String recipeId, int count) {
@@ -517,12 +549,12 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         @Nonnull @Override public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             if (stack.is(ShanheItems.DRIED_XISUI_HERB.get())) {
                 ItemStack res = inputs.insertItem(SLOT_MAIN_HERB, stack, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return res;
             }
             if (stack.is(ShanheItems.SPIRIT_GRAIN.get())) {
                 ItemStack res = inputs.insertItem(SLOT_EXTRA_GRAIN, stack, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return res;
             }
             return stack;
@@ -550,14 +582,14 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
             int target = classifyInputSlot(stack);
             if (target == SLOT_AUX_FLOWER || target == SLOT_LIQUID || target == SLOT_FUEL || target == SLOT_EXTRA_HONEY) {
                 ItemStack res = inputs.insertItem(target, stack, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return res;
             }
             if (target == SLOT_STONE_1) {
                 ItemStack r1 = inputs.insertItem(SLOT_STONE_1, stack, simulate);
-                if (r1.isEmpty()) { if (!simulate) setChanged(); return ItemStack.EMPTY; }
+                if (r1.isEmpty()) { if (!simulate) { hopperFed = true; setChanged(); } return ItemStack.EMPTY; }
                 ItemStack r2 = inputs.insertItem(SLOT_STONE_2, r1, simulate);
-                if (!simulate) setChanged();
+                if (!simulate) { hopperFed = true; setChanged(); }
                 return r2;
             }
             return stack;
@@ -591,7 +623,12 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
                 if (wasDegraded && !out.isEmpty()) {
                     out.getOrCreateTag().putBoolean("degraded", true);
                 }
-                if (!simulate) { rule.takeProduct(); syncBlockState(); setChanged(); }
+                if (!simulate) {
+                    accessPolicy.commitOutputOnce(worldPosition.asLong() + ":h:" + (++outputBatchSeq), "hopper:down");
+                    rule.takeProduct();
+                    syncBlockState();
+                    setChanged();
+                }
                 return out;
             }
             if (slot == 1 && rule.outputBottleCount() > 0) {
@@ -640,6 +677,8 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
         tag.putInt("out_shell_cnt", s.outputEmptyShellCount());
         tag.putBoolean("active_honey", s.activeUsedHoneyBottle());
         tag.putBoolean("out_degraded", rule.outputDegraded());
+        tag.putInt("extra_grace", rule.extraOverheatGrace());
+        tag.putLong("output_batch_seq", outputBatchSeq);
 
         FurnaceAccessPolicy.Snapshot ps = accessPolicy.toSnapshot();
         tag.putString("owner_id", ps.ownerId());
@@ -699,6 +738,8 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity {
                 tag.getBoolean("active_honey")
         ));
         this.rule.restoreDegradedFlag(tag.getBoolean("out_degraded"));
+        this.rule.setExtraOverheatGrace(tag.getInt("extra_grace"));
+        this.outputBatchSeq = tag.getLong("output_batch_seq");
 
         Map<String, EnumSet<FurnaceAccessPolicy.Permission>> grants = new HashMap<>();
         ListTag grantsList = tag.getList("visitor_grants", Tag.TAG_COMPOUND);

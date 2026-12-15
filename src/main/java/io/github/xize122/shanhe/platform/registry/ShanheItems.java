@@ -471,6 +471,16 @@ public final class ShanheItems {
             () -> new Item(new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> SPIRIT_GOLD_ORE = ITEMS.register(
+            ShanheIds.SPIRIT_GOLD_ORE,
+            () -> new BlockItem(ShanheBlocks.SPIRIT_GOLD_ORE.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> STAR_IRON_ORE = ITEMS.register(
+            ShanheIds.STAR_IRON_ORE,
+            () -> new BlockItem(ShanheBlocks.STAR_IRON_ORE.get(), new Item.Properties())
+    );
+
     private ShanheItems() {}
 
     public static void register(IEventBus modBus) {

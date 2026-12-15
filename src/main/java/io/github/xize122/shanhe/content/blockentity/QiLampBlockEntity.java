@@ -92,6 +92,12 @@ public final class QiLampBlockEntity extends BlockEntity {
                 }
                 QiLampRule.InductionResult result = rule.tryCompleteInduction();
                 if (result.grantedPersonalResidual() > 0) {
+                    if (level instanceof ServerLevel sl && result.returnedToWorld() > 0) {
+                        EarthQiSavedData data = EarthQiSavedData.get(sl);
+                        data.getOrCreateColumn(new net.minecraft.world.level.ChunkPos(worldPosition))
+                                .returnQiToWorld(result.returnedToWorld());
+                        data.markModified();
+                    }
                     cap.ledger().completeFirstInduction(result.grantedPersonalResidual());
                     syncBlockState();
                     setChanged();

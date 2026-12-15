@@ -1,1 +1,9 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "shanhe:item/fresh_xisui_herb" } }
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "shanhe:item/fresh_xisui_herb" },
+  "overrides": [
+    { "predicate": { "shanhe:freshness_tier": 0.0 }, "model": "shanhe:item/fresh_xisui_herb_low" },
+    { "predicate": { "shanhe:freshness_tier": 0.6 }, "model": "shanhe:item/fresh_xisui_herb_mid" },
+    { "predicate": { "shanhe:freshness_tier": 0.9 }, "model": "shanhe:item/fresh_xisui_herb" }
+  ]
+}

@@ -74,8 +74,24 @@ public final class CrudeCoreEmbryoItem extends Item {
                 sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.need_foundation_peak"), true);
                 return;
             }
-            int cost = GoldenCoreBreakthroughRule.costForRound(1);
-            sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.ready_challenge", cost), true);
+            if (!cap.ledger().meditating() || cap.meditationAnchor() == null) {
+                sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.need_mat"), true);
+                return;
+            }
+            if (cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS) {
+                sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.in_progress",
+                        cap.goldenCoreChallenge().completedRounds(), cap.goldenCoreChallenge().currentRoundDemand()), true);
+                return;
+            }
+            cap.resetGoldenCoreChallenge();
+            if (cap.goldenCoreChallenge().startChallenge(cap.ledger(), true)) {
+                level.updateNeighbourForOutputSignal(cap.meditationAnchor(), level.getBlockState(cap.meditationAnchor()).getBlock());
+                int cost = cap.goldenCoreChallenge().currentRoundDemand();
+                sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.challenge_started", cost), true);
+            } else {
+                int cost = GoldenCoreBreakthroughRule.costForRound(1);
+                sp.displayClientMessage(Component.translatable("message.shanhe.crude_core.ready_challenge", cost), true);
+            }
         });
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

@@ -232,6 +232,24 @@ public final class ShanheBlocks {
     public static final RegistryObject<SpiritClusterBlock> SPIRIT_CLUSTER =
             BLOCKS.register(ShanheIds.SPIRIT_CLUSTER, SpiritClusterBlock::new);
 
+    public static final RegistryObject<Block> SPIRIT_GOLD_ORE = BLOCKS.register(
+            ShanheIds.SPIRIT_GOLD_ORE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NETHER)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.0f, 6.0f)
+                    .sound(SoundType.NETHER_ORE))
+    );
+
+    public static final RegistryObject<Block> STAR_IRON_ORE = BLOCKS.register(
+            ShanheIds.STAR_IRON_ORE,
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.5f, 6.0f)
+                    .sound(SoundType.DEEPSLATE))
+    );
+
     private ShanheBlocks() {}
 
     public static void register(IEventBus modBus) {

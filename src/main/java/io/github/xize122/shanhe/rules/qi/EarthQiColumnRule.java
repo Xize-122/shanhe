@@ -65,6 +65,19 @@ public final class EarthQiColumnRule {
         return amount;
     }
 
+    /**
+     * Returns dispersed/residual qi back to world storage (clamped to EARTH_QI_MAX_STORAGE).
+     */
+    public int returnQiToWorld(int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        int room = ShanheConstants.EARTH_QI_MAX_STORAGE - storage;
+        int added = Math.min(amount, Math.max(0, room));
+        storage += added;
+        return added;
+    }
+
     public int remainingNormalAllowance() {
         int capRemaining = Math.max(0, ShanheConstants.EARTH_QI_NORMAL_OUTPUT_PER_ROUND - issuedThisRound);
         return Math.min(storage, capRemaining);

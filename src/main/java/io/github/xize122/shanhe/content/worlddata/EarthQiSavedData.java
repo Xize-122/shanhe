@@ -226,6 +226,16 @@ public final class EarthQiSavedData extends SavedData {
             colList.add(cTag);
         }
         tag.put("columns", colList);
+
+        ListTag stoveList = new ListTag();
+        for (Map.Entry<BlockPos, Set<BlockPos>> entry : sancaiOwnedByFurnace.entrySet()) {
+            CompoundTag sTag = new CompoundTag();
+            sTag.putLong("furnace", entry.getKey().asLong());
+            long[] keys = entry.getValue().stream().mapToLong(BlockPos::asLong).toArray();
+            sTag.putLongArray("keys", keys);
+            stoveList.add(sTag);
+        }
+        tag.put("multiblock_owners", stoveList);
         return tag;
     }
 
@@ -244,6 +254,21 @@ public final class EarthQiSavedData extends SavedData {
                     cTag.getLong("last_round")
             );
             data.columns.put(chunkKey, EarthQiColumnRule.fromSnapshot(snap));
+        }
+
+        ListTag stoveList = tag.getList("multiblock_owners", Tag.TAG_COMPOUND);
+        for (int i = 0; i < stoveList.size(); i++) {
+            CompoundTag sTag = stoveList.getCompound(i);
+            BlockPos furnacePos = BlockPos.of(sTag.getLong("furnace")).immutable();
+            Set<BlockPos> owned = new HashSet<>();
+            for (long keyLong : sTag.getLongArray("keys")) {
+                BlockPos kp = BlockPos.of(keyLong).immutable();
+                owned.add(kp);
+                data.sancaiKeyBlockOwners.put(kp, furnacePos);
+            }
+            if (!owned.isEmpty()) {
+                data.sancaiOwnedByFurnace.put(furnacePos, owned);
+            }
         }
         return data;
     }

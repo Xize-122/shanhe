@@ -46,12 +46,22 @@ public final class SpringQuenchTroughBlock extends Block {
         ItemStack held = player.getItemInHand(hand);
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && held.getItem() instanceof HotIronSwordBlankItem) {
+            int springSlot = sp.getInventory().findSlotMatchingItem(new ItemStack(ShanheItems.SPIRIT_SPRING_WATER_BOTTLE.get()));
+            if (springSlot < 0 && !sp.getAbilities().instabuild) {
+                sp.displayClientMessage(Component.translatable("message.shanhe.quench_trough.need_spring_water"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!sp.getAbilities().instabuild) {
+                sp.getInventory().getItem(springSlot).shrink(1);
+                ItemStack emptyBottle = new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE, 1);
+                if (!sp.getInventory().add(emptyBottle)) sp.drop(emptyBottle, false);
+                held.shrink(1);
+            }
             ItemStack sword = new ItemStack(ShanheItems.PLAIN_IRON_SWORD.get(), 1);
             UniqueArtifactLedger.ArtifactEntry entry = UniqueArtifactSavedData.get(sl).registerNew(sp.getUUID().toString());
             if (entry != null) {
                 PlainIronSwordItem.initUniqueTag(sword, entry.uid(), entry.generation());
             }
-            if (!sp.getAbilities().instabuild) held.shrink(1);
             if (!sp.getInventory().add(sword)) sp.drop(sword, false);
             sp.displayClientMessage(Component.translatable("message.shanhe.quench_trough.quenched"), true);
             return InteractionResult.CONSUME;

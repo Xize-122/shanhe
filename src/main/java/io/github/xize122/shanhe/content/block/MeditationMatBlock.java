@@ -1,10 +1,12 @@
 package io.github.xize122.shanhe.content.block;
 
 import io.github.xize122.shanhe.content.capability.CultivationProvider;
+import io.github.xize122.shanhe.platform.event.ShanheWorldEvents;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
 import io.github.xize122.shanhe.platform.registry.ShanheSounds;
 import io.github.xize122.shanhe.rules.qi.FoundationBreakthroughRule;
+import io.github.xize122.shanhe.rules.qi.GoldenCoreBreakthroughRule;
 import io.github.xize122.shanhe.rules.qi.Realm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -75,11 +77,14 @@ public final class MeditationMatBlock extends HorizontalDirectionalBlock {
             }
             if (serverPlayer.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()
                     && cap.ledger().realm() == Realm.QI_CONDENSATION && cap.ledger().isAtSegmentBottleneck()) {
-                FoundationBreakthroughRule.Outcome outcome = FoundationBreakthroughRule.attempt(cap.ledger(), true, true);
+                boolean seatedOnThisMat = cap.ledger().meditating() && pos.equals(cap.meditationAnchor());
+                FoundationBreakthroughRule.Outcome outcome = FoundationBreakthroughRule.attempt(
+                        cap.ledger(), seatedOnThisMat, seatedOnThisMat);
                 if (outcome.status() == FoundationBreakthroughRule.Status.SUCCEEDED) {
                     cap.ledger().setMeditating(false);
                     cap.setMeditationAnchor(null);
                     level.setBlock(pos, state.setValue(OCCUPIED, false), 3);
+                    ShanheWorldEvents.applyRealmHealthModifier(serverPlayer, cap.ledger().realm());
                     serverPlayer.displayClientMessage(Component.translatable("message.shanhe.breakthrough.foundation_success"), true);
                 } else {
                     serverPlayer.displayClientMessage(
@@ -94,6 +99,7 @@ public final class MeditationMatBlock extends HorizontalDirectionalBlock {
             if (currentlyOnThisMat) {
                 cap.ledger().setMeditating(false);
                 cap.setMeditationAnchor(null);
+                cap.resetGoldenCoreChallenge();
                 level.setBlock(pos, state.setValue(OCCUPIED, false), 3);
                 serverPlayer.displayClientMessage(Component.translatable("message.shanhe.meditation_mat.stand"), true);
             } else {
@@ -127,6 +133,7 @@ public final class MeditationMatBlock extends HorizontalDirectionalBlock {
                     if (pos.equals(cap.meditationAnchor())) {
                         cap.ledger().setMeditating(false);
                         cap.setMeditationAnchor(null);
+                        cap.resetGoldenCoreChallenge();
                         ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
                     }
                 });
@@ -142,6 +149,20 @@ public final class MeditationMatBlock extends HorizontalDirectionalBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        return state.getValue(OCCUPIED) ? 8 : 0;
+        if (!state.getValue(OCCUPIED)) {
+            return 0;
+        }
+        if (!level.isClientSide && level.getServer() != null) {
+            for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+                boolean breaking = sp.getCapability(CultivationProvider.CAPABILITY)
+                        .map(cap -> pos.equals(cap.meditationAnchor())
+                                && cap.goldenCoreChallenge().status() == GoldenCoreBreakthroughRule.Status.IN_PROGRESS)
+                        .orElse(false);
+                if (breaking) {
+                    return 15;
+                }
+            }
+        }
+        return 8;
     }
 }

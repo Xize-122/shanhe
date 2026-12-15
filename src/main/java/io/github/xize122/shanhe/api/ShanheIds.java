@@ -118,5 +118,9 @@ public final class ShanheIds {
     public static final String BEAST_REPELLENT_INCENSE = "beast_repellent_incense";
     public static final String PLAIN_WOOD_POUCH = "plain_wood_pouch";
 
+    // P0: Tier-3 Survival Ores
+    public static final String SPIRIT_GOLD_ORE = "spirit_gold_ore";
+    public static final String STAR_IRON_ORE = "star_iron_ore";
+
     private ShanheIds() {}
 }

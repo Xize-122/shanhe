@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    { "item": "shanhe:spirit_paper" },
-    { "item": "shanhe:coarse_spirit_ink" }
-  ],
-  "result": { "item": "shanhe:practice_talisman", "count": 1 }
-}

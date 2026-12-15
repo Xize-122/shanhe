@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "shanhe:item/plain_iron_sword_spirit" } }
