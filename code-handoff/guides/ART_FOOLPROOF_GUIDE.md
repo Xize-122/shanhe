@@ -105,6 +105,6 @@
 | 批次 | 目标范围 | 当前状态 | 交接参考文档 |
 | --- | --- | --- | --- |
 | **Batch A：点灯** | `meditation_mat`、`qi_lamp`、`copper_lamp_cup`、`alchemy_furnace`（0..5）、`qi_pillar`（0..4）、`plain_iron_sword`（四态）+ `sounds.json` 修复 | **已接入（待实机客户端验证）**（提交 `8773339`，26 PNG + 立体模型） | [`BATCH_A_REPORT.md`](../art/BATCH_A_REPORT.md) |
-| **Batch B：剪秋（下一批优先）** | `B03` 育种盆、`B04` 灵药架、`B05` 灵田、`B06–B08` 灵草三株、`B21` 温养剑架、`I01–I09` 草药鲜干物品 + **《剪秋》4 株选路/收割/中断离线分镜与事件缺口记录** | **待制作** | [`SPELLS.md`](../art/SPELLS.md) · [`WORLD.md`](../art/WORLD.md) |
-| **Batch C：问天** | 照溪鹿体量对照、九霄雷劫第九重四联稿（仰视/平视/低头/灰度）、三劫导演演出与断线撤回清单 | **待制作** | [`HEAVEN.md`](../art/HEAVEN.md) · [`ATLAS.md`](../art/ATLAS.md) |
-| **Batch D：全量补齐** | 其余 38+ 方块、40+ 物品、21 主修 + 6 百艺衣冠、24 种生灵、8 首领、188 门法术实装演出、青玉书签 HUD 重绘、原创 `.ogg` 音频替换 | **待制作** | [`ASSETS.md`](../art/ASSETS.md) · [`ATLAS.md`](../art/ATLAS.md) · [`SPELLS.md`](../art/SPELLS.md) |
+| **Batch B：剪秋** | `B03` 育种盆、`B04` 灵药架、`B05` 灵田（32 态）、`B06–B08` 灵草三株、`B21` 温养剑架（皮衬/挂签）、`I01–I09` 草药鲜干物品（42 张 PNG + 立体模型）+ **《剪秋》4 株离线 6 格分镜与事件缺口记录** | **已接入（待实机客户端验证）**（含四视图/分镜/像素审计表） | [`BATCH_B_REPORT.md`](../art/BATCH_B_REPORT.md) |
+| **Batch C：问天（下一批优先）** | 照溪鹿体量对照、九霄雷劫第九重四联稿（仰视/平视/低头/灰度）、三劫导演演出与断线撤回清单 | **待制作** | [`HEAVEN.md`](../art/HEAVEN.md) · [`ATLAS.md`](../art/ATLAS.md) |
+| **Batch D：全量补齐** | 其余 37 组方块、35 组独立物品、21 主修 + 6 百艺衣冠、24 种生灵、8 首领、188 门法术实装演出、青玉书签 HUD 重绘、原创 `.ogg` 音频替换 | **待制作** | [`ASSETS.md`](../art/ASSETS.md) · [`ATLAS.md`](../art/ATLAS.md) · [`SPELLS.md`](../art/SPELLS.md) |

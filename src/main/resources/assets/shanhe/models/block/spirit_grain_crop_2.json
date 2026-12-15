@@ -1,1 +1,7 @@
-{ "parent": "minecraft:block/crop", "textures": { "crop": "shanhe:block/spirit_grain_crop_2" } }
+{
+  "parent": "minecraft:block/crop",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "crop": "shanhe:block/spirit_grain_crop_2"
+  }
+}

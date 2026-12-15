@@ -1,1 +1,7 @@
-{ "parent": "minecraft:block/crop", "textures": { "crop": "shanhe:block/xisui_herb_crop_1" } }
+{
+  "parent": "minecraft:block/crop",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "crop": "shanhe:block/xisui_herb_crop_1"
+  }
+}

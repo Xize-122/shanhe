@@ -21,9 +21,9 @@
 | --- | --- |
 | **技术版本** | Minecraft Java `1.20.1` + NeoForge `1.20.1-47.1.106` + JDK `17`（`mod_id = shanhe`，包名 `io.github.xize122.shanhe`） |
 | **代码分支** | **`dev/solo`**（详见 `DEV_STATUS.md`）；`main` 仍为原始策划 `4178511adb117af667b5a74f182496dce72e2c64` |
-| **代码规模** | `rules/**` + `ShanheConstants.java` 共 **55** 个零 MC 依赖纯 Java 文件；`81` 个 JUnit 5 测试（28 个测试类） |
-| **美术进度** | 概念定稿 4 张（[雷过千山](../art/thunder-valley.png) / [人物鹿剑](../art/figures.png) / [四艺特效](../art/four-arts.png) / [工坊](../art/workshop.png)）+ **Batch A（点灯）6 组资产（26 张 16×16 PNG、立体模型与状态）已接入**；其余 44 组方块、44 组物品、188 门法术实装渲染、24 生物、三劫演出仍**待重制** |
-| **实跑门禁** | 纯规则 `javac`：**PASSED**（`55`）；Gradle 构建：**PASSED**（`754,690` 字节 JAR）；JUnit 测试：**PASSED**（`81/81`）；Dedicated Server：**PASSED**（`Done (2.432s)!`, exit `0`）；**GUI 客户端 `runClient`：NOT_RUN**（无桌面环境） |
+| **代码规模** | `rules/**` + `ShanheConstants.java` 共 **55** 个零 MC 依赖纯 Java 文件；`83` 个 JUnit 5 测试（29 个测试类） |
+| **美术进度** | 概念定稿 4 张 + **Batch A（点灯）6 组（26 张 PNG）+ Batch B（剪秋）16 组（42 张 PNG、立体模型与 6 格《剪秋》分镜/事件缺口审计）均已接入**；其余 37 组方块、35 组物品、188 门法术实装渲染、24 生物、三劫演出仍**待重制** |
+| **实跑门禁** | 纯规则 `javac`：**PASSED**（`55`）；Gradle 构建：**PASSED**（`760,901` 字节 JAR）；JUnit 测试：**PASSED**（`83/83`）；Dedicated Server：**PASSED**（`Done (2.491s)!`, exit `0`）；**GUI 客户端 `runClient`：NOT_RUN**（无桌面环境） |
 
 ---
 

@@ -2,10 +2,10 @@
 
 - **当前分支**：`dev/solo`（`main` 保持在原始文档基线 `4178511`，未触碰、未推送）
 - **版本基线**：Minecraft `1.20.1` + NeoForge `47.1.106`（Forge-47.1.106 API，`modId = shanhe`，主包名 `io.github.xize122.shanhe`）
-- **正式代码交接文书（与原策划介绍隔离）**：[code-handoff/CODE_HANDOFF.md](code-handoff/CODE_HANDOFF.md)（美术完全重构线见 [code-handoff/art/HANDOVER.md](code-handoff/art/HANDOVER.md) 与 [code-handoff/art/BATCH_A_REPORT.md](code-handoff/art/BATCH_A_REPORT.md)）
+- **正式代码交接文书（与原策划介绍隔离）**：[code-handoff/CODE_HANDOFF.md](code-handoff/CODE_HANDOFF.md)（美术完全重构线见 [code-handoff/art/HANDOVER.md](code-handoff/art/HANDOVER.md) · [Batch A 报告](code-handoff/art/BATCH_A_REPORT.md) · [Batch B 报告](code-handoff/art/BATCH_B_REPORT.md)）
 - **跨模型傻瓜式指导入口**：[code-handoff/guides/README.md](code-handoff/guides/README.md)（[美术指南](code-handoff/guides/ART_FOOLPROOF_GUIDE.md) · [玩法指南](code-handoff/guides/GAMEPLAY_FOOLPROOF_GUIDE.md)）
-- **里程碑状态**：**M0–M16 + P0–P1 + Batch A + `PLAN_REVIEW` 遗留实服闭环收口（剑架托付巡田 / 传送台与傀儡权限 / 丹炉热量曲线 / 全境个人回灵 / 八派首术实装） 完成、编译测试与专用服校验通过并推送至 `origin/dev/solo`**
-- **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`754,690` 字节）
+- **里程碑状态**：**M0–M16 + P0–P1 + Batch A（点灯）+ `PLAN_REVIEW` 遗留实服闭环收口 + Batch B（剪秋：42 张 16×16 贴图/立体模型/离线分镜/事件缺口审计） 完成、编译测试与专用服校验通过并推送至 `origin/dev/solo`**
+- **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`760,901` 字节）
 
 ---
 
@@ -16,12 +16,12 @@
    - 结果：`PURE_JAVAC_OK count=55`，exit code `0`
 2. **Gradle Build & Reobf Packaging**：**PASSED**
    - 命令：`.\gradlew.bat clean compileJava build test prepareServerRun --rerun-tasks --no-daemon --console=plain`
-   - 结果：`BUILD SUCCESSFUL in 27s`，产出 `build/libs/shanhe-0.1.0-alpha.jar`（`754,690` 字节）
-3. **Automated Test Execution（JUnit 5 全量测试）**：**PASSED（`81 passed, 0 failed, 0 skipped`）**
-   - 测试类覆盖：`BootstrapSmokeTest`, `Step1ResourcesTest`, `Step2ResourcesTest`, `Step4ResourcesTest`, `EarthQiColumnRoundTest`, `FirstInductionGuaranteeTest`, `PlayerCloneBranchTest`, `QiLampBreakDispersesQiTest`, `QiLampUnloadPreservesProgressTest`, `HerbGardenRuleTest`, `AlchemyFurnaceRuleTest`, `FormationAndForgingRuleTest`, `SwordAndJianqiuRuleTest`, `SancaiStoveAndStep6Test`, `Step7BreakthroughAndSwordRackTest`, `Step8AutoStoveAndAutomationTest`, `Step9GoldenCoreAndVeinTest`, `Step10ReforgeAndDelegationTest`, `Step11PublicFurnacePolicyTest`, `M12Tier3MultiblocksTest`, `M13FormationsAndBarrierTest`, `M14SixArtsAnd43BlocksTest`, `M15WorldgenAndInvertedStreamTest`, `M16SpellsRootAndDebtTest`, `P0BugFixesAndSurvivalClosureTest`, `P1LiveFacilitiesAndWorldgenTest`, `PlanReviewThreeFixesTest`, `PlanReviewRemainingClosuresTest`
+   - 结果：`BUILD SUCCESSFUL in 31s`，产出 `build/libs/shanhe-0.1.0-alpha.jar`（`760,901` 字节）
+3. **Automated Test Execution（JUnit 5 全量测试）**：**PASSED（`83 passed, 0 failed, 0 skipped`）**
+   - 测试类覆盖：`BootstrapSmokeTest`, `Step1ResourcesTest`, `Step2ResourcesTest`, `Step4ResourcesTest`, `EarthQiColumnRoundTest`, `FirstInductionGuaranteeTest`, `PlayerCloneBranchTest`, `QiLampBreakDispersesQiTest`, `QiLampUnloadPreservesProgressTest`, `HerbGardenRuleTest`, `AlchemyFurnaceRuleTest`, `FormationAndForgingRuleTest`, `SwordAndJianqiuRuleTest`, `SancaiStoveAndStep6Test`, `Step7BreakthroughAndSwordRackTest`, `Step8AutoStoveAndAutomationTest`, `Step9GoldenCoreAndVeinTest`, `Step10ReforgeAndDelegationTest`, `Step11PublicFurnacePolicyTest`, `M12Tier3MultiblocksTest`, `M13FormationsAndBarrierTest`, `M14SixArtsAnd43BlocksTest`, `M15WorldgenAndInvertedStreamTest`, `M16SpellsRootAndDebtTest`, `P0BugFixesAndSurvivalClosureTest`, `P1LiveFacilitiesAndWorldgenTest`, `PlanReviewThreeFixesTest`, `PlanReviewRemainingClosuresTest`, `BatchBAssetsAndStoryboardTest`
 4. **Dedicated Server Boot & Clean Stop**：**PASSED**
    - 命令：`D:\Antigravity\.toolchain\jdk\jdk-17.0.21.1+2\bin\java.exe @build/moddev/serverRunVmArgs.txt @build/moddev/serverRunProgramArgs.txt`（工作目录 `run/`）
-   - 日志结果：`Done (2.432s)! For help, type "help"`、`Enabled Gametest Namespaces: [shanhe]`、发送 `stop` 后 `SERVER_EXIT=0`；`run/logs/latest.log` 中无 `shanhe`/recipe parsing/loot/worldgen/`BiomeModifier`/`spirit_vein_geode`/`qingxi_herb_cottage`/`.nbt`/`Sounds`/command 报错
+   - 日志结果：`Done (2.491s)! For help, type "help"`、`Enabled Gametest Namespaces: [shanhe]`、发送 `stop` 后 `SERVER_EXIT=0`；`run/logs/latest.log` 中无 `shanhe`/recipe parsing/loot/worldgen/`BiomeModifier`/`spirit_vein_geode`/`qingxi_herb_cottage`/`.nbt`/`Sounds`/command/model/blockstate 报错
 5. **GUI Client Launch & 手动客户端重登联调**：**NOT_RUN**（本轮无图形化交互运行环境，未启动 GUI 客户端及客户端手工重登/渲染/HUD 实测）
 
 ---
@@ -64,6 +64,9 @@
   - **丹炉热量曲线完善**：`AlchemyRecipeDef.stageTargetTemp`（`6→9→6` 与 `9→12→9`）与 `AlchemyFurnaceRule.BottomHeatSource`（`CAMPFIRE` / `SOUL_CAMPFIRE` / `LAVA` 8–10 躁动），支持 `WARM_HOLD` 拉燃料、无热源每 2 轮降 1 档、过火停进度、`coldLossRounds` 3 轮宽限转提前结算
   - **全境个人回灵 & 八派首术实装**：`Realm` 补全 1–10 境站立/打坐每轮回灵上限，`CultivationLedger` 实现 `QI_FIRST`/`YUAN_FIRST`、2 轮静待窗口、1:1 先还魔道煞债；接线 `LivingHurtEvent`、牛奶饮用无效提示、`SpiritPillItem`/`NuanxiPowderItem` 100 刻冷却与还债、以及 `SpellCastRule` + `ShanheSpellCaster`（8 门首术含法衣减耗、`ChargeContext` 防双扣、破境锁、魔道透支及 `/shanhe cast` / `/shanhe focus`）
   - 新增 `PlanReviewRemainingClosuresTest`（7 项测试）并补齐 `en_us.json` / `zh_cn.json`（每端 42 条双语键）
+- **Batch B（剪秋，本提交）**：完成「B 剪秋」全套美术重构接入、《剪秋》离线 6 格分镜及客户端缺口审计：
+  - 于 `code-handoff/art/batch-b/` 生成并落盘四视图定稿板 `batch_b_orthographic_sheet.png`、《剪秋》4 株离线 6 格分镜图 `batch_b_jianqiu_storyboard.png` 及 42 张贴图 3 列灰度/剪影审计表 `batch_b_pixel_audit.png`（不入 JAR）
+  - 重绘并接入 **B03 `seedling_basin`（6 张+歪口立体芽模型）、B04 `herb_drying_rack`（6 张+竹木架与倒挂干药模型）、B05 `spirit_farmland`（3 张+32 态显式映射含 `spirit_farmland_infused`）、B06–B08 灵草三株（12 张+cutout 模型）、B21 `sword_rack`（2 张+U 形皮衬空槽露底/实剑+朱铜挂签模型）、I01–I09（13 张，枯败草渣 0 绿色像素，鲜度 3 档保持一致）**，共 `42` 张 16×16 RGBA PNG；更新 `ASSETS.md`（16 组资产升至 `已接入（待实机客户端验证）`）、新建 `BATCH_B_REPORT.md` 与 `BatchBAssetsAndStoryboardTest`
 
 ---
 
@@ -71,15 +74,15 @@
 
 ```text
 请先阅读 d:\Antigravity\shanhe\AGENTS.md 和 d:\Antigravity\shanhe\DEV_STATUS.md，再操作仓库。
-当前进展：shanhe 仓库已经在 dev/solo 分支（最新提交见 DEV_STATUS.md，main 仍在 4178511 切勿触碰或推送）完成 M0–M16、Batch A 美术重构及 PLAN_REVIEW 全套实服闭环代码、纯规则、资产、数据包、SavedData 与 JUnit 5 测试：
+当前进展：shanhe 仓库已经在 dev/solo 分支（最新提交见 DEV_STATUS.md，main 仍在 4178511 切勿触碰或推送）完成 M0–M16、PLAN_REVIEW 全套实服闭环以及 Batch A（点灯）+ Batch B（剪秋）美术重构接入与测试：
 - 工具链环境：JAVA_HOME=D:\Antigravity\.toolchain\jdk\jdk-17.0.21.1+2、GRADLE_USER_HOME=D:\Antigravity\.toolchain\gradle-home、GRADLE_OPTS="-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7897 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7897"。
 - 已实际通过的门禁：
   1) 55 个纯规则/常量类（ShanheConstants + rules/**/*.java）独立 javac --release 17 -encoding UTF-8 零错误编译；
-  2) .\gradlew.bat clean compileJava build test prepareServerRun 全量通过（81 个 JUnit 5 测试 0 失败 0 跳过，构建产物 build/libs/shanhe-0.1.0-alpha.jar 754,690 字节）；
-  3) run/ 下真实专用服启动成功（Done (2.432s)!，Enabled Gametest Namespaces: [shanhe]，stop 优雅退出 SERVER_EXIT=0，无 shanhe/recipe/loot/worldgen/BiomeModifier/Sounds/command 报错）。
+  2) .\gradlew.bat clean compileJava build test prepareServerRun 全量通过（83 个 JUnit 5 测试 0 失败 0 跳过，构建产物 build/libs/shanhe-0.1.0-alpha.jar 760,901 字节）；
+  3) run/ 下真实专用服启动成功（Done (2.491s)!，Enabled Gametest Namespaces: [shanhe]，stop 优雅退出 SERVER_EXIT=0，无 shanhe/recipe/loot/worldgen/BiomeModifier/Sounds/command/model 报错）。
 - 尚未实测的门禁（请勿伪造已通过）：
   GUI Client Launch 与客户端手动重登/渲染/HUD/真实游玩交互均标记为 NOT_RUN。
 你的下一步任务：
-1) 如有图形界面环境，执行 runClient 验证 Batch A 贴图/模型渲染、HUD 显示、客户端重登同步、以及剑架/传送阵/傀儡/八派首术联机交互；
-2) 继续按 code-handoff/guides/ART_FOOLPROOF_GUIDE.md 推进 Batch B（剪秋：B03–B08 / B21 / I01–I09 + 离线分镜），或向元婴–飞升期三劫演出扩展。
+1) 如有图形界面环境，执行 runClient 验证 Batch A + Batch B 共 11 组方块 / 11 组独立物品贴图模型、HUD、客户端重登及《剪秋》/剑架联机交互；
+2) 继续按 code-handoff/guides/ART_FOOLPROOF_GUIDE.md 推进 Batch C（问天：照溪鹿体量对照、九霄雷劫第九重四联图、三劫导演分镜与事件缺口），或推进 Batch D 客户端演出与其余 37 组方块/35 组物品重绘。
 ```
