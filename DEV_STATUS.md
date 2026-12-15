@@ -2,6 +2,7 @@
 
 - **当前分支**：`dev/solo`（`main` 保持在原始文档基线 `4178511`，未触碰、未推送）
 - **版本基线**：Minecraft `1.20.1` + NeoForge `47.1.106`（Forge-47.1.106 API，`modId = shanhe`，主包名 `io.github.xize122.shanhe`）
+- **正式代码交接文书（与原策划介绍隔离）**：[code-handoff/CODE_HANDOFF.md](code-handoff/CODE_HANDOFF.md)
 - **里程碑状态**：**M0 scaffold + 首版 Steps 1–11 + M12–M16 + P0 实机生存闭环修复与 P1 六艺设施/世界生成/立体模型全面落地 全部完成、实跑校验通过并推送至 `origin/dev/solo`**
 - **构造成果**：`build/libs/shanhe-0.1.0-alpha.jar`（`669,691` 字节）
 
