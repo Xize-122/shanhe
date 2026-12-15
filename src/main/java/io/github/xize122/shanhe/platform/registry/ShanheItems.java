@@ -10,6 +10,7 @@ import io.github.xize122.shanhe.content.item.HotIronSwordBlankItem;
 import io.github.xize122.shanhe.content.item.LowSpiritStoneItem;
 import io.github.xize122.shanhe.content.item.NuanxiPowderItem;
 import io.github.xize122.shanhe.content.item.PlainIronSwordItem;
+import io.github.xize122.shanhe.content.item.PracticeTalismanItem;
 import io.github.xize122.shanhe.content.item.QiLampBlockItem;
 import io.github.xize122.shanhe.content.item.QiProbeNeedleItem;
 import io.github.xize122.shanhe.content.item.SpiritPillItem;
@@ -438,7 +439,7 @@ public final class ShanheItems {
 
     public static final RegistryObject<Item> PRACTICE_TALISMAN = ITEMS.register(
             ShanheIds.PRACTICE_TALISMAN,
-            () -> new Item(new Item.Properties().stacksTo(16))
+            () -> new PracticeTalismanItem(new Item.Properties().stacksTo(16))
     );
 
     public static final RegistryObject<Item> COPPER_LAMP_CUP = ITEMS.register(

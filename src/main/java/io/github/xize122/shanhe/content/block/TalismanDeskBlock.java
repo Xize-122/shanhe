@@ -2,11 +2,15 @@ package io.github.xize122.shanhe.content.block;
 
 import io.github.xize122.shanhe.content.blockentity.TalismanDeskBlockEntity;
 import io.github.xize122.shanhe.platform.registry.ShanheBlockEntities;
+import io.github.xize122.shanhe.platform.registry.ShanheItems;
+import io.github.xize122.shanhe.rules.profession.TalismanDeskRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -58,5 +62,19 @@ public final class TalismanDeskBlock extends BaseEntityBlock {
             be.interact(sp, player.getItemInHand(hand));
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof TalismanDeskBlockEntity be
+                && be.rule().isCompletedItemReady()) {
+            TalismanDeskRule.ProductType out = be.rule().collect();
+            ItemStack reward = out == TalismanDeskRule.ProductType.PRACTICE_TALISMAN
+                    ? new ItemStack(ShanheItems.PRACTICE_TALISMAN.get())
+                    : new ItemStack(ShanheItems.BASIC_FORMATION_RUNE.get());
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, reward);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 }

@@ -51,4 +51,12 @@ public final class TeleportPadBlock extends BaseEntityBlock {
         }
         return InteractionResult.CONSUME;
     }
+
+    @Override public boolean hasAnalogOutputSignal(BlockState state) { return true; }
+    @Override public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof TeleportPadBlockEntity be) {
+            return be.comparatorOutput();
+        }
+        return 0;
+    }
 }

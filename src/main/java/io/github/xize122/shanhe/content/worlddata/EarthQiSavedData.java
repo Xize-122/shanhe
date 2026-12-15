@@ -36,6 +36,10 @@ public final class EarthQiSavedData extends SavedData {
     private final Set<BlockPos> activeQiPillars = new HashSet<>();
     private final Set<BlockPos> activeFlowValves = new HashSet<>();
     private final Set<BlockPos> activeCrystallizers = new HashSet<>();
+    private final Set<BlockPos> activeGuardianEyes = new HashSet<>();
+    private final Set<BlockPos> activeFormationHubs = new HashSet<>();
+    private final Set<BlockPos> activeObservatories = new HashSet<>();
+    private final Set<BlockPos> activePuppetBenches = new HashSet<>();
     private final Map<BlockPos, BlockPos> sancaiKeyBlockOwners = new HashMap<>();
     private final Map<BlockPos, Set<BlockPos>> sancaiOwnedByFurnace = new HashMap<>();
     private long currentRound = 0L;
@@ -173,6 +177,22 @@ public final class EarthQiSavedData extends SavedData {
     public void registerCrystallizer(BlockPos pos) { activeCrystallizers.add(pos.immutable()); }
     public void unregisterCrystallizer(BlockPos pos) { activeCrystallizers.remove(pos); }
     public Set<BlockPos> activeCrystallizersSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeCrystallizers)); }
+
+    public void registerGuardianEye(BlockPos pos) { activeGuardianEyes.add(pos.immutable()); }
+    public void unregisterGuardianEye(BlockPos pos) { activeGuardianEyes.remove(pos); }
+    public Set<BlockPos> activeGuardianEyesSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeGuardianEyes)); }
+
+    public void registerFormationHub(BlockPos pos) { activeFormationHubs.add(pos.immutable()); }
+    public void unregisterFormationHub(BlockPos pos) { activeFormationHubs.remove(pos); }
+    public Set<BlockPos> activeFormationHubsSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeFormationHubs)); }
+
+    public void registerObservatory(BlockPos pos) { activeObservatories.add(pos.immutable()); }
+    public void unregisterObservatory(BlockPos pos) { activeObservatories.remove(pos); }
+    public Set<BlockPos> activeObservatoriesSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activeObservatories)); }
+
+    public void registerPuppetBench(BlockPos pos) { activePuppetBenches.add(pos.immutable()); }
+    public void unregisterPuppetBench(BlockPos pos) { activePuppetBenches.remove(pos); }
+    public Set<BlockPos> activePuppetBenchesSnapshot() { return Collections.unmodifiableSet(new HashSet<>(activePuppetBenches)); }
 
     public boolean isKeyBlockOwnedByOther(BlockPos keyBlock, BlockPos requesterFurnace) {
         BlockPos owner = sancaiKeyBlockOwners.get(keyBlock);

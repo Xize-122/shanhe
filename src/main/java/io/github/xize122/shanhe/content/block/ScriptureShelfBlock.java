@@ -45,9 +45,18 @@ public final class ScriptureShelfBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof ScriptureShelfBlockEntity be) {
-            be.interact(sp);
+            be.interact(sp, player.getItemInHand(hand));
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof ScriptureShelfBlockEntity be) {
+            be.dropAllSlips();
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Override public boolean hasAnalogOutputSignal(BlockState state) { return true; }

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "shanhe:qingxi_herb_cottage",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 12,
+    "salt": 1220401
+  }
+}

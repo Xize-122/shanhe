@@ -4,11 +4,17 @@ import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
 import io.github.xize122.shanhe.content.block.XuanhuoForgeValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.FormationHubBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.GuardianEyeBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ObservatoryArmillaryBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.SmallFlagBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.StarlightLensBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.TeleportPadBlockEntity;
 import io.github.xize122.shanhe.rules.formation.FormationNetworkRule;
 import io.github.xize122.shanhe.rules.formation.SancaiStoveRule;
 import io.github.xize122.shanhe.rules.formation.XuanhuoForgeRule;
+import io.github.xize122.shanhe.rules.profession.StarlightObservatoryRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -123,6 +129,92 @@ public final class FormationDiskItem extends Item {
                     tag.remove("selected_flag_pos");
                     tag.remove("selected_flag_uid");
                     player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_flags"), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.too_far"), true);
+                }
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (be instanceof FormationHubBlockEntity) {
+            if (player.isShiftKeyDown()) {
+                disk.getOrCreateTag().putLong("selected_hub_pos", pos.asLong());
+                player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.selected_hub"), true);
+                return InteractionResult.CONSUME;
+            }
+        }
+
+        if (be instanceof GuardianEyeBlockEntity guardian) {
+            CompoundTag tag = disk.getOrCreateTag();
+            if (tag.contains("selected_hub_pos")) {
+                BlockPos hubPos = BlockPos.of(tag.getLong("selected_hub_pos"));
+                if (Math.sqrt(pos.distSqr(hubPos)) <= 32.0 + 1e-6 && level.getBlockEntity(hubPos) instanceof FormationHubBlockEntity hub) {
+                    guardian.bindHub(hubPos);
+                    hub.linkGuardianEye(pos);
+                    tag.remove("selected_hub_pos");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_hub"), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.too_far"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+        }
+
+        if (be instanceof TeleportPadBlockEntity pad) {
+            CompoundTag tag = disk.getOrCreateTag();
+            if (player.isShiftKeyDown() || !tag.contains("selected_pad_pos")) {
+                tag.putLong("selected_pad_pos", pos.asLong());
+                player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.selected_pad"), true);
+            } else {
+                BlockPos otherPos = BlockPos.of(tag.getLong("selected_pad_pos"));
+                if (otherPos.equals(pos)) {
+                    tag.remove("selected_pad_pos");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.cleared"), true);
+                } else if (level.getBlockEntity(otherPos) instanceof TeleportPadBlockEntity otherPad) {
+                    pad.setTarget(otherPos);
+                    otherPad.setTarget(pos);
+                    tag.remove("selected_pad_pos");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_pads"), true);
+                } else {
+                    tag.remove("selected_pad_pos");
+                    player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.cleared"), true);
+                }
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (be instanceof ObservatoryArmillaryBlockEntity armillary) {
+            if (player.isShiftKeyDown()) {
+                disk.getOrCreateTag().putLong("selected_star_pos", pos.asLong());
+                player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.selected_star"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (level instanceof ServerLevel sl) {
+                int strength = armillary.evaluateStarlightChain(sl);
+                player.displayClientMessage(Component.translatable("message.shanhe.observatory_armillary.beam", strength), true);
+                return InteractionResult.CONSUME;
+            }
+        }
+
+        if (be instanceof StarlightLensBlockEntity lens) {
+            CompoundTag tag = disk.getOrCreateTag();
+            if (player.isShiftKeyDown() || !tag.contains("selected_star_pos")) {
+                tag.putLong("selected_star_pos", pos.asLong());
+                player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.selected_star"), true);
+            } else {
+                BlockPos srcPos = BlockPos.of(tag.getLong("selected_star_pos"));
+                double dist = Math.sqrt(srcPos.distSqr(pos));
+                if (!srcPos.equals(pos) && dist <= StarlightObservatoryRule.MAX_HOP_DISTANCE + 1e-6) {
+                    BlockEntity srcBe = level.getBlockEntity(srcPos);
+                    if (srcBe instanceof ObservatoryArmillaryBlockEntity arm) {
+                        arm.setFirstLensPos(pos);
+                        tag.remove("selected_star_pos");
+                        player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_star"), true);
+                    } else if (srcBe instanceof StarlightLensBlockEntity srcLens) {
+                        srcLens.setNextTargetPos(pos);
+                        tag.remove("selected_star_pos");
+                        player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.linked_star"), true);
+                    }
                 } else {
                     player.displayClientMessage(Component.translatable("message.shanhe.formation_disk.too_far"), true);
                 }

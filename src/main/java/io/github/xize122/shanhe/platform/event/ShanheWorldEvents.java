@@ -2,8 +2,10 @@ package io.github.xize122.shanhe.platform.event;
 
 import io.github.xize122.shanhe.api.ShanheConstants;
 import io.github.xize122.shanhe.content.block.AlchemyFurnaceBlock;
+import io.github.xize122.shanhe.content.block.BuddingSpiritRockBlock;
 import io.github.xize122.shanhe.content.block.MeditationMatBlock;
 import io.github.xize122.shanhe.content.block.SancaiStoveValidator;
+import io.github.xize122.shanhe.content.block.VeinCoreBlock;
 import io.github.xize122.shanhe.content.block.XuanhuoForgeValidator;
 import io.github.xize122.shanhe.content.blockentity.AlchemyFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ArtificialCrystallizerBlockEntity;
@@ -11,7 +13,11 @@ import io.github.xize122.shanhe.content.blockentity.DualReleasePedestalBlockEnti
 import io.github.xize122.shanhe.content.blockentity.FlowValveBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ForgingFurnaceBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.GatheringEyeBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.GuardianEyeBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.HerbDryingRackBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.LightningPillarBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.ObservatoryArmillaryBlockEntity;
+import io.github.xize122.shanhe.content.blockentity.PuppetWorkbenchBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiLampBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.QiPillarBlockEntity;
 import io.github.xize122.shanhe.content.blockentity.ReleasePedestalBlockEntity;
@@ -21,12 +27,15 @@ import io.github.xize122.shanhe.content.capability.ICultivationData;
 import io.github.xize122.shanhe.content.item.CrudeCoreEmbryoItem;
 import io.github.xize122.shanhe.content.item.FreshHerbItem;
 import io.github.xize122.shanhe.content.worlddata.EarthQiSavedData;
+import io.github.xize122.shanhe.content.worlddata.WorldSourceSavedData;
 import io.github.xize122.shanhe.platform.command.ShanheCommands;
 import io.github.xize122.shanhe.platform.network.ShanheNetwork;
 import io.github.xize122.shanhe.platform.network.SyncCultivationPacket;
 import io.github.xize122.shanhe.platform.registry.ShanheBlocks;
 import io.github.xize122.shanhe.platform.registry.ShanheItems;
+import io.github.xize122.shanhe.rules.formation.FormationHubRule;
 import io.github.xize122.shanhe.rules.herb.FreshnessRule;
+import io.github.xize122.shanhe.rules.profession.LightningPillarRule;
 import io.github.xize122.shanhe.rules.qi.CultivationLedger;
 import io.github.xize122.shanhe.rules.qi.EarthQiColumnRule;
 import io.github.xize122.shanhe.rules.qi.EarthQiDistributor;
@@ -39,6 +48,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -52,6 +62,7 @@ import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -195,9 +206,41 @@ public final class ShanheWorldEvents {
     }
 
     @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel sl && event.getEntity() instanceof LightningBolt bolt) {
+            BlockPos center = bolt.blockPosition();
+            for (int dx = -12; dx <= 12; dx++) {
+                for (int dz = -12; dz <= 12; dz++) {
+                    for (int dy = -6; dy <= 6; dy++) {
+                        BlockPos check = center.offset(dx, dy, dz);
+                        if (sl.shouldTickBlocksAt(check)
+                                && sl.getBlockEntity(check) instanceof LightningPillarBlockEntity pillar) {
+                            if (pillar.rule().addChargeAttempt(LightningPillarRule.TriggerSource.NATURAL_LIGHTNING) > 0) {
+                                pillar.setChanged();
+                                sl.updateNeighbourForOutputSignal(check, pillar.getBlockState().getBlock());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof ServerLevel sl) {
-            handleSancaiStructureBreak(sl, event.getPos());
+            BlockPos pos = event.getPos();
+            BlockState broken = sl.getBlockState(pos);
+            if (broken.getBlock() instanceof BuddingSpiritRockBlock || broken.getBlock() instanceof VeinCoreBlock) {
+                WorldSourceSavedData srcData = WorldSourceSavedData.get(sl);
+                String key = (broken.getBlock() instanceof BuddingSpiritRockBlock ? "budding:" : "vein:") + pos.asLong();
+                if (srcData.ledger().get(key) == null) {
+                    srcData.ledger().registerSource(key, sl.dimension().location().toString(), 1);
+                }
+                srcData.ledger().markRemoved(key);
+                srcData.markModified();
+            }
+            handleSancaiStructureBreak(sl, pos);
         }
     }
 
@@ -630,13 +673,130 @@ public final class ShanheWorldEvents {
             data.markModified();
         }
 
-        // Evaluate active Gathering Eyes for broken/missing flag detection
+        // Evaluate active Gathering Eyes and relay qi from far-end flag chunk/valve/pillar (minus 1 transit upkeep)
         for (BlockPos pos : data.activeGatheringEyesSnapshot()) {
             if (!serverLevel.shouldTickBlocksAt(pos)) {
                 continue;
             }
             if (serverLevel.getBlockEntity(pos) instanceof GatheringEyeBlockEntity eye && !eye.isRemoved()) {
                 eye.evaluateNetwork();
+                if (eye.isStableRelay() && eye.farEndPos() != null) {
+                    int maxRelay = Math.min(ShanheConstants.GATHERING_EYE_MAX_INTAKE, eye.chainThroughput());
+                    if (maxRelay >= 2) {
+                        BlockPos farPos = eye.farEndPos();
+                        QiPillarBlockEntity destPillar = null;
+                        GuardianEyeBlockEntity destGuardian = null;
+                        for (QiPillarBlockEntity p : activePillars) {
+                            if (p.getBlockPos().distManhattan(pos) <= 6 && p.rule().storage() < ShanheConstants.QI_PILLAR_CAPACITY) {
+                                destPillar = p;
+                                break;
+                            }
+                        }
+                        if (destPillar == null) {
+                            for (BlockPos gPos : data.activeGuardianEyesSnapshot()) {
+                                if (gPos.distManhattan(pos) <= 6 && serverLevel.shouldTickBlocksAt(gPos)
+                                        && serverLevel.getBlockEntity(gPos) instanceof GuardianEyeBlockEntity ge
+                                        && ge.rule().emergencyPool() < 48) {
+                                    destGuardian = ge;
+                                    break;
+                                }
+                            }
+                        }
+                        if (destPillar != null || destGuardian != null) {
+                            int pulled = 0;
+                            EarthQiColumnRule farCol = data.getOrCreateColumn(new ChunkPos(farPos));
+                            farCol.beginRound(roundIndex);
+                            pulled += farCol.drawNormal(maxRelay);
+                            if (pulled < maxRelay) {
+                                for (FlowValveBlockEntity valve : activeValves) {
+                                    BlockPos vPos = valve.getBlockPos();
+                                    if (!steppedValves.contains(vPos) && valve.isAttachedToVeinSource()
+                                            && vPos.distManhattan(farPos) <= 6) {
+                                        int vDrawn = valve.rule().stepRound(maxRelay - pulled, valve.forcedAuthorized());
+                                        steppedValves.add(vPos);
+                                        valve.setChanged();
+                                        pulled += vDrawn;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (pulled >= 2) {
+                                int net = pulled - 1; // 1 qi/round transit upkeep
+                                if (destPillar != null) {
+                                    int charged = destPillar.rule().charge(net, roundIndex);
+                                    if (charged > 0) destPillar.syncSignal();
+                                } else if (destGuardian != null) {
+                                    int charged = destGuardian.rule().chargeEmergencyPool(net);
+                                    if (charged > 0) destGuardian.syncSignal();
+                                }
+                                data.markModified();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tick Guardian Eyes with linked Formation Hub strategy & physical barrier protection
+        for (BlockPos gPos : data.activeGuardianEyesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(gPos)) continue;
+            if (serverLevel.getBlockEntity(gPos) instanceof GuardianEyeBlockEntity guardian && !guardian.isRemoved()) {
+                FormationHubRule.Mode mode = guardian.effectiveHubMode(serverLevel);
+                if (mode == FormationHubRule.Mode.ECONOMY && !guardian.hasHostilesNearby(serverLevel, 16)) {
+                    continue;
+                }
+                int want = guardian.rule().maintenanceCost() + (mode == FormationHubRule.Mode.WARTIME ? 4 : 0);
+                int incoming = 0;
+                if (guardian.rule().active() || mode == FormationHubRule.Mode.WARTIME) {
+                    EarthQiColumnRule gCol = data.getOrCreateColumn(new ChunkPos(gPos));
+                    gCol.beginRound(roundIndex);
+                    incoming += gCol.drawNormal(want);
+                    for (QiPillarBlockEntity p : activePillars) {
+                        if (incoming >= want) break;
+                        if (p.getBlockPos().distManhattan(gPos) <= 6 && p.rule().storage() > 0) {
+                            int d = p.rule().discharge(want - incoming, roundIndex);
+                            if (d > 0) {
+                                p.syncSignal();
+                                incoming += d;
+                            }
+                        }
+                    }
+                }
+                if (guardian.rule().active()) {
+                    guardian.rule().stepRound(incoming);
+                    guardian.syncSignal();
+                    if (guardian.rule().active()) {
+                        guardian.protectArea(serverLevel);
+                    }
+                }
+            }
+        }
+
+        // Tick Observatory Armillaries at night and grant +1 starlight meditation bonus nearby
+        for (BlockPos oPos : data.activeObservatoriesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(oPos)) continue;
+            if (serverLevel.getBlockEntity(oPos) instanceof ObservatoryArmillaryBlockEntity arm && !arm.isRemoved()) {
+                int strength = arm.evaluateStarlightChain(serverLevel);
+                if (strength > 0) {
+                    for (ServerPlayer player : serverLevel.players()) {
+                        if (player.blockPosition().distSqr(oPos) <= 64.0) {
+                            player.getCapability(CultivationProvider.CAPABILITY).ifPresent(cap -> {
+                                if (cap.ledger().meditating() && cap.ledger().personalQi() < cap.ledger().realm().maxPersonalQi()) {
+                                    cap.ledger().setPersonalQi(cap.ledger().personalQi() + 1);
+                                    ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
+                                }
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tick Puppet Workbenches for automated crop harvesting
+        for (BlockPos pbPos : data.activePuppetBenchesSnapshot()) {
+            if (!serverLevel.shouldTickBlocksAt(pbPos)) continue;
+            if (serverLevel.getBlockEntity(pbPos) instanceof PuppetWorkbenchBlockEntity bench && !bench.isRemoved()) {
+                bench.stepAutomatedHarvest(serverLevel);
             }
         }
 

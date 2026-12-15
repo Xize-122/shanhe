@@ -3,6 +3,7 @@ package io.github.xize122.shanhe.content.block;
 import io.github.xize122.shanhe.content.blockentity.PuppetWorkbenchBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -46,8 +47,18 @@ public final class PuppetWorkbenchBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof PuppetWorkbenchBlockEntity be) {
-            be.interact(sp);
+            be.interact(sp, player.getItemInHand(hand));
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof PuppetWorkbenchBlockEntity be
+                && !be.loadedTool().isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, be.loadedTool().copy());
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 }

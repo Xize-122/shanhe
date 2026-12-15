@@ -22,9 +22,20 @@ public final class TeleportPadBlockEntity extends BlockEntity {
     }
 
     public void setTarget(BlockPos target) {
-        this.targetPos = target;
+        this.targetPos = target == null ? BlockPos.ZERO : target.immutable();
         this.hasTarget = target != null;
         setChanged();
+        if (level != null && !level.isClientSide) {
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    public int comparatorOutput() {
+        if (!hasTarget) return 0;
+        if (level instanceof ServerLevel sl && sl.shouldTickBlocksAt(targetPos)) {
+            return 15;
+        }
+        return 8;
     }
 
     public void interact(ServerPlayer player) {
@@ -32,8 +43,8 @@ public final class TeleportPadBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("message.shanhe.teleport_pad.no_target"), true);
             return;
         }
-        boolean originLoaded = sl.isLoaded(worldPosition);
-        boolean targetLoaded = sl.isLoaded(targetPos);
+        boolean originLoaded = sl.shouldTickBlocksAt(worldPosition);
+        boolean targetLoaded = sl.shouldTickBlocksAt(targetPos);
         boolean landingClear = targetLoaded
                 && sl.getBlockState(targetPos.above()).isAir()
                 && sl.getBlockState(targetPos.above(2)).isAir();
@@ -45,6 +56,7 @@ public final class TeleportPadBlockEntity extends BlockEntity {
                 cap.ledger().setPersonalQi(cap.ledger().personalQi() - TeleportPadRule.DEFAULT_QI_COST);
                 ShanheNetwork.sendToPlayer(player, new SyncCultivationPacket(cap.ledger().toSnapshot()));
                 player.teleportTo(targetPos.getX() + 0.5, targetPos.getY() + 1.0, targetPos.getZ() + 0.5);
+                sl.playSound(null, targetPos, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.0f);
             } else {
                 player.displayClientMessage(Component.translatable("message.shanhe.teleport_pad.refused", outcome.name()), true);
             }
